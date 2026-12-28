@@ -145,7 +145,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     # UVM Testbench Review: [design name]
     - Date: YYYY-MM-DD
     - Reviewer: uvm-reviewer
-    - Upper Spec: docs/phase-1-research/iron-requirements.json
+    - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json
     - UVM Version: 1.2 / IEEE 1800.2
     - Verdict: PASS | FAIL
 

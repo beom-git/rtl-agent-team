@@ -152,7 +152,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     python3 {rat_root}/skills/rtl-ppa-optimize-dc/scripts/validate_patch_scope.py \
         docs/ppa-opt/iter-{N}/patch.diff \
         "rtl/${PPA_TOP}/**/*.sv" \
-        "rtl/common/**,rtl/pkg/**,rtl/intf/**"
+        "models/**,rtl/*_top_pkg.sv,rtl/*_top_wrapper.sv"
     ```
     Non-zero exit → halt, do not apply.
 
@@ -363,9 +363,9 @@ allowed_edit_scope:
   rtl/{target_module}/**/*.sv
 
 frozen_scope:
-  rtl/common/**
-  rtl/pkg/**
-  rtl/intf/**
+  models/**
+  rtl/*_top_pkg.sv
+  rtl/*_top_wrapper.sv
 ```
 
 Every iteration runs `validate_patch_scope.py` on the generated `patch.diff`.

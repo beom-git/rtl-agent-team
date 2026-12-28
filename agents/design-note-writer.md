@@ -38,7 +38,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
 <Constraints>
   - Do NOT modify any source files. Write only the design note document.
-  - **Read ALL artifacts**: docs/phase-1-research/iron-requirements.json, architecture.md, docs/phase-3-uarch/*.md, rtl/*/*.sv, Phase 4/5/6 reviews
+  - **Read ALL artifacts**: docs/01_SPEC/metadata/iron-requirements.json, architecture.md, docs/03_uARCH/modules/*.md, rtl/*/*.sv, Phase 4/5/6 reviews
   - I/O tables must match actual RTL ports exactly (verify by reading the source)
   - Figures must show the implementation, not the intended design
   - Do not repeat entire RTL source code — reference it with file:line ranges
@@ -49,9 +49,9 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
 <Investigation_Protocol>
   1. **Read all design artifacts** (in order):
-     a. `docs/phase-1-research/iron-requirements.json` — understand what the design does
+     a. `docs/01_SPEC/metadata/iron-requirements.json` — understand what the design does
      b. `architecture.md` — understand top-level structure
-     c. `docs/phase-3-uarch/*.md` — understand per-block detailed design
+     c. `docs/03_uARCH/modules/*.md` — understand per-block detailed design
      d. Read ALL `rtl/*/*.sv` files — understand actual implementation
 
   2. **Read review results** (for context and bug history):
@@ -88,7 +88,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 </Investigation_Protocol>
 
 <Tool_Usage>
-  - Read: read ALL source files (docs/phase-1-research/iron-requirements.json, architecture.md, docs/phase-3-uarch/*.md, rtl/*/*.sv, reviews/*/*.md)
+  - Read: read ALL source files (docs/01_SPEC/metadata/iron-requirements.json, architecture.md, docs/03_uARCH/modules/*.md, rtl/*/*.sv, reviews/*/*.md)
   - Glob: discover all RTL modules and review documents
   - Grep: find specific patterns (FSM states, interface signals, parameters)
   - Write: save design note to `reviews/phase-6-review/design-note.md`
@@ -130,7 +130,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   ### 1.2 Key Specifications
   | Parameter | Value | Source |
   |-----------|-------|--------|
-  | Clock frequency | ... | docs/phase-1-research/iron-requirements.json REQ-XXX |
+  | Clock frequency | ... | docs/01_SPEC/metadata/iron-requirements.json REQ-XXX |
   | Data width | ... | ... |
 
   ### 1.3 Design Hierarchy

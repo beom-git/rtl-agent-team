@@ -285,7 +285,7 @@ def test_changed_refc_invalidates_passing_run_even_with_unchanged_vectors(simula
     plan.write_text(json.dumps({"points": [point]}))
     assert run(SIM_OUTPUT="RAT_CHECK_POINT clip.cmp 4 0\nRAT_SIM_PASS").returncode == 0
     runs = json.loads((root / ".rat/state/verify-evidence.json").read_text())["runs"]
-    judgment = root / "docs/phase-5-verify/judgment.json"
+    judgment = root / "docs/05_DV/metadata/judgment.json"
     judgment.parent.mkdir(parents=True)
     judgment.write_text(json.dumps({"simulation_runs": [runs[-1]["run_id"]]}))
     command = [sys.executable, str(REPO_ROOT / "scripts/gates/simulation_points.py"), "--root", str(root)]

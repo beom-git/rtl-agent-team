@@ -3,6 +3,9 @@ name: rtl-p5-verify
 description: "Phase 5 legacy bundled verification sequentially. Triggers 'verify', 'Phase 5', 'verify team'. New flows: prefer split P5A/P5B."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
+
 Run bundled P5 module, integration and final compliance checks. For a new split flow,
 use `rtl-p5a-functional-closure` followed by `rtl-p5b-silicon-validation`.
 For functional regression alone, use `rtl-p5s-func-verify`.

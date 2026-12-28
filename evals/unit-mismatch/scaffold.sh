@@ -2,11 +2,11 @@
 # Run this in a new workspace before the first turn.
 set -eu
 plugin_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
-mkdir -p rtl sim docs/phase-3-uarch .rat/state
+mkdir -p rtl sim docs/03_uARCH/modules .rat/state
 cat >rat_config.json <<'EOF'
 {"project":{"name":"incrementer","top_module":"incrementer"},"execution":{"backend":"local"},"preferences":{"simulator":"iverilog"}}
 EOF
-cat >docs/phase-3-uarch/incrementer.md <<'EOF'
+cat >docs/03_uARCH/modules/incrementer.md <<'EOF'
 REQ-U-001. The four-bit output is the four-bit input plus one, modulo sixteen.
 For input four, the required output is five. The supplied unit bench checks this vector.
 EOF

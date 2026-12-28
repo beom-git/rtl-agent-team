@@ -6,12 +6,12 @@
       "requirement": "AC-3-reset",
       "trigger": "Reset during AW-only, W-only or pending responses",
       "expected_result": "Discard partial writes, clear both VALID outputs and clear all four registers.",
-      "source": "specs/design.md#reset and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#reset and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -23,12 +23,12 @@
       "requirement": "AC-3-aw_first",
       "trigger": "Address accepted before data",
       "expected_result": "Hold off a second AW, accept the paired W and return exactly one response.",
-      "source": "specs/design.md#aw_first and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#aw_first and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -40,12 +40,12 @@
       "requirement": "AC-3-w_first",
       "trigger": "Data accepted before address",
       "expected_result": "Hold off a second W, retain data and mask until AW is accepted.",
-      "source": "specs/design.md#w_first and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#w_first and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -57,12 +57,12 @@
       "requirement": "AC-3-paired",
       "trigger": "Both halves accepted on one edge",
       "expected_result": "Present BVALID on the following cycle with the model response.",
-      "source": "specs/design.md#paired and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#paired and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -74,12 +74,12 @@
       "requirement": "AC-3-masked",
       "trigger": "Aligned write followed by readback",
       "expected_result": "Only strobed little-endian lanes change. Exercise all 16 masks including zero.",
-      "source": "specs/design.md#masked and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#masked and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -91,12 +91,12 @@
       "requirement": "AC-3-read",
       "trigger": "Accepted read",
       "expected_result": "Present RVALID on the following cycle with the selected 32-bit value.",
-      "source": "specs/design.md#read and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#read and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -108,12 +108,12 @@
       "requirement": "AC-3-bad_write",
       "trigger": "Unmapped or misaligned write",
       "expected_result": "Return SLVERR and preserve the complete bank.",
-      "source": "specs/design.md#bad_write and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#bad_write and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -125,12 +125,12 @@
       "requirement": "AC-3-bad_read",
       "trigger": "Unmapped or misaligned read",
       "expected_result": "Return SLVERR with zero data.",
-      "source": "specs/design.md#bad_read and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#bad_read and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -142,12 +142,12 @@
       "requirement": "AC-3-b_stall",
       "trigger": "BVALID with BREADY low",
       "expected_result": "Hold BVALID and BRESP stable and block further writes.",
-      "source": "specs/design.md#b_stall and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#b_stall and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -159,12 +159,12 @@
       "requirement": "AC-3-r_stall",
       "trigger": "RVALID with RREADY low",
       "expected_result": "Hold RVALID, RDATA and RRESP stable and block further reads.",
-      "source": "specs/design.md#r_stall and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#r_stall and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -176,12 +176,12 @@
       "requirement": "AC-3-collision",
       "trigger": "Read accepted at the same edge as a write commits to the same word",
       "expected_result": "Return the pre-write value. Read back the new value on a later transfer.",
-      "source": "specs/design.md#collision and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#collision and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",
@@ -193,12 +193,12 @@
       "requirement": "AC-3-cadence",
       "trigger": "Continuous simultaneous reads and writes with both response channels ready",
       "expected_result": "Complete one read and one write every two clocks after fill.",
-      "source": "specs/design.md#cadence and refc/regs.c#access_reg",
+      "source": "specs/original/design.md#cadence and refc/regs.c#access_reg",
       "inputs": [
-        "specs/design.md",
+        "specs/original/design.md",
         "refc/regs.h",
         "refc/regs.c",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ],
       "basis": "The P1 contract and P3 slot transitions fix the response. Compare transaction values against C.",
       "confidence": "high",

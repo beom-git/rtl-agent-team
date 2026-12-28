@@ -75,7 +75,7 @@ def run_record(root, name, records, *, compile_output="", seed_logs=(), legacy=F
 
 
 def close(root, *runs):
-    judgment = root / "docs/phase-5-verify/judgment.json"
+    judgment = root / "docs/05_DV/metadata/judgment.json"
     judgment.parent.mkdir(parents=True, exist_ok=True)
     judgment.write_text(json.dumps({"simulation_runs": runs}))
     return cli("gates/simulation_points.py", "--root", root)
@@ -147,7 +147,7 @@ def test_legacy_implicit_top_never_clears_stop_or_p5(tmp_path, tool):
 
 
 def test_reachability_is_explicit_and_each_outcome_needs_its_own_check(tmp_path):
-    iron = tmp_path / "docs/phase-3-uarch/iron-requirements.json"
+    iron = tmp_path / "docs/03_uARCH/metadata/iron-requirements.json"
     iron.parent.mkdir(parents=True)
     iron.write_text(json.dumps([{"acceptance_criteria": [
         {"ac_id": "AC-limit", "test_method": "cocotb"},
@@ -272,7 +272,7 @@ def test_p3_selected_simulation_criteria_have_an_exact_point(tmp_path, wrapper):
         "a legacy free-form criterion",
     ]
     requirements = [{"id": "REQ-U-01", "acceptance_criteria": criteria}]
-    iron = tmp_path / "docs/phase-3-uarch/iron-requirements.json"
+    iron = tmp_path / "docs/03_uARCH/metadata/iron-requirements.json"
     iron.parent.mkdir(parents=True)
     iron.write_text(json.dumps({wrapper: requirements} if wrapper else requirements))
 
@@ -303,10 +303,14 @@ def test_hit_bins_without_a_behavioral_outcome_cannot_close_simulation(tmp_path)
 
 
 def test_p5_handoff_needs_measured_points_even_with_a_passing_report(tmp_path):
+    from tests.structure_fixture import architecture, partition, implement
+    architecture(tmp_path)
+    partition(tmp_path)
+    implement(tmp_path)
     report = tmp_path / "reviews/phase-5-verify/final-compliance.md"
     report.parent.mkdir(parents=True)
     report.write_text("Verdict: PASS")
-    judgment = tmp_path / "docs/phase-5-verify/judgment.json"
+    judgment = tmp_path / "docs/05_DV/metadata/judgment.json"
     judgment.parent.mkdir(parents=True)
     summary = {"confidence": "high", "material_ambiguities": [],
                "verification_items": [{"id": "clip.compare", "requirement": "REQ-F-001",

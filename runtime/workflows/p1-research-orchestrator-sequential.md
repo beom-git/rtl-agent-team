@@ -7,16 +7,16 @@ expectations open. Research a normative reference or consult a domain
 expert only for a concrete uncertainty; do not commission tutorials or alternatives
 when the selected approach already fits.
 
-Deliver docs/phase-1-research/{iron-requirements.json,open-requirements.json,
-io_definition.json,timing_constraints.json,domain-analysis.md,feature-coverage.md,
-spec-feature-inventory.json}. Empty open requirements are valid. Every feature
+Deliver docs/01_SPEC/domain-analysis.md and feature-coverage.md. Under
+docs/01_SPEC/metadata/ write iron-requirements.json, open-requirements.json,
+io_definition.json, timing_constraints.json and spec-feature-inventory.json. Empty open requirements are valid. Every feature
 identified in the source must map to a requirement or an explicit scope decision;
 compare the inventory with the final requirements once. Do not invent requirements
 from general codec knowledge. Each acceptance criterion needs an observable result.
 
 Review the assembled spec once with rtl-architect and any domain specialist needed
 for an actual standards question. Save reviews/phase-1-research/research-review.md.
-Record decisions and material ambiguities in judgment.json. An unresolved conflict
+Record decisions and material ambiguities in docs/01_SPEC/metadata/judgment.json. An unresolved conflict
 cannot become iron merely because an average score or confidence is high.
 Produce the phase summary and ADRs for significant decisions, then report the
 handoff gate and remaining open choices. Further design analysis belongs to P2.

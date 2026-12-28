@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" font-family="Arial, sans-serif" text-anchor="middle">
+<title>AXI4-Lite channel directions</title>
+<rect x="0" y="0" width="960" height="300" fill="#F1F5FA"/>
+<rect x="10" y="10" width="228" height="280" fill="#15304B"/>
+<rect x="722" y="10" width="228" height="280" fill="#007669"/>
+<text x="124" y="130" fill="#FFFFFF" font-size="28" font-weight="600">AXI4-Lite</text>
+<text x="124" y="166" fill="#FFFFFF" font-size="26" font-weight="600">Manager</text>
+<text x="836" y="103" fill="#FFFFFF" font-size="26" font-weight="600">axi_lite_regs</text>
+<text x="836" y="150" fill="#FFFFFF" font-size="22" font-weight="600">4 × 32-bit RW</text>
+<text x="836" y="190" fill="#FFFFFF" font-size="21" font-weight="600">clk  /  rst_n</text>
+<text x="480" y="42" fill="#15304B" font-size="21" font-weight="600">AW   Write address</text>
+<path d="M259 52 L701 52" stroke="#15304B" stroke-width="3"/>
+<path fill="#15304B" d="M703 52 l-18 -9 v18 Z"/>
+<text x="480" y="98" fill="#15304B" font-size="21" font-weight="600">W   Write data + strobe</text>
+<path d="M259 108 L701 108" stroke="#15304B" stroke-width="3"/>
+<path fill="#15304B" d="M703 108 l-18 -9 v18 Z"/>
+<text x="480" y="154" fill="#007669" font-size="21" font-weight="600">B   Write response</text>
+<path d="M259 164 L701 164" stroke="#007669" stroke-width="3"/>
+<path fill="#007669" d="M257 164 l18 -9 v18 Z"/>
+<text x="480" y="210" fill="#15304B" font-size="21" font-weight="600">AR   Read address</text>
+<path d="M259 220 L701 220" stroke="#15304B" stroke-width="3"/>
+<path fill="#15304B" d="M703 220 l-18 -9 v18 Z"/>
+<text x="480" y="266" fill="#007669" font-size="21" font-weight="600">R   Read data + response</text>
+<path d="M259 276 L701 276" stroke="#007669" stroke-width="3"/>
+<path fill="#007669" d="M257 276 l18 -9 v18 Z"/>
+</svg>

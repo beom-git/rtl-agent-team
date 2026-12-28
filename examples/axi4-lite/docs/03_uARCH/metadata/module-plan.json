@@ -1,0 +1,12 @@
+{
+  "modules": [
+    {
+      "name": "axi_lite_regs",
+      "group": "axi_lite_regs",
+      "rationale": "The commit event, masked writes and old-value collision rule share one bank. Keep slots and response logic local.",
+      "interface": "Independent AW, W and AR handshakes, held B and R responses.",
+      "timing": "One rising edge from final request acceptance to response. Async active-low reset clears slots and bank."
+    }
+  ],
+  "models": []
+}

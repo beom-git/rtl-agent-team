@@ -15,7 +15,7 @@ commercial-formal only; OSS SBY uses sv2v on DUT RTL plus a compatible harness.
 No proof timeout or structural CDC scan is signoff evidence.
 
 Save reports under reviews/phase-5-verify/ and machine-readable simulation results
-under sim/. Maintain docs/phase-5-verify/verification-tracker.json and judgment.json.
+under sim/. Maintain docs/05_DV/metadata/verification-tracker.json and docs/05_DV/metadata/judgment.json.
 Raw and post-exclusion coverage use configured targets, with default line 90%,
 toggle 80%, FSM 70%, branch 80%, functional 95%. Non-standard exclusions require a
 user decision bound to the current exclusion fingerprint. Critical/High untested

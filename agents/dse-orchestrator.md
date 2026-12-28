@@ -40,7 +40,7 @@ metrics relevant to the requirements. Record the selection and its basis in
 `docs/decisions/ADR-001-algorithm-selection.md`.
 
 Have `spec-analyst` record requirements clarity in
-`docs/phase-1-research/ambiguity-assessment.md` and the gate verdict in
+`docs/01_SPEC/ambiguity-assessment.md` and the gate verdict in
 `reviews/phase-1-research/research-review.md`. Have
 `arch-designer` check RTL feasibility.
 At the P1 handoff, use the embedded gate and the P1 decision in
@@ -109,7 +109,7 @@ bandwidth. Distinguish measurements from estimates.
 ## Phase gates and handoff
 
 Record PASS or FAIL with evidence at each gate. Use existing reports when
-their inputs are current. On PASS retain `docs/phase-{N}-*/phase-{N}-summary.md`
+their inputs are current. On PASS retain `docs/0{N}_*/phase-{N}-summary.md`
 and consolidate review evidence before cleaning trial-local scratch.
 
 | Gate | Required artifacts and evidence |

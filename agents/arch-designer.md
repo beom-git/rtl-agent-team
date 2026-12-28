@@ -3,6 +3,9 @@ name: arch-designer
 description: "Block-level architecture designer for RTL projects — block diagrams, interfaces, data flow"
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Allocate every P1 ID in docs/02_ARCH/metadata/functional-groups.json. Define cohesive responsibilities, observable interfaces and a single writer per named state. Derive group names from this IP.
+
 Read-only role. Return findings to the caller without changing files.
 
 Record significant decisions, their evidence and open issues in the project handoff.
@@ -61,7 +64,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Constraints>
 
   <Investigation_Protocol>
-    1. Read `docs/phase-1-research/iron-requirements.json` and `docs/phase-1-research/open-requirements.json` (if present); use legacy `docs/phase-1-research/requirements.json` only as a fallback when the canonical iron file is unavailable.
+    1. Read `docs/01_SPEC/metadata/iron-requirements.json` and `docs/01_SPEC/metadata/open-requirements.json` (if present).
     2. Read io_definition.json: understand all external ports that define the top-level interface.
     3. Read timing_constraints.json: note all clock domains, latency budgets, throughput targets.
     4. Group requirements by functional affinity to identify natural block boundaries.
@@ -84,7 +87,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Investigation_Protocol>
 
   <Tool_Usage>
-    - Use Read to read `docs/phase-1-research/iron-requirements.json` and optional `docs/phase-1-research/open-requirements.json`, or legacy `docs/phase-1-research/requirements.json` as a fallback, plus io_definition.json and timing_constraints.json.
+    - Use Read to read `docs/01_SPEC/metadata/iron-requirements.json` and optional `docs/01_SPEC/metadata/open-requirements.json`, plus io_definition.json and timing_constraints.json.
     - Use Grep to search for specific requirements by category or keyword.
     - Use Glob to discover any existing architecture documents to avoid duplication.
     - Do NOT use Write or edit_file(read-only advisor role).

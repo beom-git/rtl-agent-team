@@ -27,7 +27,7 @@ IP-XACT is the industry standard for IP description and enables automated integr
 
 ## Prerequisites
 
-- RTL source at `rtl/{module}/{module}.sv` must exist.
+- RTL source at `rtl/{group}/{module}.sv` must exist.
 - Optional: `sv_to_ipxact` CLI installed for schema-validated generation.
 
 If the prerequisite is missing: WARNING — recommend running `$rtl-p4-implement` first. Proceed with available artifacts; the orchestrator adapts scope.

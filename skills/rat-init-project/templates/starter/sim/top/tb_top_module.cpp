@@ -1,7 +1,7 @@
-#include "Vtop_module.h"
+#include "Vdemo_top_wrapper.h"
 #include <cstdio>
 
-static void tick(Vtop_module& dut) {
+static void tick(Vdemo_top_wrapper& dut) {
     dut.clk = 0;
     dut.eval();
     dut.clk = 1;
@@ -10,7 +10,7 @@ static void tick(Vtop_module& dut) {
 
 int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
-    Vtop_module dut;
+    Vdemo_top_wrapper dut;
     dut.clk = 0;
     dut.rst_n = 1;
     dut.i_run_async = 0;

@@ -104,7 +104,7 @@
 
   // Output settings
   output: {
-    report_path: "docs/phase-1-research/conformance-eval-report.md"
+    report_path: "docs/01_SPEC/conformance-eval-report.md"
     raw_data_path: ".rat/scratch/conformance-eval"
     // Decoded YUV files are always preserved in raw_data_path (needed for PSNR/SSIM comparison)
   }

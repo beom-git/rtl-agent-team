@@ -72,7 +72,7 @@ selection) or manually set up evaluation infrastructure (time-consuming and erro
 - HJSON test configuration defines all evaluation parameters
 - Local execution is the default; AWS Batch is opt-in via configuration
 - Simulation results are cached at .rat/scratch/rd-eval/ for re-analysis
-- Report is generated at the path specified in test configuration (default: docs/phase-1-research/rd-eval-report.md)
+- Report is generated at the path specified in test configuration (default: docs/01_SPEC/rd-eval-report.md)
 - On build failure: report error details and stop (do not proceed with stale binaries)
 - On simulation failure: report failed jobs, compute BD metrics from successful jobs with warnings
 - On metric parsing failure (bitrate=0 or PSNR=0): mark job as failed with guidance to check output_parsing
@@ -120,7 +120,7 @@ selection) or manually set up evaluation infrastructure (time-consuming and erro
 
 5. **Report generation**
    - Generate report from template at templates/rd-eval-report.md
-   - Output path: the config's `output.report_path` (default: docs/phase-1-research/rd-eval-report.md).
+   - Output path: the config's `output.report_path` (default: docs/01_SPEC/rd-eval-report.md).
      No script writes this file — the skill does, so read the key rather than assuming the default.
    - Report contains:
      - Evaluation summary (anchor label, test label, date)
@@ -178,7 +178,7 @@ User: "Compare RD performance of 3 H.264 intra prediction algorithm candidates"
 → Step 2: Build 3 encoders: SAD, Hadamard, SATD+RDOQ
 → Step 3: Simulate BasketballDrill, BQTerrace, RaceHorses × QP{22,27,32,37}
 → Step 4: vs SAD(anchor): Hadamard BD-rate=-3.2%, SATD+RDOQ BD-rate=-5.1%
-→ Step 5: Generate docs/phase-1-research/rd-eval-report.md (with N-candidate matrix)
+→ Step 5: Generate docs/01_SPEC/rd-eval-report.md (with N-candidate matrix)
 → "SATD+RDOQ achieves best BD-rate -5.1% over SAD. Hadamard gives -3.2%."
 ```
 

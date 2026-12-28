@@ -39,11 +39,11 @@ The argument specifies the target skill to wrap in the autonomous loop.
 Before starting the loop, capture a hash of all frozen artifacts:
 
 ```python
-frozen_hash = run_command("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
+frozen_hash = run_command("find rtl/pkg/ rtl/intf/ docs/03_uARCH/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
 
 write_file(".rat/state/design-freeze.json", json.dumps({
     "frozen_hash": frozen_hash,
-    "frozen_paths": ["rtl/pkg/", "rtl/intf/", "docs/phase-3-uarch/"],
+    "frozen_paths": ["rtl/pkg/", "rtl/intf/", "docs/03_uARCH/"],
     "created_at": ISO_TIMESTAMP
 }))
 ```
@@ -102,7 +102,7 @@ for cycle in range(1, max_cycles + 1):
         run_command(f"cd sim/{block}/contract && make run_contract 2>&1")
 
     # --- (e) Freeze verification ---
-    current_hash = run_command("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
+    current_hash = run_command("find rtl/pkg/ rtl/intf/ docs/03_uARCH/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
 
     if current_hash != frozen_hash:
         print("FREEZE VIOLATION: preserve changes and report affected paths.")

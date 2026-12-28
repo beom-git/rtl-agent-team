@@ -49,8 +49,8 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Constraints>
 
   <Investigation_Protocol>
-    1. Read architecture spec (`docs/phase-3-uarch/*.md`) for throughput/latency requirements.
-    2. Read `docs/phase-1-research/iron-requirements.json` for bandwidth targets and interface requirements.
+    1. Read architecture spec (`docs/03_uARCH/modules/*.md`) for throughput/latency requirements.
+    2. Read `docs/01_SPEC/metadata/iron-requirements.json` for bandwidth targets and interface requirements.
     3. Identify all AXI/AHB/APB interfaces in the design:
        - Grep for AXI signal patterns (AWVALID, ARVALID, RVALID, etc.)
        - Read module port lists to identify protocol interfaces
@@ -130,7 +130,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     # Protocol Design Review: [design name]
     - Date: YYYY-MM-DD
     - Reviewer: protocol-reviewer
-    - Upper Spec: docs/phase-1-research/iron-requirements.json, docs/phase-3-uarch/*.md
+    - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json, docs/03_uARCH/modules/*.md
     - Verdict: PASS | FAIL
 
     ## Interface Inventory

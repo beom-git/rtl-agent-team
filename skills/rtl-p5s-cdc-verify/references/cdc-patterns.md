@@ -14,8 +14,8 @@
 
 ### Dual-clock SRAM
 
-The starter `dpreg` accepts writes on `wclk` through `i_wen`, `i_waddr` and
-`i_wdata`. It reads on `rclk` through `i_ren` and `i_raddr`, returning `o_rdata`.
+The optional `<ip>_ram_1r1w_dc` template accepts writes on `wr_clk` through `i_wen`, `i_waddr` and
+`i_wdata`. It reads on `rd_clk` through `i_ren` and `i_raddr`, returning `o_rdata`.
 For an existing `sram_dp` or custom memory wrapper, identify these roles from the
 actual declaration and connections. A crossing exists when the ports use different
 clock domains. Check that the ownership protocol prevents read/write conflicts

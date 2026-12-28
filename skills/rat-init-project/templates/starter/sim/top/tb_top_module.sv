@@ -1,5 +1,5 @@
 module tb_top_module;
-  import project_pkg::*;
+  import demo_top_pkg::*;
 
   logic clk;
   logic rst_n;
@@ -10,7 +10,7 @@ module tb_top_module;
   data_t wdata;
   data_t rdata;
 
-  top_module u_dut (
+  demo_top_wrapper u_dut (
     .clk         (clk),
     .rst_n       (rst_n),
     .i_run_async (run_async),

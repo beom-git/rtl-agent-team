@@ -404,11 +404,8 @@ parse_filelist() {
 
 if [[ -n "$FILELIST" ]]; then
   parse_filelist "$FILELIST"
-elif [[ ${#FILES[@]} -gt 0 && -d "$PROJECT_ROOT/rtl/common" ]]; then
-  # Positional-source callers historically get the shared RTL automatically.
-  while IFS= read -r cf; do
-    append_synth_file "$cf"
-  done < <(find "$PROJECT_ROOT/rtl/common" \( -name '*.sv' -o -name '*.v' \) | sort)
+elif [[ ${#FILES[@]} -gt 0 && -f "$PROJECT_ROOT/models/filelist_models.f" ]]; then
+  parse_filelist "$PROJECT_ROOT/models/filelist_models.f"
 fi
 for f in ${FILES[@]+"${FILES[@]}"}; do
   append_synth_file "$(resolve_project_path "$f")"
@@ -439,7 +436,7 @@ if [[ ${#INCLUDE_DIRS[@]} -gt 0 ]]; then
 fi
 case "$_tcl_paths" in
   *'['* | *']'* | *'{'* | *'}'* | *'$'* | *';'* | *'"'* | *'`'* | *\\* | *$'\n'* | *$'\r'* )
-    echo "ERROR: a synthesis path (project/synth root, source file, rtl/common, --liberty," >&2
+    echo "ERROR: a synthesis path (project/synth root, source file, models, --liberty," >&2
     echo "       --sdc, --script, or --mem-lib) contains Tcl-unsafe characters ([ ] { } \$ ; \" \` \\)." >&2
     echo "       DC/Genus emit paths into Tcl and Yosys embeds them into its script and" >&2
     echo "       replay shell — rename/move so paths avoid these characters." >&2
@@ -474,9 +471,9 @@ fi
 # set_disable_timing), the WARNING, and the --mem-strict check are emitted into the
 # generated Tcl, gated on `get_cells` finding ACTUAL memory cells in the ELABORATED
 # design. This is instantiation-aware: a declared-but-unused wrapper (or one defined in
-# rtl/common and not instantiated by this top) is handled correctly and never false-fails.
-# The behavioral 2-D array is kept under `synopsys translate_off`, so synthesis never
-# elaborates it into flip-flops.
+# models and not instantiated by this top) is handled correctly and never false-fails.
+# Generic release RAMs infer storage. A mapped project supplies its own binding
+# and identifies each fixed-purpose wrapper through --mem-module.
 [[ ${#MEM_MODULES[@]} -gt 0 ]] && MEM_WRAP_NAMES+=(${MEM_MODULES[@]+"${MEM_MODULES[@]}"})
 # Real (non-blackboxed) memory needs BOTH: --mem-process to activate the wrapper's `ifdef
 # macro branch AND --mem-lib to resolve the macro's timing. With only one (or neither), the
@@ -970,4 +967,4 @@ echo ""
 echo "Exit:     $EXIT_CODE"
 exit "$EXIT_CODE"
 
-# rat-version: 1.0.2
+# rat-version: 1.2.2

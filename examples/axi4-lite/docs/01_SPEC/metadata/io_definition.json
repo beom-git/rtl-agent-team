@@ -1,0 +1,52 @@
+{
+  "module": "axi_lite_top_wrapper",
+  "ports": {
+    "clk": 1,
+    "rst_n": 1,
+    "i_awaddr": 8,
+    "i_awprot": 3,
+    "i_awvalid": 1,
+    "o_awready": 1,
+    "i_wdata": 32,
+    "i_wstrb": 4,
+    "i_wvalid": 1,
+    "o_wready": 1,
+    "o_bresp": 2,
+    "o_bvalid": 1,
+    "i_bready": 1,
+    "i_araddr": 8,
+    "i_arprot": 3,
+    "i_arvalid": 1,
+    "o_arready": 1,
+    "o_rdata": 32,
+    "o_rresp": 2,
+    "o_rvalid": 1,
+    "i_rready": 1
+  },
+  "registers": [
+    {
+      "name": "scratch0",
+      "offset": 0,
+      "access": "RW",
+      "reset": 0
+    },
+    {
+      "name": "scratch1",
+      "offset": 4,
+      "access": "RW",
+      "reset": 0
+    },
+    {
+      "name": "scratch2",
+      "offset": 8,
+      "access": "RW",
+      "reset": 0
+    },
+    {
+      "name": "scratch3",
+      "offset": 12,
+      "access": "RW",
+      "reset": 0
+    }
+  ]
+}

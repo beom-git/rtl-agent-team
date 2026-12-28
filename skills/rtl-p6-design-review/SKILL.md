@@ -3,6 +3,9 @@ name: rtl-p6-design-review
 description: "Phase 6: design review and design-note documentation with consistency checks after P5 PASS. Triggers: 'design review', 'design note', 'Phase 6'."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
+
 Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>

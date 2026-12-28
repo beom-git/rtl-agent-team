@@ -3,6 +3,9 @@ name: p5b-silicon-validation-orchestrator
 description: "Phase 5B silicon validation orchestrator. Runs block/top synthesis and signoff-oriented checks after functional closure pass."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
@@ -60,7 +63,7 @@ State contract:
 - Use `func-verifier` + `coverage-analyst` for regression confidence.
 - Update `scopes.top.functional_precision_regression`.
 - If the P5A plan or its recorded `simulation_runs` exists, preserve valid
-  run IDs in `docs/phase-5-verify/judgment.json` and replace invalidated IDs
+  run IDs in `docs/05_DV/metadata/judgment.json` and replace invalidated IDs
   with runs that measured the affected points.
 
 ### Step 4: Gate decision
@@ -83,7 +86,7 @@ When the silicon checks pass:
    current P5A measurements when present and accepts the legacy report for completed
    P5A runs without a point plan or run IDs. On failure, record FAIL in the
    compliance report and state and resolve the reported gap.
-3. Generate `docs/phase-5-verify/phase-5-summary.md` (max 200 lines)
+3. Generate `docs/05_DV/phase-5-summary.md` (max 200 lines)
    - Compressed summary of all Phase 5 verification results
 
 These artifacts are the canonical entry gate for Phase 6 (`p6-review-orchestrator` requires

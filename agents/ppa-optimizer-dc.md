@@ -52,7 +52,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Success_Criteria>
 
   <Constraints>
-    - NEVER touch files under `frozen_scope` (rtl/common/**, rtl/pkg/**, rtl/intf/**)
+    - NEVER touch files under `frozen_scope` (models/**, rtl/*_top_pkg.sv, rtl/*_top_wrapper.sv)
     - NEVER worsen WNS by more than 20 ps; such patches are rejected by the loop
     - NEVER introduce inferred latches; every `always_comb` must fully assign its outputs
     - Prefer minimal patches: small hunks are easier to verify for equivalence
@@ -276,9 +276,9 @@ allowed_edit_scope:
   rtl/{target_module}/**/*.sv
 
 frozen_scope:
-  rtl/common/**
-  rtl/pkg/**
-  rtl/intf/**
+  models/**
+  rtl/*_top_pkg.sv
+  rtl/*_top_wrapper.sv
 ```
 
 Every iteration runs `validate_patch_scope.py` on the generated `patch.diff`.

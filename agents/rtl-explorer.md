@@ -88,7 +88,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
     Hierarchy notation:
     ```
-    top_module (rtl/top/top.sv:1)
+    top_module (rtl/demo_top_wrapper.sv:1)
     ├── u_ctrl: ctrl_fsm (rtl/ctrl_fsm/ctrl_fsm.sv:1) [sys_clk, sys_rst_n]
     │   └── u_timer: timer_cnt (rtl/timer_cnt/timer_cnt.sv:1) [sys_clk]
     └── u_data: datapath (rtl/datapath/datapath.sv:1) [pixel_clk, pixel_rst_n]
@@ -114,7 +114,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     ## Module Inventory
     | Module Name     | File                  | Lines | Instantiated By       |
     |-----------------|-----------------------|-------|-----------------------|
-    | top_module      | rtl/top/top.sv        | 234   | (top level)           |
+    | top_module      | rtl/demo_top_wrapper.sv        | 234   | (top level)           |
     | ctrl_fsm        | rtl/ctrl/ctrl_fsm.sv  | 89    | top_module:u_ctrl     |
 
     ## Instantiation Hierarchy

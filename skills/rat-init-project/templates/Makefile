@@ -1,7 +1,7 @@
 # Shared runner functions require Bash.
 SHELL := /bin/bash
 .SHELLFLAGS := -e -o pipefail -c
-# rat-version: 1.0.2
+# rat-version: 1.2.0
 # =============================================================================
 # RTL Build System
 # =============================================================================
@@ -304,7 +304,7 @@ help:
 	@echo ""
 	@echo "  Simulation (default: $(PREF_SIM))"
 ifneq ($(wildcard sim/top/tb_top_module.sv),)
-	@echo "    sim_example       Run the self-checking module_a memory example"
+	@echo "    sim_example       Run the self-checking demo_buffer memory example"
 endif
 	@echo "    sim               Preferred simulator"
 	@echo "    sim_verilator     Verilator"

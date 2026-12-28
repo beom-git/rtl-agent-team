@@ -31,8 +31,8 @@ Scan for upstream artifacts needed by the SVA/formal flow. Missing artifacts pro
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/phase-3-uarch/*.md")                    # uArch specs for property extraction
-find_files("docs/phase-1-research/iron-requirements.json") # Requirements for property coverage
+find_files("docs/03_uARCH/modules/*.md")                    # uArch specs for property extraction
+find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements for property coverage
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -51,7 +51,7 @@ Write the properties in one pass. Modules run in parallel. Do not schedule a sec
 
 ```
 adopt_role(role="sva-extractor",
-     prompt="Read rtl/{module}/{module}.sv, docs/phase-3-uarch/*.md, and docs/phase-1-research/iron-requirements.json.
+     prompt="Read rtl/{group}/{module}.sv, docs/03_uARCH/modules/*.md, and docs/01_SPEC/metadata/iron-requirements.json.
 Write formal/{module}_props.sv and formal/{module}_formal_harness.sv once.
 Cover safety (no overflow, no deadlock), protocol handshakes, reset and boundary behavior,
 cover for reachability, and bounded liveness (##[1:N]). Assume inputs, assert outputs.

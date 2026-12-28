@@ -5,6 +5,7 @@ import os
 import subprocess
 import tempfile
 
+from document_paths import LAYOUT, phase_folder
 from package_portable_skills import ROOT, sources
 from rtl_change_snapshot import initialize, state_path
 from verify_evidence import atomic_json, digest
@@ -91,9 +92,14 @@ def main():
     if args.dry_run:
         print('Preview only: project instructions, Codex skills, roles, framework and configuration')
         return
-    for name in ('specs', 'refc', 'bfm', 'rtl', 'sim', 'lint', 'syn', 'docs', 'reviews',
+    for name in ('specs', 'specs/original', 'refc', 'bfm', 'rtl', 'models/cells', 'models/rams', 'sim', 'formal', 'lint', 'syn',
+                 'docs', 'docs/decisions', 'reviews',
                  '.rat/state', '.rat/scratch'):
         safe(root / name).mkdir(parents=True, exist_ok=True)
+    for phase, row in LAYOUT.items():
+        folder = safe(phase_folder(root, phase))
+        for name in row['folders']:
+            safe(folder / name).mkdir(parents=True, exist_ok=True)
     subprocess.run(['bash', scripts / 'generate_config.sh', root, root.name], cwd=root, check=True)
     deploy(root, args.update)
     install_bytes(path, data)

@@ -6,7 +6,7 @@ description: "Generate Markdown docs for an RTL module (ports, registers, FSM, A
 Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
-Generate per-module Markdown documentation for SystemVerilog RTL — port table, parameter table, instance table, FSM section, and synthesis summary. Output: docs/rtl/{module}.md.
+Generate per-module Markdown documentation for SystemVerilog RTL — port table, parameter table, instance table, FSM section, and synthesis summary. Output: docs/04_RTL/modules/{module}.md.
 </Purpose>
 
 <Use_When>
@@ -41,7 +41,7 @@ If the prerequisite is missing: WARNING — recommend running `$rtl-p4-implement
 | `templates/fsm-section-snippet.md` | FSM table plus a PNG figure link. The SVG is drawn beside it. |
 | `references/figures/ctrl-bitfield.svg` | ARM bit-field bar format sample. Insert the PNG. |
 | `scripts/extract_module_doc.py` | Verible-based deterministic extractor — emits JSON for ports/params/instances/FSM/conventions. |
-| `scripts/render_doc.py` | JSON + template → `docs/rtl/{module}.md` with `<!-- LLM_FILL: ... -->` markers. |
+| `scripts/render_doc.py` | JSON + template → `docs/04_RTL/modules/{module}.md` with `<!-- LLM_FILL: ... -->` markers. |
 | `references/doc-conventions.md` | Naming rules, table format, diagram-tool choice, anti-patterns. |
 | `examples/simple_fifo.md` | Small datapath, single domain — minimal baseline. |
 | `examples/axi_stream_bridge.md` | AXI4-Stream + APB control, two clock domains — protocol grouping. |
@@ -55,10 +55,10 @@ If the prerequisite is missing: WARNING — recommend running `$rtl-p4-implement
 </Responsibility_Boundary>
 
 <Execution>
-2. Run `python3 {rat_root}/skills/rtl-document/scripts/render_doc.py --json /tmp/{module}.json --template-dir {rat_root}/skills/rtl-document/templates/ --out docs/rtl/{module}.md`. The script composes `module-doc-template.md` with `fsm-section-snippet.md` when `fsm_candidates` is non-empty, and a block-diagram PNG link when there are two or more instances.
+2. Run `python3 {rat_root}/skills/rtl-document/scripts/render_doc.py --json /tmp/{module}.json --template-dir {rat_root}/skills/rtl-document/templates/ --out docs/04_RTL/modules/{module}.md`. The script composes `module-doc-template.md` with `fsm-section-snippet.md` when `fsm_candidates` is non-empty, and a block-diagram PNG link when there are two or more instances.
 3. Read `references/doc-conventions.md` once for naming, figures, length, and registers.
 4. Open at least one matching `examples/*.md` for tone reference — pick the example whose complexity (small / multi-domain / FSM-heavy) is closest to the target module.
-5. Replace every `<!-- LLM_FILL: ... -->` marker in `docs/rtl/{module}.md`. Apply to all such markers in the file — do not stop after the first.
+5. Replace every `<!-- LLM_FILL: ... -->` marker in `docs/04_RTL/modules/{module}.md`. Apply to all such markers in the file — do not stop after the first.
 6. Draw each figure as SVG in ARM Developer's Guide style. If a diagram-design skill is available, use it to draw the SVG. Otherwise draw the SVG. Convert it to the PNG the markdown already links. Keep the SVG beside the PNG. Do not leave a D2 or Mermaid fence.
 7. Report the generated file path to the user.
 
@@ -69,7 +69,7 @@ Apply steps 1-7 to every requested module. When `--all` is passed, fan out using
 Manual-extraction fallback (when verible is unavailable):
 ```
 adopt_role(role="rtl-explorer",
-     prompt="Document RTL module per skills/rtl-document/. Read rtl/{module}/{module}.sv, extract ports/parameters/instances/FSM, apply project naming conventions, and fill the LLM_FILL markers in docs/rtl/{module}.md.")
+     prompt="Document RTL module per skills/rtl-document/. Read rtl/{group}/{module}.sv, extract ports/parameters/instances/FSM, apply project naming conventions, and fill the LLM_FILL markers in docs/04_RTL/modules/{module}.md.")
 ```
 
 Synthesis summary:
@@ -107,11 +107,11 @@ Synthesis summary:
 
 ## Output
 
-- `docs/rtl/{module}.md` — per-module documentation.
+- `docs/04_RTL/modules/{module}.md` — per-module documentation.
 - `/tmp/{module}.json` — intermediate extraction (transient; not committed).
 
 <Final_Checklist>
-- [ ] `docs/rtl/{module}.md` exists for every requested module.
+- [ ] `docs/04_RTL/modules/{module}.md` exists for every requested module.
 - [ ] Port table lists every port with `i_/o_/io_` prefix; clock/reset rows tagged `kind=clock|reset`.
 - [ ] Parameters use `UPPER_SNAKE_CASE`.
 - [ ] Instance table uses `u_` prefix.

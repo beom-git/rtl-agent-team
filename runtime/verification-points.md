@@ -48,7 +48,7 @@ counts and counts each seed summary once. Any nonzero `failures` makes the
 simulation fail, including runs that print a generic PASS.
 
 Put the applicable runner IDs in `simulation_runs` in
-`docs/phase-5-verify/judgment.json`. Bundled P5 invokes the comparison at handoff.
+`docs/05_DV/metadata/judgment.json`. Bundled P5 invokes the comparison at handoff.
 For split P5A, run `python3 {rat_root}/scripts/gates/simulation_points.py --root <project>`.
 Both read the recorded runtime logs. On older projects, update installed helpers
 with `rat-init-project --update`. Reuse counts when their oracle and seed

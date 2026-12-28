@@ -10,12 +10,13 @@ accepted reads and 30,220 committed writes in 117,040 active test cycles.
 The counts include the reset-interruption test and need not equal retired
 responses. No data, response or channel-lifetime mismatch was observed.
 All 12 contracted outcomes and 16 readback mask cases were reached per seed.
-See sim/regression.json and docs/phase-5-verify/verification-tracker.json.
+See sim/regression.json and docs/05_DV/metadata/verification-tracker.json.
 
 ## Structural checks
 
-The baseline has 7/7 line points, 12/12 branch points and 328/330 toggle
-points. BRESP[0] and RRESP[0] stay zero for both 00 and 10. Raw and adjusted
+The baseline has 7/7 line points, 12/12 branch points and 432/436 toggle
+points. BRESP[0] and RRESP[0] stay zero for both 00 and 10 at the wrapper
+and group boundaries. Raw and adjusted
 coverage are identical. No bins were waived. There is no encoded FSM.
 No multi-clock paths exist. The initiator must synchronize reset release.
 

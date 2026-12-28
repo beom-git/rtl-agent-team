@@ -3,8 +3,15 @@ name: p1-research-orchestrator
 description: "Coordinate specification research and its Phase 2 handoff sequentially."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
+For the main document, follow the P1 SPEC chapter responsibilities in
+`{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
+Link the role outputs to their chapters before the handoff review.
 
 At the Phase 1 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `1`.
 
@@ -58,9 +65,9 @@ Save `reviews/phase-1-research/research-review.md`. Name the open items and stop
 ## Iron/Open Requirement Taxonomy
 
 Phase 1 produces TWO requirement files as separate iron and open requirement artifacts:
-- `docs/phase-1-research/iron-requirements.json` — settled functional (REQ-F-NNN) and
+- `docs/01_SPEC/metadata/iron-requirements.json` — settled functional (REQ-F-NNN) and
   performance (REQ-P-NNN) requirements, authority = 1, binding for ALL downstream phases.
-- `docs/phase-1-research/open-requirements.json` — research topics (OPEN-1-NNN) that
+- `docs/01_SPEC/metadata/open-requirements.json` — research topics (OPEN-1-NNN) that
   Phase 2 must investigate and resolve into architecture decisions.
 
 Per-item field schemas for both files are owned by the spec-analyst agent prompt.
@@ -128,7 +135,7 @@ comes from an independent census + mechanical diff:
    test. Keep a spec/model disagreement open with both locations. Use no generated
    requirements or prior Phase 1 analysis. Enumerate every source-defined feature; expand mode/format
    tables item-by-item (e.g., each intra prediction mode, encoding mode, color format,
-   block size is one entry). Write `docs/phase-1-research/spec-feature-inventory.json`:
+   block size is one entry). Write `docs/01_SPEC/metadata/spec-feature-inventory.json`:
    ```json
    { "features": [ { "feature_id": "FEAT-001", "name": "...", "kind": "mode|format|algorithm|capability|constraint",
                      "source": { "document": "...", "section": "..." } } ] }
@@ -146,7 +153,7 @@ comes from an independent census + mechanical diff:
    - Approved → status `EXCLUDED_BY_SCOPE` + ADR with rationale and impact estimate
    - Not approved → add REQ-F-* to iron-requirements.json as MUST_IMPLEMENT, re-run diff
 
-4. **Documentation**: save `docs/phase-1-research/feature-coverage.md`:
+4. **Documentation**: save `docs/01_SPEC/feature-coverage.md`:
    ```
    | Feature | Spec Source | REQ/OPEN IDs | Status |
    |---------|-------------|--------------|--------|
@@ -175,7 +182,7 @@ comes from an independent census + mechanical diff:
 
 ## Confidence
 
-Record one ambiguity assessment in `docs/phase-1-research/ambiguity-assessment.md`. This file satisfies `ambiguity-pass`.
+Record one ambiguity assessment in `docs/01_SPEC/ambiguity-assessment.md`. This file satisfies `ambiguity-pass`.
 
 Record confidence and any material ambiguity across goals, constraints, and
 acceptance criteria. A material ambiguity has multiple readings that change
@@ -192,29 +199,29 @@ A second reading that is already visible is named in that same question. Do not 
 
 ## Final Checklist
 
-- [ ] `docs/phase-1-research/iron-requirements.json` exists and is valid JSON
-- [ ] `docs/phase-1-research/open-requirements.json` exists and is valid JSON
+- [ ] `docs/01_SPEC/metadata/iron-requirements.json` exists and is valid JSON
+- [ ] `docs/01_SPEC/metadata/open-requirements.json` exists and is valid JSON
 - [ ] Every requirement has unique `"id": "REQ-NNN"` field
-- [ ] `docs/phase-1-research/io_definition.json` exists and is valid JSON
+- [ ] `docs/01_SPEC/metadata/io_definition.json` exists and is valid JSON
 - [ ] io_definition.json port names use `i_`/`o_`/`io_` prefix (NOT suffix)
 - [ ] io_definition.json clocks use `{domain}_clk`, resets use `{domain}_rst_n`
-- [ ] `docs/phase-1-research/timing_constraints.json` exists with per-block timing targets (rough estimates)
-- [ ] `docs/phase-1-research/domain-analysis.md` exists with cross-block dependency matrix and per-block timing targets
+- [ ] `docs/01_SPEC/metadata/timing_constraints.json` exists with per-block timing targets (rough estimates)
+- [ ] `docs/01_SPEC/domain-analysis.md` exists with cross-block dependency matrix and per-block timing targets
 - [ ] No unresolved requirement conflicts
 - [ ] Review coordinator (rtl-architect, or domain chief if available) declared Architecture-Ready (or gaps escalated)
 - [ ] Self-verification verdict produced (PASS or REVIEW_NEEDED)
 - [ ] Spec feature count vs iron-requirements.json + open-requirements.json count documented
-- [ ] `docs/phase-1-research/spec-feature-inventory.json` produced by independent census (clean context, no generated Phase 1 requirement artifact access)
-- [ ] `docs/phase-1-research/feature-coverage.md` saved with zero MISSING features (all EXTRACTED or EXCLUDED_BY_SCOPE with ADR)
+- [ ] `docs/01_SPEC/metadata/spec-feature-inventory.json` produced by independent census (clean context, no generated Phase 1 requirement artifact access)
+- [ ] `docs/01_SPEC/feature-coverage.md` saved with zero MISSING features (all EXTRACTED or EXCLUDED_BY_SCOPE with ADR)
 - [ ] `reviews/phase-1-research/research-review.md` saved (consolidated)
 - [ ] `reviews/phase-1-research/research-review.md` saved
-- [ ] `docs/phase-1-research/solution-tree.json` exists (structured JSON)
-- [ ] `docs/phase-1-research/candidate-comparison.md` exists
-- [ ] `docs/phase-1-research/selected-approach.md` exists
-- [ ] `docs/phase-1-research/literature-survey.md` exists
+- [ ] `docs/01_SPEC/metadata/solution-tree.json` exists (structured JSON)
+- [ ] `docs/01_SPEC/candidate-comparison.md` exists
+- [ ] `docs/01_SPEC/selected-approach.md` exists
+- [ ] `docs/01_SPEC/literature-survey.md` exists
 - [ ] domain-consult invoked when the algorithm or standard is not already settled
 - [ ] A clear algorithm or tool choice is recorded. Alternatives are asked once only when more than one still fits
-- [ ] `docs/phase-1-research/ambiguity-assessment.md` saved once, with per-axis scores and overall ambiguity_score
+- [ ] `docs/01_SPEC/ambiguity-assessment.md` saved once, with per-axis scores and overall ambiguity_score
 - [ ] Confidence is high, or the user answered the one question about the remaining ambiguity (`ambiguity-pass`)
 - [ ] Every iron requirement has measurable acceptance_criteria (no vague terms)
 - [ ] Every iron requirement has `"violation_policy": "user_escalation"`

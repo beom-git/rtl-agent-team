@@ -35,13 +35,13 @@ defense-in-depth when manifest is missing or stale.
 
 ```
 # Required (per phase-registry.json Phase 4)
-find_files("docs/phase-3-uarch/*.md")                    # μArch module specs
-find_files("docs/phase-1-research/io_definition.json")   # I/O definitions
+find_files("docs/03_uARCH/modules/*.md")                    # μArch module specs
+find_files("docs/01_SPEC/metadata/io_definition.json")   # I/O definitions
 
 # Optional (per phase-registry.json Phase 4)
-find_files("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
-find_files("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
-find_files("docs/phase-2-architecture/architecture.md")   # Architecture reference
+find_files("docs/03_uARCH/clock-domain-map.md")     # Clock domain map
+find_files("docs/03_uARCH/protocol-assignments.md") # Protocol assignments
+find_files("docs/02_ARCH/architecture.md")   # Architecture reference
 find_files("refc/**/*.c")                                # C reference model (DPI-C comparison)
 ```
 
@@ -62,7 +62,7 @@ If missing and time permits, spawn test-plan-writer before TB generation.
 If missing in rapid mode, proceed — testbench-dev will derive vectors from uarch spec.
 
 ### Step 1: Module implementation and quick loop
-1. Enumerate target modules from user input or `docs/phase-3-uarch/*.md`.
+1. Enumerate target modules from user input or `docs/03_uARCH/modules/*.md`.
 2. Run per-module pipeline in parallel where possible:
    - `rtl-coder` for implementation/fixes
    - `lint-checker` for lint gate
@@ -71,7 +71,7 @@ If missing in rapid mode, proceed — testbench-dev will derive vectors from uar
      spyglass → svlens `--check-synth` → yosys `$_DLATCH_` → LLM review). Max 2 fix rounds.
    - `cdc-checker` for module-level crossing sanity
    - `testbench-dev` + `eda-runner` for smoke functional check
-     (TB generation: Read docs/phase-1-research/iron-requirements.json or docs/phase-3-uarch/iron-requirements.json if available.
+     (TB generation: Read docs/01_SPEC/metadata/iron-requirements.json or docs/03_uARCH/metadata/iron-requirements.json if available.
       For each REQ-NNN relevant to this module, ensure at least one test scenario exercises the requirement.
       Include a comment '# Covers: REQ-NNN' (or '# Covers: REQ-U-NNN.AC-M' if acceptance_criteria exist) above each test function.)
 3. Keep scope minimal: only failing module and dependent edges.

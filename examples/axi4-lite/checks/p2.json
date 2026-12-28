@@ -6,7 +6,8 @@
       "verdict": "PASS",
       "basis": "Checked slot lifetime and aliasing.",
       "evidence": [
-        "reviews/phase-2-architecture/architecture-review.md"
+        "reviews/phase-2-architecture/architecture-review.md",
+        "docs/02_ARCH/AXI4_LITE_ARCH_v1.0.md"
       ]
     },
     "ref-model-built": {
@@ -22,22 +23,22 @@
       "verdict": "PASS",
       "basis": "Recorded dataflow and sustainable bandwidth.",
       "evidence": [
-        "docs/phase-2-architecture/architecture.md",
-        "docs/phase-2-architecture/bandwidth_report.json"
+        "docs/02_ARCH/architecture.md",
+        "docs/02_ARCH/metadata/bandwidth_report.json"
       ]
     },
     "open-resolved": {
       "verdict": "PASS",
       "basis": "No new architectural dependencies.",
       "evidence": [
-        "docs/phase-2-architecture/open-requirements.json"
+        "docs/02_ARCH/metadata/open-requirements.json"
       ]
     },
     "compliance-pass": {
       "verdict": "PASS",
       "basis": "Architecture obligations preserve the P1 IDs.",
       "evidence": [
-        "docs/phase-2-architecture/iron-requirements.json"
+        "docs/02_ARCH/metadata/iron-requirements.json"
       ]
     },
     "ambiguity-pass": {
@@ -45,6 +46,13 @@
       "basis": "Timing is evaluated separately from the functional model.",
       "evidence": [
         "reviews/phase-2-architecture/architecture-review.md"
+      ]
+    },
+    "functional-ownership": {
+      "verdict": "PASS",
+      "basis": "One group owns all slots, responses and register updates.",
+      "evidence": [
+        "docs/02_ARCH/metadata/functional-groups.json"
       ]
     }
   }

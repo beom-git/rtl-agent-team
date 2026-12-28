@@ -3,6 +3,9 @@ name: p5a-functional-closure-orchestrator
 description: "Phase 5A functional closure orchestrator. Executes deep hierarchy-level functional verification, coverage closure, and requirement traceability gates."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
@@ -67,7 +70,7 @@ When no structured AC: existing closure gate applies.
 
 PASS when:
 - Functional regressions pass across module/block/top
-- Record the selected run IDs in `docs/phase-5-verify/judgment.json` and pass `python3 {rat_root}/scripts/gates/simulation_points.py --root <project>`.
+- Record the selected run IDs in `docs/05_DV/metadata/judgment.json` and pass `python3 {rat_root}/scripts/gates/simulation_points.py --root <project>`.
 - Coverage targets meet project threshold
 - Requirement traceability matrix is complete
 - Set `gates.p5a_exit.verdict = "pass"` and `status = "completed"`.

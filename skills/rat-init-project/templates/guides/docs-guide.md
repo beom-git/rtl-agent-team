@@ -1,152 +1,138 @@
 # Design Documentation
 
-## Artifact Structure
+## Phase documents
 
-```
-docs/
-├── phase-1-research/          # → Input for Phase 2
-│   ├── iron-requirements.json # Settled functional (REQ-F)/performance (REQ-P) requirements, binding
-│   ├── open-requirements.json # Research topics (OPEN-N) Phase 2 must resolve into decisions
-│   ├── io_definition.json     # I/O port spec
-│   ├── timing_constraints.json # Rough timing estimates per block
-│   ├── domain-analysis.md     # Domain analysis (algorithms, standards, per-block timing targets)
-│   ├── candidate-comparison.md # Pareto-optimal candidate comparison matrix
-│   ├── selected-approach.md   # Selected candidate with rationale
-│   ├── literature-survey.md   # HW architecture pattern survey
-│   ├── solution-tree.json     # Solution path tree (structured)
-│   └── phase-1-summary.md     # Compressed summary (auto-generated)
-├── phase-2-architecture/      # → Input for Phase 3
-│   ├── architecture.md        # Block architecture (module hierarchy, datapath, timing)
-│   └── phase-2-summary.md
-├── phase-3-uarch/             # → Input for Phase 4
-│   ├── {module_name}.md       # Per-module microarchitecture
-│   └── phase-3-summary.md
-├── phase-4-rtl/               # → Input for Phase 5
-│   ├── module-descriptions.md
-│   ├── unit-test-design.md
-│   ├── stream-b-sva-skeletons.md
-│   ├── stream-b-cdc-preliminary.md
-│   ├── stream-b-tb-skeletons.md
-│   └── phase-4-summary.md
-├── phase-5-verify/            # → Input for Phase 6
-│   ├── unit-test-report.md
-│   ├── integration-report.md
-│   ├── ref-rtl-model-consistency.md
-│   ├── lint-report.md
-│   ├── synthesis-estimate.md
-│   └── phase-5-summary.md
-├── decisions/                 # Architecture Decision Records
-│   └── ADR-{NNN}.md          # Per-decision record (context, options, decision, consequences)
-├── lessons-learned.md         # Cross-phase lessons (appended per bug fix)
-└── phase-7-exploration/       # Free exploration (no pipeline rules)
-    └── exploration-notes.md
-```
+Use one folder per phase. Save the main document as `<project>_<type>_v<version>.md`.
+Keep the existing handoff artifacts beside it and link to them. Write each phase's
+JSON directly under its `metadata/` directory. Keep non-JSON source data in `data/`.
+Store original input in `specs/original/`, decisions in `docs/decisions/` and review
+evidence under `reviews/`. Keep executable inputs, run logs and controller state in
+their existing locations, including `sim/verification-points.json` and `.rat/`.
 
-## Design Principles
+| Phase | Directory | Type | Additional folders |
+|---|---|---|---|
+| P1 | docs/01_SPEC | SPEC | figures, tables |
+| P2 | docs/02_ARCH | ARCH | figures, tables |
+| P3 | docs/03_uARCH | uARCH | modules, figures, timing |
+| P4 | docs/04_RTL | RTL | modules, figures |
+| P5 | docs/05_DV | DV | testcases, coverage, waveforms |
+| P6 | docs/06_REVIEW | REVIEW | figures |
 
-### Hierarchical Spec Compliance
+Keep each main document specific to its phase. Omit empty sections, repeated
+summaries and administrative checklists. Link detailed evidence instead of
+copying it. Use the paths in `phase-registry.json` for all gate inputs.
 
-Lower stages must never violate upper stage specs:
-```
-Requirements(Spec) → Architecture → μArch → RTL → Verification
-    ↑ Each stage must comply with the decisions of the stage to its left
-```
+## Chapter ownership
 
-1. Architecture must implement ALL required Spec functions (no reduction for convenience)
-2. μArch must comply with Architecture's block boundaries and interfaces
-3. RTL must faithfully implement μArch design
-4. Verification validates against original Spec (not tailored to RTL)
+The phase owner in `phase-registry.json` assembles the main document from the
+listed roles' work, checks upstream IDs and links the original evidence. These
+are responsibilities within the existing workflow. Use the roles selected for
+the job. Do not start extra agents or claim that a reviewer signed off by name.
 
-**Design priorities**: Functional Correctness > Interface Compliance > Timing/Performance > Area/Power
+Use the numbered topics below as headings in the project's language. Combine
+closely related topics and omit inapplicable topics. Keep required handoff
+artifacts even when a topic needs only one sentence. Each requirement has one
+source. Link downstream decisions and results by ID instead of restating it.
 
-**Phase Gate checks**: Feature Coverage Checklist, interface change tracking, user approval for deviations.
+### P1 SPEC
 
-### Light Review
+`p1-research-orchestrator` hands a testable external contract to P2 and DV. Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
 
-One review against the evidence, then stop and name the open items. A further pass runs only when the user asks. With no measurement, the model's confidence is the gate: the spec has one reading, or one architecture choice fits. Do not iterate to raise confidence. Low confidence is named and asked once. Lint, simulation, formal, coverage, synthesis, and model comparison are judged from the measured result. Confidence does not override a measurement.
-
-| Phase | Review |
-|-------|--------|
-| Phase 1: Research | One chief review of the requirements |
-| Phase 2: Architecture | One review (memory, performance, reference model) |
-| Phase 3: μArch | One review (performance, interface, memory) |
-| Phase 4: RTL | Implement, lint, one functional check |
-| Phase 5: Verify | Check the requirements once |
-
-Prompts state the goal, the constraints, the evidence, and the done condition.
-
-### Document-as-Memory Principle
-
-Design artifacts serve as persistent memory across phases and agents.
-Each phase reads upstream docs as input and writes downstream docs as output.
-No agent needs to "remember" — it reads the document.
-
-**Context Summarization**: Each phase generates `phase-N-summary.md`. Downstream phases use summaries
-(via `summary only` in Context Preload) instead of full docs, reducing context window consumption.
-Full documents are only loaded when declared as `required (full read)` or on-demand.
-Intra-phase scratchpad: `.rat/scratch/phase-{N}/` (cleaned on phase completion).
-
-## Phase 1 — Proactive Requirement Clarification
-
-Use ask the user to clarify when:
-- Target resolution/frame rate/codec not specified
-- Interface protocol (AXI/APB/custom) not specified
-- Clock frequency or timing constraints unclear
-- Functional scope ambiguous (encoder/decoder/both, supported profiles/levels, etc.)
-- spec-analyst flags `[AMBIGUITY]` or `[CONFLICT]`
-- Interpretations conflict between domain experts
-
-Do NOT ask when: detailed spec provided, standard has one valid interpretation, decidable by convention.
-
-## Domain Packages
-
-Domain packages provide pre-built knowledge bases at `domain-packages/{domain}/`.
-
-**Active**:
-- `video-codec` (`domain-packages/video-codec/manifest.json`)
-- `video-processing` (`domain-packages/video-processing/manifest.json`)
-
-Domain expert agents MUST read knowledge files from `domain-packages/{domain}/knowledge/` BEFORE analysis.
-
-| Knowledge File | Relevant Agents | Phase |
+| Chapter | Responsible role | Content and evidence |
 |---|---|---|
-| `h264-spec-summary.md` | All vcodec experts, chief | Phase 1-2 |
-| `h265-spec-summary.md` | All vcodec experts, chief | Phase 1-2 |
-| `jm-function-map.md` | spec-analyst, ref-model-dev | Phase 1-2 |
-| `throughput-tables.md` | video-processing-expert, arch-designer | Phase 1-3 |
-| `fixed-point-conventions.md` | vcodec-transform-quant-expert, vcodec-architecture-expert | Phase 1-3 |
-| `hw-architecture-survey.md` | vcodec-architecture-expert, arch-designer | Phase 2-3 |
+| 1. Scope and system boundary | `spec-analyst` | Input clauses, supported functions, external responsibilities. Use `goal-clarifier` for a material ambiguity. |
+| 2. Functional requirements | `spec-analyst` | Observable triggers, responses, exceptions and IDs in `metadata/iron-requirements.json`. Record unresolved choices separately in `metadata/open-requirements.json`. |
+| 3. Interfaces and reset | `spec-analyst` | Ports, protocols, clocks and reset behavior from `metadata/io_definition.json`. |
+| 4. Programming or data model | `spec-analyst` | Registers, formats, side effects and invalid inputs where applicable. |
+| 5. Timing and performance | `spec-analyst` | External latency, throughput, assumptions and examples from `metadata/timing_constraints.json`. |
 
-Conformance data: `domain-packages/video-codec/conformance/`
-Templates: `domain-packages/video-codec/templates/`
-Agent coordination workflows: See `manifest.json` `agent_coordination` section.
+`rtl-architect` checks the feature inventory and `feature-coverage.md` against
+the inputs. Record the review in `reviews/phase-1-research/research-review.md`.
 
-Video-processing package key files:
-| Knowledge File | Relevant Agents | Phase |
+### P2 ARCH
+
+`p2-arch-orchestrator` allocates P1 requirements to blocks and hands P3 an
+architecture and a runnable reference. Allocate every P1 ID in docs/02_ARCH/metadata/functional-groups.json. Define cohesive responsibilities, observable interfaces and a single writer per named state. Derive group names from this IP.
+
+| Chapter | Responsible role | Content and evidence |
 |---|---|---|
-| `v4l2-pixfmt-overview.md` | all `vproc-*` experts | Phase 1-2 |
-| `v4l2-storage-layout.md` | `vproc-color-format-expert`, `vproc-denoise-expert` | Phase 1-3 |
-| `v4l2-yuv-rgb-bayer-formats.md` | `vproc-color-format-expert`, `vproc-image-processing-expert` | Phase 1-2 |
-| `v4l2-colorspace-quantization.md` | `vproc-color-format-expert`, `vproc-image-processing-expert` | Phase 1-2 |
-| `format-conversion-recipes.md` | all `vproc-*` experts | Phase 2-4 |
-| `fourcc-cheatsheet.md` | all `vproc-*` experts | Phase 1-3 |
+| 1. Partition and interfaces | `arch-designer` | Block responsibilities, boundaries and upstream IDs in `architecture.md`. |
+| 2. Data and control flow | `arch-designer` | Data movement, arbitration, buffering, ordering and tradeoffs. |
+| 3. Resource and performance budgets | `arch-designer` | Storage, bandwidth and assumptions in `metadata/bandwidth_report.json`. Consult `clock-architect` for clock-domain choices. |
+| 4. Reference model | `ref-model-dev` | Model API, precision, supported behavior, limitations and self-test in `refc/`. |
 
-## Reader-facing figures
+`rtl-architect` coordinates architecture review. `ref-model-dev` checks model
+consistency and `ref-model-reviewer` reviews new or substantially changed models.
+Link `reviews/phase-2-architecture/architecture-review.md`.
 
-A design note and `docs/rtl` author each figure as SVG and insert the PNG.
+### P3 uARCH
 
-If a diagram-design skill is available, use it to draw the SVG. Otherwise draw the SVG.
+`p3-uarch-orchestrator` specifies cycle behavior for P4 and records the initial
+verification points in `sim/verification-points.json`. Keep P2 group boundaries. Record each module, split rationale, interface, timing and generic model contracts in docs/03_uARCH/metadata/module-plan.json. Plan measured assertions or scoreboards for each replaceable resource.
 
-ARM Developer's Guide style: white background, thin black strokes, left-to-right data flow, nested rectangles, signal names on the wires.
+| Chapter | Responsible role | Content and evidence |
+|---|---|---|
+| 1. Module contracts | `uarch-designer` | Interfaces, widths, ownership and REQ-U mapping in `modules/*.md`. |
+| 2. Datapath and control | `uarch-designer` | Storage, state transitions, pipeline stages, backpressure and hazards. |
+| 3. Cycle timing and domains | `uarch-designer` | Edge ordering, reset priority, clock domains and protocol assignments. |
+| 4. BFM validation | `bfm-dev` | Build, reference comparison and observed latency or interface logs from `bfm/`. |
 
-`![Figure N-M. One-line caption.](figures/name.png)`
+`rtl-architect` coordinates the review with `timing-advisor`, `ref-model-dev`
+and `bfm-dev`. Record assumptions and gaps in `reviews/phase-3-uarch/uarch-review.md`.
 
-Keep the SVG beside the PNG. Convert with `rsvg-convert -o figures/name.png figures/name.svg` or `magick figures/name.svg figures/name.png`. If neither exists, or the conversion fails, say so and keep the SVG. Do not paste SVG source into the markdown.
+### P4 RTL
 
-A register is a bit-field bar. MSB is on the left. Bit numbers sit above the cells. One box per field. Reserved is light gray. Every field has bits, access, reset, and what a read returns and a write does. Choose a missing access or reset, say that the choice was made in the doc, and explain the effect. Do not invent a field.
+`p4-implement-orchestrator` hands P5 the implemented design and its unit evidence. Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
 
-Prose: the heading states the point. The first sentence is the conclusion. At most three sentences. One idea per section.
+| Chapter | Responsible role | Content and evidence |
+|---|---|---|
+| 1. Source and hierarchy | `rtl-coder` | Top, files, parameters, instances and build entry in `rtl/` and `module-descriptions.md`. |
+| 2. Implementation mapping | `rtl-coder` | Map uARCH decisions to actual logic. Link module notes and explain deviations. |
+| 3. Lint and unit tests | `lint-checker`, `p4s-unit-test-orchestrator` | Lint scope, unit stimulus, oracle and results in `sim/**/*_unit_results.json`. |
+| 4. Verification handoff | `p4-implement-orchestrator` | Link the three `stream-b-*.md` files for assertion, CDC and testbench work. Identify remaining P5 checks. |
 
-Architecture and μArch working notes still use D2 for a block diagram and Mermaid for an FSM or a flow.
+`rtl-critic` reviews implementation quality. Use `test-plan-writer` for stimulus
+refinement and `equivalence-checker` for refactors when applicable.
 
-<!-- rat-version: 1.0.1 -->
+### P5 DV
+
+`p5-verify-orchestrator` consolidates module, top-level and final compliance
+evidence. Include only applicable verification categories and distinguish
+planned, measured, waived and unverified items. Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
+
+| Chapter | Responsible role | Content and evidence |
+|---|---|---|
+| 1. Plan and traceability | `requirement-tracer`, `test-plan-writer` | Requirements, points, oracles and pass criteria. |
+| 2. Module and integration results | `p5s-func-verify-orchestrator`, `p5s-integration-orchestrator` | Stimulus, configuration, seeds, mismatches and integration boundary. |
+| 3. Coverage and specialist checks | `coverage-analyst` and applicable specialists | Show measured coverage and exclusions. Link lint, SVA/formal, CDC, protocol, performance, synthesis and code review results where run. |
+| 4. Compliance and gaps | `p5-verify-orchestrator` | Reconcile `metadata/verification-tracker.json` and `metadata/judgment.json` with `reviews/phase-5-verify/final-compliance.md`. |
+
+Return implementation failures to P4 and microarchitecture failures to P3.
+Separate functional closure from physical sign-off.
+
+### P6 REVIEW
+
+`p6-review-orchestrator` reconciles the first two reviews at CC1, then checks
+the design note and improvements against them at CC2. Link the four distinct
+artifacts under `reviews/phase-6-review/`. Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
+
+| Chapter | Responsible role | Content and evidence |
+|---|---|---|
+| 1. Code quality | `code-quality-reviewer` | Findings, severity and disposition from `code-review.md`. |
+| 2. Design quality | `design-quality-reviewer` | Architectural compliance, evidence limits and residual risks from `design-review.md`. |
+| 3. Design note | `design-note-writer` | Integration and usage decisions in `design-note*.md`. |
+| 4. Improvements | `improvement-analyst` | Prioritized follow-up and affected phase in `improvements.md`. |
+| 5. Review decision | `p6-review-orchestrator` | CC1 and CC2 outcomes, blocking issues and the exact reviewed scope. |
+
+Keep each original review and its verdict intact. Record user approval only
+when explicitly provided.
+
+## Evidence and figures
+
+Resolve material conflicts with the owning phase before changing downstream
+expectations. Link detailed tables, test logs and decision records. Keep a
+phase summary when the context manifest requires one. Use `.rat/scratch/` for
+temporary work. Keep editable figure sources beside rendered figures. Label
+waveforms as examples or measured traces and specify the sampling edge.
+
+<!-- rat-version: 1.2.0 -->

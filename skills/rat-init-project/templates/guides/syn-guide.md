@@ -24,7 +24,7 @@ Synthesis is **estimation mode** by default. Target: ASIC TSMC 28nm, approximate
 
 ```bash
 # Use the synthesis wrapper (handles sv2v, tool selection, directory layout)
-syn/scripts/run_syn.sh --tool yosys --top {module} -f rtl/filelist_{module}.f \
+syn/scripts/run_syn.sh --tool yosys --top {module} -f rtl/filelist_top.f \
   --liberty NangateOpenCellLibrary_typical.lib
 
 # Or via Makefile:
@@ -51,4 +51,4 @@ syn/
     └── design.sdc
 ```
 
-<!-- rat-version: 1.0.1 -->
+<!-- rat-version: 1.2.0 -->

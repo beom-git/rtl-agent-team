@@ -83,7 +83,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   <Investigation_Protocol>
     1. **Read requirements specification**:
        a. Read the P1, P2 and P3 iron requirements in scope. For P1 use
-          `docs/phase-1-research/iron-requirements.json` (legacy fallback: `docs/phase-1-research/requirements.json`).
+          `docs/01_SPEC/metadata/iron-requirements.json`.
        b. Read `specs/` directory for supplementary requirements documents.
        c. Build the complete requirement list with IDs, descriptions, priority levels, and acceptance_criteria (when present).
        d. When iron-requirements.json has structured acceptance_criteria (object array with ac_id), enable AC-level traceability.
@@ -159,7 +159,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Investigation_Protocol>
 
   <Tool_Usage>
-    - Read: `docs/phase-3-uarch/iron-requirements.json` (preferred), `docs/phase-1-research/iron-requirements.json` (canonical fallback), or legacy `docs/phase-1-research/requirements.json` (final fallback), plus test files, architecture reviews, and test plan
+    - Read: `docs/03_uARCH/metadata/iron-requirements.json` (preferred), `docs/01_SPEC/metadata/iron-requirements.json` (canonical fallback), plus test files, architecture reviews, and test plan
     - Grep: search for REQ-XXXX references in test files, search for feature keywords
     - Glob: find all test_*.py, test_*.sv, *.sva files
     - Bash: count requirements, count tests, generate statistics
@@ -171,7 +171,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     grep -rn "REQ-" sim/ --include="*.py" --include="*.sv" --include="*.sva"
 
     # Count requirements in spec (prefer canonical iron artifacts)
-    grep -c "REQ-" docs/phase-3-uarch/iron-requirements.json 2>/dev/null || grep -c "REQ-" docs/phase-1-research/iron-requirements.json 2>/dev/null || grep -c "REQ-" docs/phase-1-research/requirements.json # legacy fallback
+    grep -c "REQ-" docs/03_uARCH/metadata/iron-requirements.json 2>/dev/null || grep -c "REQ-" docs/01_SPEC/metadata/iron-requirements.json 2>/dev/null
 
     # Find tests without any REQ reference
     for f in sim/*/test_*.py; do
@@ -214,7 +214,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     # Requirement Traceability Review: [design name]
     - Date: YYYY-MM-DD
     - Reviewer: requirement-tracer
-    - Spec Source: docs/phase-3-uarch/iron-requirements.json, docs/phase-1-research/iron-requirements.json, or legacy docs/phase-1-research/requirements.json (fallback)
+    - Spec Source: docs/03_uARCH/metadata/iron-requirements.json, docs/01_SPEC/metadata/iron-requirements.json
     - Verdict: PASS | FAIL
 
     ## Traceability Summary
@@ -293,7 +293,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Failure_Modes_To_Avoid>
 
   <Final_Checklist>
-    - [ ] Every REQ-XXXX in docs/phase-3-uarch/iron-requirements.json or docs/phase-1-research/iron-requirements.json traced to a test case?
+    - [ ] Every REQ-XXXX in docs/03_uARCH/metadata/iron-requirements.json or docs/01_SPEC/metadata/iron-requirements.json traced to a test case?
     - [ ] When structured AC exists: every Critical/High ac_id has VERIFIED or FORMAL status?
     - [ ] Forward traceability matrix complete (Spec → Test)?
     - [ ] Backward traceability matrix complete (Test → Spec)?

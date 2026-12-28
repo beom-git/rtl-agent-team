@@ -150,7 +150,7 @@ labelled estimate. Confidence cannot turn that estimate into measured power sign
     # Power Analysis Review: [design name]
     - Date: YYYY-MM-DD
     - Reviewer: power-analyzer
-    - Upper Spec: docs/phase-1-research/iron-requirements.json (power budget)
+    - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json (power budget)
     - Technology assumption: [e.g., 28nm, 0.9V]
     - Verdict: PASS | FAIL
 

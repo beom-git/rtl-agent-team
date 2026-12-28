@@ -77,7 +77,7 @@ async def advance_from_reset(dut):
         assert int(dut.o_index.value) == expected
 """)
     result = subprocess.run(["make", "sim_regression", "PREF_SIM=iverilog", "BLK=top",
-                             "TOP=module_a_write_index", "MODULE=test_index", "SEEDS=7 11"], cwd=tmp_path,
+                             "TOP=demo_write_index", "MODULE=test_index", "SEEDS=7 11"], cwd=tmp_path,
                             capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stdout + result.stderr
     campaign, = (tmp_path / "sim/regression").glob("run_*")
@@ -234,7 +234,7 @@ class TestVerilatorLive:
         installer = SKILLS_DIR / "rat-init-project/scripts/install_project_templates.sh"
         subprocess.run(["bash", str(installer), str(tmp_path)], check=True)
         harness = tmp_path / "sim/top/tb_top_module.cpp"
-        result = subprocess.run(["make", "sim_verilator", "TOP=top_module",
+        result = subprocess.run(["make", "sim_verilator", "TOP=demo_top_wrapper",
                                  "CPP_HARNESS=sim/top/tb_top_module.cpp"],
                                 cwd=tmp_path, capture_output=True, text=True, timeout=120)
         assert result.returncode == 0, result.stdout + result.stderr
@@ -242,9 +242,9 @@ class TestVerilatorLive:
         outdir = tmp_path / "sim/build/verilator"
         build = json.loads((outdir / ".rat-build.json").read_text())
         assert str(harness) in build["sources"]
-        assert str(outdir / "vlt/top_module") in build["artifacts"]
+        assert str(outdir / "vlt/demo_top_wrapper") in build["artifacts"]
         harness.write_text(harness.read_text() + "// edited\n")
-        stale = run_script(tmp_path / "scripts/run_sim.sh", "--sim", "verilator", "--top", "top_module",
+        stale = run_script(tmp_path / "scripts/run_sim.sh", "--sim", "verilator", "--top", "demo_top_wrapper",
                            "--outdir", str(outdir), "--run-only", cwd=tmp_path)
         assert stale.returncode != 0 and "compiled sources changed" in stale.stderr
 

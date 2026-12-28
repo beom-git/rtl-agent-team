@@ -16,7 +16,7 @@ retest only affected behavior after an edit. A refactor additionally needs
 behavioral equivalence. Use equivalence-checker when that measured comparison is
 needed, rather than performing an unrelated second review.
 
-Produce RTL/filelists and docs/phase-4-rtl/ module documentation. Stream B early
+Produce RTL/filelists and docs/04_RTL/ module documentation. Stream B early
 artifacts are stream-b-sva-skeletons.md, stream-b-cdc-preliminary.md, and
 stream-b-tb-skeletons.md. Record not-applicable scope explicitly, not fake PASS.
 Run synthesis/CDC/protocol checks required by the design and distinguish structural

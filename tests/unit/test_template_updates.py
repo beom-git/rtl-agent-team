@@ -18,8 +18,7 @@ def installation(tmp_path):
     shutil.copytree(REPO_ROOT / "skills/rat-init-project", plugin / "skills/rat-init-project")
     memory_models = Path("skills/systemverilog/templates")
     (plugin / memory_models).mkdir(parents=True)
-    for filename in ("spreg.sv", "tpreg.sv", "dpreg.sv"):
-        shutil.copy2(REPO_ROOT / memory_models / filename, plugin / memory_models / filename)
+    shutil.copy2(REPO_ROOT / memory_models / "demo_ram_1rw.sv", plugin / memory_models)
     for relative in ["scripts/run_sim.sh", "scripts/verify_evidence.py", "scripts/eda_runner.py", "scripts/eda_setup.py", "scripts/regression_evidence.py", "scripts/merge_coverpoint_logs.py", "scripts/lib/python-util.sh", "skills/rtl-p5s-func-verify/scripts/run_regression.sh", "skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh"]:
         target = plugin / relative
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -52,12 +51,13 @@ def test_dry_run_leaves_empty_workspace_untouched(installation):
 def test_new_project_gets_editable_starter_sources(installation):
     plugin, workspace, install = installation
     install()
-    for filename in ("spreg.sv", "tpreg.sv", "dpreg.sv"):
-        model = plugin / "skills/systemverilog/templates" / filename
-        assert (workspace / "rtl/common" / filename).read_bytes() == model.read_bytes()
-    assert list((workspace / "rtl/include").glob("*.svh"))
+    model = plugin / "skills/systemverilog/templates/demo_ram_1rw.sv"
+    assert (workspace / "models/rams/demo_ram_1rw.sv").read_bytes() == model.read_bytes()
+    assert (workspace / "rtl/demo_top_pkg.sv").is_file()
+    assert (workspace / "models/rams/demo_words_ram.sv").is_file()
+    assert not (workspace / "models/rams/demo_ram_1r1w.sv").exists()
     top_list = workspace / "rtl/filelist_top.f"
-    for filelist in [top_list, workspace / "rtl/filelist_module_a.f"]:
+    for filelist in [top_list, workspace / "rtl/filelist_demo_buffer.f"]:
         result = subprocess.run(
             [sys.executable, "lib/verify_evidence.py", "inputs", "--root", ".",
              "--filelist", str(filelist)],
@@ -65,7 +65,7 @@ def test_new_project_gets_editable_starter_sources(installation):
         )
         sources = [Path(line.split("\t", 1)[1]) for line in result.stdout.splitlines()
                    if line.startswith("sources\t")]
-        assert any(path.parent == workspace / "rtl/module_a" for path in sources)
+        assert any(path.parent == workspace / "rtl/demo_buffer" for path in sources)
     testbench = workspace / "sim/top/tb_top_module.sv"
     assert testbench.is_file()
 
@@ -86,7 +86,7 @@ def test_existing_project_keeps_its_own_design(installation, existing):
     install()
     assert path.read_text() == "// user design\n"
     assert not (workspace / "rtl/filelist_top.f").exists()
-    assert not (workspace / "rtl/common/spreg.sv").exists()
+    assert not (workspace / "models/rams/demo_ram_1rw.sv").exists()
     assert not (workspace / "sim/top/tb_top_module.sv").exists()
 
 
@@ -94,7 +94,7 @@ def test_update_only_does_not_seed_an_empty_design(installation):
     _, workspace, install = installation
     install("--update")
     assert not (workspace / "rtl/filelist_top.f").exists()
-    assert not (workspace / "rtl/common/spreg.sv").exists()
+    assert not (workspace / "models/rams/demo_ram_1rw.sv").exists()
 
 
 def test_installed_experiment_directory_is_ignored_by_git(installation):

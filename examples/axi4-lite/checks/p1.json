@@ -6,7 +6,7 @@
       "verdict": "PASS",
       "basis": "The contract fixes map, throughput and response sequencing.",
       "evidence": [
-        "specs/design.md"
+        "specs/original/design.md"
       ]
     },
     "review-rounds-done": {
@@ -20,16 +20,21 @@
       "verdict": "PASS",
       "basis": "I/O and timing list all five channels and a single clock.",
       "evidence": [
-        "docs/phase-1-research/io_definition.json",
-        "docs/phase-1-research/timing_constraints.json"
+        "docs/01_SPEC/metadata/io_definition.json",
+        "docs/01_SPEC/metadata/timing_constraints.json",
+        "docs/01_SPEC/AXI4_LITE_SPEC_v1.0.md",
+        "docs/01_SPEC/figures/collision.svg",
+        "docs/01_SPEC/figures/interface.svg",
+        "docs/01_SPEC/figures/lanes.svg",
+        "docs/01_SPEC/figures/write.svg"
       ]
     },
     "iron-open-classified": {
       "verdict": "PASS",
       "basis": "Eleven functional requirements and one performance target. No deferred decisions.",
       "evidence": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-1-research/open-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/01_SPEC/metadata/open-requirements.json"
       ]
     },
     "ambiguity-pass": {
@@ -43,7 +48,14 @@
       "verdict": "PASS",
       "basis": "Each feature maps to one monitored obligation.",
       "evidence": [
-        "docs/phase-1-research/feature-coverage.md"
+        "docs/01_SPEC/feature-coverage.md"
+      ]
+    },
+    "implementation-constraints": {
+      "verdict": "PASS",
+      "basis": "The register bank is resettable and requires no macro.",
+      "evidence": [
+        "docs/01_SPEC/metadata/judgment.json"
       ]
     }
   }

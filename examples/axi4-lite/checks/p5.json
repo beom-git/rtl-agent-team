@@ -8,7 +8,8 @@
       "evidence": [
         "sim/regression.json",
         "formal/protocol.sv",
-        "results/formal.txt"
+        "results/formal.txt",
+        "docs/05_DV/AXI4_LITE_DV_v1.0.md"
       ]
     },
     "coverage-met": {
@@ -29,8 +30,15 @@
       "verdict": "PASS",
       "basis": "Each P3 acceptance criterion has a checked observable outcome.",
       "evidence": [
-        "docs/phase-5-verify/verification-tracker.json",
+        "docs/05_DV/metadata/verification-tracker.json",
         "sim/verification-points.json"
+      ]
+    },
+    "model-contracts": {
+      "verdict": "PASS",
+      "basis": "No replaceable resources. The AXI scoreboard checks reset, stalls and same-edge reads through the wrapper.",
+      "evidence": [
+        "sim/regression.json"
       ]
     }
   }

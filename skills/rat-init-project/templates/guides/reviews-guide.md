@@ -3,7 +3,7 @@
 ## Principle
 
 **Data in `docs/`, verdict in `reviews/`.**
-Example: formal verification data → `docs/phase-5-verify/`, spec compliance judgment → `reviews/phase-5-verify/final-compliance.md`.
+Example: formal verification data → `docs/05_DV/`, spec compliance judgment → `reviews/phase-5-verify/final-compliance.md`.
 
 ## Artifact Structure
 
@@ -67,4 +67,4 @@ PASS | FAIL: [Reason]
 
 One review. The report names each finding, whether it was accepted, and what is still open. A further pass runs only when the user asks.
 
-<!-- rat-version: 1.0.0 -->
+<!-- rat-version: 1.0.1 -->

@@ -1,7 +1,7 @@
 # RTL Documentation Conventions
 
 A quick reference for filling `<!-- LLM_FILL: ... -->` markers and choosing
-visual elements in `docs/rtl/{module}.md`. Stays under 200 lines so it can be
+visual elements in `docs/04_RTL/modules/{module}.md`. Stays under 200 lines so it can be
 consulted in one read.
 
 ## 1. Naming
@@ -40,7 +40,7 @@ AXI/AHB/APB signals.
 
 ## 3. Figures
 
-Reader-facing docs (`docs/rtl/{module}.md`, a design note) author each figure
+Reader-facing docs (`docs/04_RTL/modules/{module}.md`, a design note) author each figure
 as SVG and insert the PNG.
 
 If a diagram-design skill is available, use it to draw the SVG. Otherwise

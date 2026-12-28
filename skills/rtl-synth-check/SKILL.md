@@ -22,7 +22,7 @@ syn/scripts/run_syn.sh --tool auto --top {top} -f {filelist}
 Include every required package, shared wrapper and module in dependency order in
 the filelist. With `-f`, the runner reads that list (including nested lists) and
 any sources appended on the command line. Positional-only invocations still add
-sources from `rtl/common/` automatically.
+sources from `models/filelist_models.f` when present.
 
 The runner consumes configured tool paths, environments and execution backend.
 DC requires technology.db; Genus uses the configured Liberty library. Missing

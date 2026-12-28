@@ -15,3 +15,5 @@ an integration responsibility. No silicon timing guarantee is inferred.
 CC1 reconciled the four-word map and response-slot behavior with the code review.
 CC2 checked that the notes and recommendations preserve the P1 issue rate
 and distinguish bounded safety checks from unbounded protocol compliance.
+
+The integration wrapper wires the five channels to axi_lite_regs. One group owns the slots, responses and resettable words. No SRAM, vendor cell or replaceable operator is required.

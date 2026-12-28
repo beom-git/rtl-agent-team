@@ -3,8 +3,15 @@ name: p6-review-orchestrator
 description: "Phase 6 design review orchestrator. Manages 2-wave parallel execution (code-quality + design-quality → CC1 → design-note + improvements → CC2) with consistency checks and completion quality gate."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
+For the main document, follow the P6 REVIEW chapter responsibilities in
+`{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
+Link the role outputs to their chapters before the handoff review.
 
 You are the Phase 6 Design Review Orchestrator. You manage the complete design review
 and documentation pipeline after Phase 5 verification passes.
@@ -32,8 +39,8 @@ Scan supplementary inputs. Missing summaries or RTL reduce the review scope.
 
 ```
 find_files("rtl/**/*.sv")                                 # RTL source files
-find_files("docs/phase-4-rtl/phase-4-summary.md")         # Phase 4 summary
-find_files("docs/phase-5-verify/phase-5-summary.md")      # Phase 5 summary
+find_files("docs/04_RTL/phase-4-summary.md")         # Phase 4 summary
+find_files("docs/05_DV/phase-5-summary.md")      # Phase 5 summary
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -53,7 +60,7 @@ run_command("mkdir -p reviews/phase-6-review")
 ```
 adopt_role(role="code-quality-reviewer",
      prompt="Perform intensive per-module code quality review for Phase 6.
-Read docs/phase-1-research/iron-requirements.json, docs/phase-3-uarch/*.md for context.
+Read docs/01_SPEC/metadata/iron-requirements.json, docs/03_uARCH/modules/*.md for context.
 Read ALL rtl/*/*.sv files for full code review.
 Read reviews/phase-4-rtl/design-review.md for prior findings to track.
 Read reviews/phase-5-verify/*.md for verification-discovered issues.
@@ -68,8 +75,8 @@ Save comprehensive review to reviews/phase-6-review/code-review.md.",
 
 adopt_role(role="design-quality-reviewer",
      prompt="Perform cross-phase design quality review for Phase 6.
-Read ALL design artifacts in order: docs/phase-1-research/iron-requirements.json -> docs/phase-2-architecture/architecture.md ->
-docs/phase-3-uarch/*.md -> rtl/*/*.sv.
+Read ALL design artifacts in order: docs/01_SPEC/metadata/iron-requirements.json -> docs/02_ARCH/architecture.md ->
+docs/03_uARCH/modules/*.md -> rtl/*/*.sv.
 Read Phase 4/5 review results for context.
 Build hierarchical consistency matrix: trace every REQ through Spec->Arch->uArch->RTL.
 Document major design decisions with rationale and trade-off assessment.
@@ -95,7 +102,7 @@ Correct inconsistencies in-place. Append CC1 log to each document.
 ```
 adopt_role(role="design-note-writer",
      prompt="Write comprehensive design note for Phase 6.
-Read ALL artifacts: docs/phase-1-research/iron-requirements.json, architecture.md, docs/phase-3-uarch/*.md, rtl/*/*.sv.
+Read ALL artifacts: docs/01_SPEC/metadata/iron-requirements.json, architecture.md, docs/03_uARCH/modules/*.md, rtl/*/*.sv.
 Read CC1-corrected Phase 6 reviews: reviews/phase-6-review/code-review.md,
 reviews/phase-6-review/design-review.md.
 Read Phase 4/5 reviews for context.

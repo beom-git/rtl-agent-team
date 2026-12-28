@@ -6,6 +6,7 @@ from pathlib import Path
 from coverage_approval import exclusion_set
 from gates.p6_cascade import check_p6
 from gates.phase_gate import evaluate
+from gates.design_structure import structure_check
 from gates.rtl_verification import verify
 from gates.skill_completion import CRITERIA, PIPELINE, REGISTRY, check_review, load
 from gates.simulation_points import simulation_point_checks
@@ -52,6 +53,7 @@ def skill_checks(root, skill):
         checks.append(coverage(root))
     if skill in ('rtl-p5a-functional-closure', 'rtl-p5b-silicon-validation'):
         checks.extend(simulation_point_checks(root))
+        checks.append(structure_check(root, 5, checks))
     if skill == 'rtl-p5b-silicon-validation':
         checks.extend(check_review(root, 'rtl-p5a-functional-closure'))
     return checks
@@ -93,6 +95,8 @@ def main():
             checks = skill_checks(root, a.skill)
         elif a.rtl:
             checks = [verify(root)]
+            if (root / 'docs/03_uARCH/metadata/module-plan.json').exists():
+                checks.append(structure_check(root, 4))
         else:
             checks = [c for n in range(1, 7) for c in phase_checks(root, n)]
         result, code = verdict(checks)

@@ -274,13 +274,6 @@ if [[ -f "$FILELIST" ]]; then
   SV_ARGS+=("-f" "$FILELIST")
 fi
 
-# Auto-include rtl/common/ (SRAM wrappers)
-if [[ -d "$PROJECT_ROOT/rtl/common" ]]; then
-  while IFS= read -r f; do
-    SV_ARGS+=("$f")
-  done < <(find "$PROJECT_ROOT/rtl/common" \( -name '*.sv' -o -name '*.v' \) -type f 2>/dev/null | sort)
-fi
-
 # UVM TB files
 if [[ -d "$TB_DIR" ]]; then
   while IFS= read -r f; do
@@ -835,4 +828,4 @@ echo "========================================"
 [[ "$VERDICT" != "INCONCLUSIVE" ]] || exit 3
 exit 1
 
-# rat-version: 1.0.0
+# rat-version: 1.2.0

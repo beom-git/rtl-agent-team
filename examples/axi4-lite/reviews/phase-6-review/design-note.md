@@ -3,7 +3,7 @@
 The example exposes four scratch words over one 32-bit AXI4-Lite slave port.
 It has one clock, one active-low asynchronous reset, no memory macro and no
 interrupts. The bus manager must release reset synchronously. For all 21
-port names and widths see [the interface](../../docs/phase-1-research/io_definition.json).
+port names and widths see [the interface](../../docs/01_SPEC/metadata/io_definition.json).
 
 ![Figure 1. Request and response slots and the byte lanes of each scratch word.](figures/axi-lite.png)
 
@@ -31,7 +31,7 @@ write commits immediately and B becomes valid for the next cycle. A new AR
 captures pre-write data into R even when it collides with that commit. Each
 response holds while stalled, independently of the other direction. The
 single-slot choice avoids combinational READY paths at the cost of an
-idle request cycle. See [cycle contract](../../docs/phase-3-uarch/axi_lite_regs.md).
+idle request cycle. See [cycle contract](../../docs/03_uARCH/modules/axi_lite_regs.md).
 
 ## Qualification
 

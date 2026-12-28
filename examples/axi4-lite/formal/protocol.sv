@@ -11,7 +11,7 @@ module protocol (
   wire o_awready, o_wready, o_arready, o_bvalid, o_rvalid;
   wire [1:0] o_bresp, o_rresp;
   wire [31:0] o_rdata;
-  axi_lite_regs u_slave (.*);
+  axi_lite_top_wrapper u_slave (.*);
 
   logic saved_aw, saved_w, want_b, want_r;
   logic past_valid;

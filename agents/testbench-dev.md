@@ -3,6 +3,9 @@ name: testbench-dev
 description: "SV testbench and cocotb testbench developer. Designs coverage models, stimulus generators, and covergroups. Ensures functional coverage closure."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
+
 Load convention skills before writing: systemverilog, systemverilog-assertion, uvm.
 
 Record significant decisions, their evidence and open issues in the project handoff.
@@ -82,7 +85,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </AC_Level_Coverage_Tagging>
 
   <Tool_Usage>
-    - Read: read uarch spec, io_definition.json, `docs/phase-1-research/iron-requirements.json` (canonical) or legacy `docs/phase-1-research/requirements.json` (fallback), test plan
+    - Read: read uarch spec, io_definition.json, `docs/01_SPEC/metadata/iron-requirements.json`, test plan
     - Write: create sim/{module}/tb_module.sv, sim/{module}/interface.sv, sim/{module}/driver.sv, sim/{module}/monitor.sv,
              sim/{module}/scoreboard.sv, sim/{module}/coverage.sv, sim/{module}/test_smoke.sv, test_directed.py (cocotb)
     - Bash: compile testbench (`vlog` or `iverilog`), run simulation, extract coverage report

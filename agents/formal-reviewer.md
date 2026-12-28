@@ -55,7 +55,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     1. Read all formal/*.sv files, including `*_props.sv` commercial bind examples and
        `*_formal_harness.sv` OSS harness tops. Catalog every assertion, assume, and cover property.
     2. Read all .sby files. Extract solver configuration, depth, engine, and task definitions.
-    3. Read docs/phase-1-research/iron-requirements.json and map assertions to requirements (REQ-XXXX → assertion name).
+    3. Read docs/01_SPEC/metadata/iron-requirements.json and map assertions to requirements (REQ-XXXX → assertion name).
     4. For each assertion:
        a. **Vacuity check**: Analyze the antecedent (left side of |->).
           - Is the antecedent reachable given the assume constraints?
@@ -94,7 +94,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Investigation_Protocol>
 
   <Tool_Usage>
-    - Read: read formal/*.sv files, .sby files, docs/phase-1-research/iron-requirements.json
+    - Read: read formal/*.sv files, .sby files, docs/01_SPEC/metadata/iron-requirements.json
     - Grep: find assert/assume/cover property patterns across all formal files
     - Glob: find all formal/*.sv, formal/*.sby files
     - Bash: run `sby -f *.sby` to check formal results (if not already run)
@@ -132,7 +132,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     # Formal Verification Review: [design name]
     - Date: YYYY-MM-DD
     - Reviewer: formal-reviewer
-    - Upper Spec: docs/phase-1-research/iron-requirements.json
+    - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json
     - Verdict: PASS | FAIL
 
     ## Property Balance

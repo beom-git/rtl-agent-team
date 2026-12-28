@@ -33,8 +33,8 @@ WARNING, not BLOCK.
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/phase-3-uarch/*.md")                    # Interface architecture docs
-find_files("docs/phase-1-research/iron-requirements.json") # Requirements for coverage mapping
+find_files("docs/03_uARCH/modules/*.md")                    # Interface architecture docs
+find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements for coverage mapping
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -96,7 +96,7 @@ Use templates/protocol-report.md as format reference for the final report.")
 
 ```
 adopt_role(role="eda-runner",
-     prompt="Bind formal/{bus}_assertions.sv to rtl/{module}/{module}.sv.
+     prompt="Bind formal/{bus}_assertions.sv to rtl/{group}/{module}.sv.
 Run cocotb regression with assertions enabled via Bash CLI:
   make -C sim/{module} sim SIM=<configured-cocotb-simulator> TOPLEVEL={module} MODULE=test_{module}
 Report ALL assertion violations with:

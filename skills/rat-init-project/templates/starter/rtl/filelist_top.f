@@ -1,7 +1,4 @@
-// Compile from the project root. The testbench is supplied separately.
--f rtl/filelist_module_a.f
-rtl/common/tpreg.sv
-rtl/common/dpreg.sv
-rtl/common/sync_2ff.sv
-rtl/common/icg.sv
-rtl/top/top_module.sv
+rtl/demo_top_pkg.sv
+-f models/filelist_models.f
+-f rtl/filelist_demo_buffer.f
+rtl/demo_top_wrapper.sv

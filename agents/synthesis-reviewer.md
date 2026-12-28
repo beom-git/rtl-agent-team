@@ -183,7 +183,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     - Date: YYYY-MM-DD
     - Reviewer: synthesis-reviewer
     - Target: [FPGA part / ASIC technology]
-    - Upper Spec: docs/phase-1-research/iron-requirements.json (area/timing targets)
+    - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json (area/timing targets)
     - Verdict: PASS | FAIL
 
     ## Area Summary

@@ -7,7 +7,8 @@
       "basis": "The note describes every register, byte lane, stall rule and limit.",
       "evidence": [
         "reviews/phase-6-review/design-note.md",
-        "reviews/phase-6-review/figures/axi-lite.png"
+        "reviews/phase-6-review/figures/axi-lite.png",
+        "docs/06_REVIEW/AXI4_LITE_REVIEW_v1.0.md"
       ]
     },
     "consistency-check-pass": {
@@ -17,6 +18,13 @@
         "reviews/phase-6-review/code-review.md",
         "reviews/phase-6-review/design-review.md",
         "reviews/phase-6-review/improvements.md"
+      ]
+    },
+    "hierarchy-consistency": {
+      "verdict": "PASS",
+      "basis": "The wrapper connects one group. The bank uses registers and there are no external cell dependencies.",
+      "evidence": [
+        "reviews/phase-6-review/design-review.md"
       ]
     }
   }

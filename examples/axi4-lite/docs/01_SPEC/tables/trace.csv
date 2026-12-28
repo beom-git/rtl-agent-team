@@ -1,0 +1,13 @@
+요구사항,원문 절,P1 인수 기준,검증 지점
+REQ-F-001,reset,AC-1-reset,axi.reset
+REQ-F-002,aw_first,AC-1-aw_first,axi.aw_first
+REQ-F-003,w_first,AC-1-w_first,axi.w_first
+REQ-F-004,paired,AC-1-paired,axi.paired
+REQ-F-005,masked,AC-1-masked,axi.masked
+REQ-F-006,read,AC-1-read,axi.read
+REQ-F-007,bad_write,AC-1-bad_write,axi.bad_write
+REQ-F-008,bad_read,AC-1-bad_read,axi.bad_read
+REQ-F-009,b_stall,AC-1-b_stall,axi.b_stall
+REQ-F-010,r_stall,AC-1-r_stall,axi.r_stall
+REQ-F-011,collision,AC-1-collision,axi.collision
+REQ-P-012,cadence,AC-1-cadence,axi.cadence

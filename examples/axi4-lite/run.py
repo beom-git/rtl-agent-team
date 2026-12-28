@@ -14,7 +14,8 @@ HERE = Path(__file__).resolve().parent
 FRAMEWORK = HERE.parents[1]
 PHASES = ['phase-1-research', 'phase-2-architecture', 'phase-3-uarch',
           'phase-4-rtl', 'phase-5-verify', 'phase-6-review']
-SKILLS = json.loads((FRAMEWORK / 'phase-registry.json').read_text())['pipeline']
+REGISTRY = json.loads((FRAMEWORK / 'phase-registry.json').read_text())
+SKILLS = REGISTRY['pipeline']
 
 
 def save(path, obj):
@@ -68,7 +69,7 @@ def phase(n):
             sys.exit(state)
     gate(tag + '-entry', '--phase', str(n), '--entry')
     directory = PHASES[n - 1]
-    stage('docs/' + directory)
+    stage('docs/' + REGISTRY['documentation'][str(n)]['directory'])
     stage('reviews/' + directory)
     if n == 2:
         stage('refc')
@@ -111,7 +112,7 @@ def counters(path):
         if not raw.startswith(b"C "):
             continue
         key, value = raw.rsplit(b' ', 1)
-        page = re.search(rb'\x01page\x02v_(line|branch|toggle)/axi_lite_regs', key)
+        page = re.search(rb'\x01page\x02v_(line|branch|toggle)/axi_lite_(?:regs|top_wrapper)', key)
         if page:
             records[(page[1].decode(), key)] = int(value)
     return records
@@ -122,10 +123,10 @@ def simulate(seeds, reuse):
     merged = {}
     runs = []
     for seed in seeds:
-        args = ['bash', 'scripts/run_sim.sh', '--sim', 'verilator', '--top', 'axi_lite_regs',
+        args = ['bash', 'scripts/run_sim.sh', '--sim', 'verilator', '--top', 'axi_lite_top_wrapper',
                 '--outdir', 'sim/build', '--cpp-harness', 'sim/tb_axi_lite_regs.cpp',
                 '--dpi', 'build/libregs.so', '--tool-args', '--coverage-line --coverage-toggle',
-                '--seed', str(seed), 'rtl/axi_lite_regs.sv']
+                '--seed', str(seed), '-f', 'rtl/filelist_top.f']
         if reuse:
             args.append('--run-only')
         coverage = Path('sim/build/coverage.dat')
@@ -158,7 +159,7 @@ def simulate(seeds, reuse):
     raw['unhit'] = [re.search(rb'\x01o\x02([^\x01]+)', key)[1].decode()
                     for (_, key), count in merged.items() if not count]
     features = []
-    for req in load('docs/phase-3-uarch/iron-requirements.json'):
+    for req in load('docs/03_uARCH/metadata/iron-requirements.json'):
         features.append(dict(name=req['feature'], req_ids=req['upstream'] + [req['id']],
                              ac_ids=[req['acceptance_criteria'][0]['ac_id']], status='PASS'))
     return dict(runs=runs, features=features, coverage=coverage, raw=raw, ref_mismatches=0,
@@ -171,15 +172,15 @@ def verify_design(n):
         cli('rtl_change_snapshot')
         stage('rtl')
         stage('sim')
-        run('verilator', '--lint-only', '-Wall', 'rtl/axi_lite_regs.sv', log='results/lint.txt')
-        run('yosys', '-Q', '-p', 'read_verilog -sv rtl/axi_lite_regs.sv; synth -top axi_lite_regs; '
+        run('verilator', '--lint-only', '-Wall', '-f', 'rtl/filelist_top.f', log='results/lint.txt')
+        run('yosys', '-Q', '-p', 'read_verilog -sv rtl/axi_lite_top_pkg.sv rtl/axi_lite_regs/axi_lite_regs.sv rtl/axi_lite_top_wrapper.sv; synth -top axi_lite_top_wrapper; '
             'check -assert; stat', log='results/synth.txt')
         run('gcc', '-std=c11', '-fPIC', '-shared', 'refc/regs.c', '-o', 'build/libregs.so')
         save('sim/axi_unit_results.json', simulate([7], False))
         gate('p4-rtl', '--rtl')
     else:
         stage('formal')
-        run('yosys', '-Q', '-p', 'read_verilog -formal -sv rtl/axi_lite_regs.sv formal/protocol.sv; '
+        run('yosys', '-Q', '-p', 'read_verilog -formal -sv rtl/axi_lite_top_pkg.sv rtl/axi_lite_regs/axi_lite_regs.sv rtl/axi_lite_top_wrapper.sv formal/protocol.sv; '
             'prep -top protocol -flatten; async2sync; chformal -lower; '
             'sat -seq 12 -set-init-zero -prove-asserts -verify', log='results/formal.txt')
         seeds = [int(s) for s in load('rat_config.json')['coverage']['seeds'].split()]
@@ -195,8 +196,8 @@ def verify_design(n):
         if not coverage_met(report, load('rat_config.json')['coverage']['targets']):
             sys.exit('Regression coverage below target')
         points = load('sim/verification-points.json')['points']
-        save('docs/phase-5-verify/verification-tracker.json', report['features'])
-        save('docs/phase-5-verify/judgment.json', dict(confidence='high', material_ambiguities=[],
+        save('docs/05_DV/metadata/verification-tracker.json', report['features'])
+        save('docs/05_DV/metadata/judgment.json', dict(confidence='high', material_ambiguities=[],
              simulation_runs=[r['run_id'] for r in report['runs']],
              verification_items=[{k: p[k] for k in ('id', 'requirement', 'expected_result')} for p in points]))
         gate('p5-rtl', '--rtl')

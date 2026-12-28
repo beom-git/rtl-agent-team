@@ -24,8 +24,8 @@ specifications and downstream implementations that individual phase gates cannot
 
 ### 1. Port Width Consistency
 Compare across three sources — all must agree:
-- `docs/phase-1-research/io_definition.json` (if exists): port widths
-- `docs/phase-3-uarch/*.md`: interface width specifications
+- `docs/01_SPEC/metadata/io_definition.json` (if exists): port widths
+- `docs/03_uARCH/modules/*.md`: interface width specifications
 - `rtl/*/*.sv`: actual module port declarations
 
 For each port: `io_definition[width] == uarch_spec[width] == RTL_port_width`.
@@ -54,10 +54,10 @@ For each FIFO/bus width defined in P3 with a derivation formula:
 - Check: grep for `localparam.*WIDTH.*=.*[0-9]+;` where a corresponding parameter exists
 
 ### 5. REQ→RTL Traceability
-For each REQ-U-* in `docs/phase-3-uarch/iron-requirements.json`:
+For each REQ-U-* in `docs/03_uARCH/metadata/iron-requirements.json`:
 - At least one RTL module must implement it
 - Check: REQ-U-* ID appears in RTL file header comments (`// REQ: REQ-U-NNN`)
-  or in `docs/phase-4-rtl/functional-completeness.md`
+  or in `docs/04_RTL/functional-completeness.md`
 - Missing REQ → CRITICAL
 
 ## Phase Boundary: P4→P5 Checks
@@ -70,10 +70,10 @@ For each RTL module in `rtl/*/`:
 
 ### 7. Stream B Artifact Completeness
 Verify Stream B artifacts from P4 are present for P5 consumption:
-- `docs/phase-4-rtl/stream-b-sva-skeletons.md` → contains `property`/`assert` per module
-- `docs/phase-4-rtl/stream-b-cdc-preliminary.md` → references clock domain names
-- `docs/phase-4-rtl/stream-b-tb-skeletons.md` → references REQ tags per module
-- `docs/phase-4-rtl/stream-b-synth-estimate.md` → no inferred latches
+- `docs/04_RTL/stream-b-sva-skeletons.md` → contains `property`/`assert` per module
+- `docs/04_RTL/stream-b-cdc-preliminary.md` → references clock domain names
+- `docs/04_RTL/stream-b-tb-skeletons.md` → references REQ tags per module
+- `docs/04_RTL/stream-b-synth-estimate.md` → no inferred latches
 - Missing or empty → MAJOR
 
 ### 8. Coverage Infrastructure Readiness
@@ -86,9 +86,9 @@ Verify Stream B artifacts from P4 are present for P5 consumption:
 Read all upstream artifacts, perform checks, generate report:
 
 ```
-find_files("docs/phase-3-uarch/*.md")
-find_files("docs/phase-3-uarch/iron-requirements.json")
-find_files("docs/phase-1-research/io_definition.json")
+find_files("docs/03_uARCH/modules/*.md")
+find_files("docs/03_uARCH/metadata/iron-requirements.json")
+find_files("docs/01_SPEC/metadata/io_definition.json")
 find_files("rtl/*/*.sv")
 find_files("sim/*/tb_*.sv")
 find_files("sim/*/*_unit_results.json")

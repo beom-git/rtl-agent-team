@@ -6,7 +6,8 @@
       "verdict": "PASS",
       "basis": "Reviewed simultaneous access and slot transitions.",
       "evidence": [
-        "reviews/phase-3-uarch/uarch-review.md"
+        "reviews/phase-3-uarch/uarch-review.md",
+        "docs/03_uARCH/AXI4_LITE_uARCH_v1.0.md"
       ]
     },
     "artifacts-written": {
@@ -15,21 +16,21 @@
       "evidence": [
         "results/bfm.txt",
         "bfm/transactions.cpp",
-        "docs/phase-3-uarch/axi_lite_regs.md"
+        "docs/03_uARCH/modules/axi_lite_regs.md"
       ]
     },
     "open-resolved": {
       "verdict": "PASS",
       "basis": "No deferred questions remain.",
       "evidence": [
-        "docs/phase-3-uarch/open-requirements.json"
+        "docs/03_uARCH/metadata/open-requirements.json"
       ]
     },
     "zero-remaining-opens": {
       "verdict": "PASS",
       "basis": "The decoder and slot behavior cover the complete map.",
       "evidence": [
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ]
     },
     "compliance-pass": {
@@ -44,6 +45,13 @@
       "basis": "Cycle timing and data comparisons have distinct oracles.",
       "evidence": [
         "reviews/phase-3-uarch/uarch-review.md"
+      ]
+    },
+    "module-boundaries": {
+      "verdict": "PASS",
+      "basis": "Local commit and read-before-write need one shared bank.",
+      "evidence": [
+        "docs/03_uARCH/metadata/module-plan.json"
       ]
     }
   }

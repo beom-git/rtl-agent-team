@@ -28,7 +28,7 @@ For each implemented block under `rtl/`:
 - Coding convention compliance (i_/o_ prefixes, snake_case, clock/reset naming)
 - Module structure quality (clean FSM encoding, proper reset handling, pipeline staging)
 - Synthesizability concerns (latches, incomplete sensitivity lists, combinational loops)
-- Port completeness against uArch spec (`docs/phase-3-uarch/{block}.md`)
+- Port completeness against uArch spec (`docs/03_uARCH/modules/{block}.md`)
 
 ### 2. Lint Compliance
 
@@ -70,10 +70,10 @@ Verify hash of frozen paths against stored freeze hash:
 read_file(".rat/state/design-freeze.json")
 
 # Compute current hash
-run_command("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1")
+run_command("find rtl/pkg/ rtl/intf/ docs/03_uARCH/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1")
 
 # Compare: if current_hash != design-freeze.json's frozen_hash, report FREEZE_VIOLATION
-# The design-freeze.json frozen_hash covers rtl/pkg/ + rtl/intf/ + docs/phase-3-uarch/
+# The design-freeze.json frozen_hash covers rtl/pkg/ + rtl/intf/ + docs/03_uARCH/
 # If mismatch, identify which specific files changed:
 run_command("find rtl/pkg/ rtl/intf/ -name '*.sv' -exec sha256sum {} \\; | sort")
 ```

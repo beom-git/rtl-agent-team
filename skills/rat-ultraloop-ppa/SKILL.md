@@ -60,7 +60,7 @@ if not state_path.exists():
             "history": [],
         },
         "allowed_edit_scope": [f"rtl/{TOP}/**/*.sv"],
-        "frozen_scope": ["rtl/common/**", "rtl/pkg/**", "rtl/intf/**"],
+        "frozen_scope": ["models/**", "rtl/*_top_pkg.sv", "rtl/*_top_wrapper.sv"],
         "last_cycle_timestamp": int(time.time()),
         "resume": "explicit",
     }

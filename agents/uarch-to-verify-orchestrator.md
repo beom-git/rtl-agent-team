@@ -34,12 +34,12 @@ Scan for upstream artifacts needed by Phase 4→5. Missing artifacts produce WAR
 
 ```
 # Phase 4 upstream artifacts
-find_files("docs/phase-3-uarch/*.md")                    # μArch module specs
+find_files("docs/03_uARCH/modules/*.md")                    # μArch module specs
 find_files("reviews/phase-3-uarch/uarch-review.md")      # μArch review verdict
-find_files("docs/phase-1-research/iron-requirements.json") # Requirements
-find_files("docs/phase-1-research/io_definition.json")   # I/O definitions
+find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements
+find_files("docs/01_SPEC/metadata/io_definition.json")   # I/O definitions
 find_files("refc/**/*.c")                                # C reference model
-find_files("docs/phase-3-uarch/phase-3-summary.md")      # Phase 3 summary
+find_files("docs/03_uARCH/phase-3-summary.md")      # Phase 3 summary
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -51,12 +51,12 @@ Use available artifacts + user intent to infer missing context.
 Scan the following artifacts for availability:
 
 ```
-read_file("docs/phase-3-uarch/")           # At least one μArch module spec
+read_file("docs/03_uARCH/modules/")           # At least one μArch module spec
 read_file("reviews/phase-3-uarch/uarch-review.md")  # Prefer "Verdict: PASS"
-read_file("docs/phase-1-research/iron-requirements.json")
-read_file("docs/phase-1-research/io_definition.json")
+read_file("docs/01_SPEC/metadata/iron-requirements.json")
+read_file("docs/01_SPEC/metadata/io_definition.json")
 find_files("refc/*/*.c")                    # At least one C reference model source
-read_file("docs/phase-3-uarch/phase-3-summary.md")
+read_file("docs/03_uARCH/phase-3-summary.md")
 ```
 
 **On missing artifacts**: WARNING — report missing artifacts, suggest `$rat-p1p3-spec-uarch`.
@@ -67,12 +67,12 @@ Reduced-scope execution: skip sub-phases that require missing artifacts.
 ```
 # Context Preload (Phase 4):
 # required (full read):
-read_file("docs/phase-3-uarch/*.md")
-read_file("docs/phase-1-research/iron-requirements.json")
-read_file("docs/phase-1-research/io_definition.json")
+read_file("docs/03_uARCH/modules/*.md")
+read_file("docs/01_SPEC/metadata/iron-requirements.json")
+read_file("docs/01_SPEC/metadata/io_definition.json")
 # summary only:
-read_file("docs/phase-1-research/phase-1-summary.md")
-read_file("docs/phase-2-architecture/phase-2-summary.md")
+read_file("docs/01_SPEC/phase-1-summary.md")
+read_file("docs/02_ARCH/phase-2-summary.md")
 ```
 
 ## Step 2: Initialize or Resume State
@@ -130,43 +130,43 @@ run_command("mkdir -p reviews/phase-4-rtl")
 Invoke the p4-implement-orchestrator agent for wave-based RTL coding:
 ```
 adopt_role(role="p4-implement-orchestrator",
-     prompt="Execute Phase 4 RTL implementation for all modules defined in docs/phase-3-uarch/*.md. Review scope: {review_scope}.")
+     prompt="Execute Phase 4 RTL implementation for all modules defined in docs/03_uARCH/modules/*.md. Review scope: {review_scope}.")
 ```
 
 ### Stream B: Early Verification Framework (parallel with Stream A)
 ```
 adopt_role(role="sva-extractor",
-     prompt="Generate SVA property skeletons from docs/phase-3-uarch/*.md.
-Each property must reference μArch source: // Source: docs/phase-3-uarch/{module}.md, Section: {section}.
-Save to docs/phase-4-rtl/stream-b-sva-skeletons.md and formal/.",
+     prompt="Generate SVA property skeletons from docs/03_uARCH/modules/*.md.
+Each property must reference μArch source: // Source: docs/03_uARCH/modules/{module}.md, Section: {section}.
+Save to docs/04_RTL/stream-b-sva-skeletons.md and formal/.",
      isolated=true)
 
 adopt_role(role="cdc-checker",
-     prompt="Analyze clock domain topology from docs/phase-3-uarch/*.md.
+     prompt="Analyze clock domain topology from docs/03_uARCH/modules/*.md.
 Each CDC path must reference architecture clock domain definition.
 Return the preliminary inventory and clock-domain references to the coordinator.",
      isolated=true)
 
 adopt_role(role="testbench-dev",
-     prompt="Generate cocotb TB skeletons from docs/phase-3-uarch/*.md.
+     prompt="Generate cocotb TB skeletons from docs/03_uARCH/modules/*.md.
 Each test scenario must reference requirement: # REQ-{NNN}: {description}.
 Mark as SKELETON — full execution deferred to Phase 5c.
-Save to docs/phase-4-rtl/stream-b-tb-skeletons.md and sim/.
+Save to docs/04_RTL/stream-b-tb-skeletons.md and sim/.
 
 REQUIREMENT COVERAGE — reference requirements for traceability:
-Read docs/phase-1-research/iron-requirements.json (or docs/phase-3-uarch/iron-requirements.json if available).
+Read docs/01_SPEC/metadata/iron-requirements.json (or docs/03_uARCH/metadata/iron-requirements.json if available).
 For each REQ-NNN relevant to this module, ensure at least one test scenario exercises the requirement.
 Include a comment '# Covers: REQ-NNN' (or '# Covers: REQ-U-NNN.AC-M' if acceptance_criteria exist) above each test function.",
      isolated=true)
 ```
 
 Wait for BOTH Stream A and Stream B to complete at merge point. Write the returned CDC
-inventory to `docs/phase-4-rtl/stream-b-cdc-preliminary.md` before the phase gate.
+inventory to `docs/04_RTL/stream-b-cdc-preliminary.md` before the phase gate.
 
 ### Phase 4→5 Quality Gate
 ```
 adopt_role(role="rtl-critic",
-     prompt="Review RTL against μArch specs and docs/phase-1-research/iron-requirements.json.
+     prompt="Review RTL against μArch specs and docs/01_SPEC/metadata/iron-requirements.json.
 Produce functional coverage matrix: requirement → uarch section → RTL module/line.
 Save to reviews/phase-4-rtl/functional-completeness.md and reviews/phase-4-rtl/design-review.md.
 verdict: PASS or FAIL + findings[]")
@@ -179,9 +179,9 @@ verdict: PASS or FAIL + findings[]")
 
 **Stream B Artifact Gate** (G1: mandatory before Phase 5 entry):
 ```
-find_files("docs/phase-4-rtl/stream-b-sva-skeletons.md")
-find_files("docs/phase-4-rtl/stream-b-cdc-preliminary.md")
-find_files("docs/phase-4-rtl/stream-b-tb-skeletons.md")
+find_files("docs/04_RTL/stream-b-sva-skeletons.md")
+find_files("docs/04_RTL/stream-b-cdc-preliminary.md")
+find_files("docs/04_RTL/stream-b-tb-skeletons.md")
 ```
 ALL 3 files must exist. If any missing: FAIL + "Stream B artifacts missing, re-run Phase 4 Stream B generation"
 with list of specific missing files.
@@ -191,7 +191,7 @@ with list of specific missing files.
 On PASS: generate Phase 4 summary:
 ```
 adopt_role(role="rtl-architect",
-     prompt="Read all Phase 4 artifacts. Generate docs/phase-4-rtl/phase-4-summary.md
+     prompt="Read all Phase 4 artifacts. Generate docs/04_RTL/phase-4-summary.md
 Format: max 1 page with tables for Key Decisions (with ADR refs), Module Inventory, Interface Summary, Quality Gate Results (verdict/retries), Open Items, and Document References.
 
 IMPORTANT — filesystem verification before writing status:
@@ -208,10 +208,10 @@ On FAIL: pass findings to worker agent for correction, re-run gate (max 2 retrie
 
 **Context Preload** (Phase 5): Verify required upstream files exist:
 - `rtl/*/*.sv` (required, full read)
-- `docs/phase-1-research/iron-requirements.json` (required, full read)
-- `docs/phase-4-rtl/phase-4-summary.md` (summary only)
-- `docs/phase-3-uarch/phase-3-summary.md` (summary only)
-- `docs/phase-2-architecture/phase-2-summary.md` (summary only)
+- `docs/01_SPEC/metadata/iron-requirements.json` (required, full read)
+- `docs/04_RTL/phase-4-summary.md` (summary only)
+- `docs/03_uARCH/phase-3-summary.md` (summary only)
+- `docs/02_ARCH/phase-2-summary.md` (summary only)
 STOP if required files missing.
 
 ```
@@ -257,7 +257,7 @@ verdict: PASS or FAIL + gap list[]")
 ```
 adopt_role(role="rtl-architect",
      prompt="Final Compliance Matrix: every requirement implemented, verified, passing.
-Read docs/phase-3-uarch/iron-requirements.json (preferred) or docs/phase-1-research/iron-requirements.json (fallback).
+Read docs/03_uARCH/metadata/iron-requirements.json (preferred) or docs/01_SPEC/metadata/iron-requirements.json (fallback).
 Unify segmented traceability into e2e matrix.
 When structured acceptance_criteria (with ac_id) exist:
   | REQ ID | AC ID | Spec Section | Arch Block | μArch Module | RTL File:Line | Test Name | Result |
@@ -310,7 +310,7 @@ Escalate to user via `ask the user`:
 After successful fix: record lesson in `docs/lessons-learned.md`.
 
 Record the applicable `simulation_runs`, decision `confidence` and `material_ambiguities`
-in `docs/phase-5-verify/judgment.json`. After 5e, run
+in `docs/05_DV/metadata/judgment.json`. After 5e, run
 `python3 {rat_root}/scripts/gates/phase_gate.py --root <project> --phase 5`.
 Only exit 0 completes P5. On failure, set the compliance verdict to FAIL,
 leave the phase incomplete and repair the reported gap.
@@ -318,7 +318,7 @@ leave the phase incomplete and repair the reported gap.
 On Phase 5 gate PASS: generate Phase 5 summary:
 ```
 adopt_role(role="rtl-architect",
-     prompt="Read all Phase 5 artifacts. Generate docs/phase-5-verify/phase-5-summary.md
+     prompt="Read all Phase 5 artifacts. Generate docs/05_DV/phase-5-summary.md
 Format: max 1 page with tables for Key Decisions (with ADR refs), Module Inventory, Interface Summary, Quality Gate Results (verdict/retries), Open Items, and Document References.")
 ```
 
@@ -352,7 +352,7 @@ After fixes: re-run ONLY affected sub-phases in parallel.
   → parallel bugfix → re-run 5a + 5c → PASS → continue to 5d, 5e.
 
 **Good**: Missing prerequisites:
-  docs/phase-3-uarch/ empty → WARNING, suggest rat-p1p3-spec-uarch, proceed with adaptive scope reduction.
+  docs/03_uARCH/ empty → WARNING, suggest rat-p1p3-spec-uarch, proceed with adaptive scope reduction.
 
 **Bad**: Skipping prerequisite scan — always scan upstream artifacts and report missing items before proceeding.
 **Bad**: Proceeding to Phase 6 — this orchestrator STOPS after Phase 5.
@@ -408,16 +408,16 @@ Do NOT proceed to Phase 6.
 
 | Artifact | Required Check |
 |----------|---------------|
-| `docs/phase-3-uarch/*.md` | At least one μArch module spec exists |
+| `docs/03_uARCH/modules/*.md` | At least one μArch module spec exists |
 | `reviews/phase-3-uarch/uarch-review.md` | File exists AND contains `Verdict: PASS` |
-| `docs/phase-1-research/iron-requirements.json` | File exists (needed for traceability) |
-| `docs/phase-1-research/io_definition.json` | File exists (needed for port verification) |
+| `docs/01_SPEC/metadata/iron-requirements.json` | File exists (needed for traceability) |
+| `docs/01_SPEC/metadata/io_definition.json` | File exists (needed for port verification) |
 | `refc/*/*.c` | At least one C reference model source exists |
-| `docs/phase-3-uarch/phase-3-summary.md` | File exists (Phase 3 summary for context) |
+| `docs/03_uARCH/phase-3-summary.md` | File exists (Phase 3 summary for context) |
 
 ### Intake Checklist (from rat-p1p3-spec-uarch)
-- [ ] Phase 3 summary exists: `docs/phase-3-uarch/phase-3-summary.md`
-- [ ] All μArch specs exist: `docs/phase-3-uarch/{module}.md` for each module
+- [ ] Phase 3 summary exists: `docs/03_uARCH/phase-3-summary.md`
+- [ ] All μArch specs exist: `docs/03_uARCH/modules/{module}.md` for each module
 - [ ] Phase 3 review passed: `reviews/phase-3-uarch/uarch-review.md` verdict=PASS
 - [ ] Feature preservation verified: `reviews/phase-3-uarch/feature-preservation.md`
 - [ ] State file updated: `.rat/state/{module}-phase-3-complete.json`
@@ -432,9 +432,9 @@ Do NOT proceed to Phase 6.
 - sim/*/*_results.txt exist and all PASS
 - Basic integration smoke test PASS
 - Stream B artifacts exist:
-  - docs/phase-4-rtl/stream-b-sva-skeletons.md
-  - docs/phase-4-rtl/stream-b-cdc-preliminary.md
-  - docs/phase-4-rtl/stream-b-tb-skeletons.md
+  - docs/04_RTL/stream-b-sva-skeletons.md
+  - docs/04_RTL/stream-b-cdc-preliminary.md
+  - docs/04_RTL/stream-b-tb-skeletons.md
 
 **Quality Gate**:
 - rtl-critic: functional coverage matrix (every requirement traced to RTL). Any MISSING → FAIL
@@ -446,7 +446,7 @@ Do NOT proceed to Phase 6.
   - Save: `reviews/phase-4-rtl/lint-report.md`
 - **Verdict**: PASS if 100% functional coverage AND lint-clean AND design quality passes
 
-**Summary Validation**: `docs/phase-4-rtl/phase-4-summary.md` must exist
+**Summary Validation**: `docs/04_RTL/phase-4-summary.md` must exist
 
 ### Phase 5 Completion
 **Artifact Gate**: all verification sub-phases (5a-5e) pass
@@ -457,17 +457,17 @@ Do NOT proceed to Phase 6.
   - Save: `reviews/phase-5-verify/final-compliance.md`, `reviews/phase-5-verify/e2e-traceability.md`
 - **Verdict**: PASS if every requirement is implemented, verified, and passing
 
-**Summary Validation**: `docs/phase-5-verify/phase-5-summary.md` must exist
+**Summary Validation**: `docs/05_DV/phase-5-summary.md` must exist
 
 ## Stream B Rules (Phase 4)
 
 Stream B artifacts generated concurrently with Stream A (RTL implementation):
-- B1. SVA property skeletons → `docs/phase-4-rtl/stream-b-sva-skeletons.md`
-- B2. Preliminary CDC topology → `docs/phase-4-rtl/stream-b-cdc-preliminary.md`
-- B3. cocotb TB skeletons → `docs/phase-4-rtl/stream-b-tb-skeletons.md`
+- B1. SVA property skeletons → `docs/04_RTL/stream-b-sva-skeletons.md`
+- B2. Preliminary CDC topology → `docs/04_RTL/stream-b-cdc-preliminary.md`
+- B3. cocotb TB skeletons → `docs/04_RTL/stream-b-tb-skeletons.md`
 
 **Traceability Convention**:
-- SVA: `// Source: docs/phase-3-uarch/{module}.md, Section: {section}`
+- SVA: `// Source: docs/03_uARCH/modules/{module}.md, Section: {section}`
 - CDC: each CDC path references architecture clock domain definition
 - TB: `# REQ-{NNN}: {description}`
 

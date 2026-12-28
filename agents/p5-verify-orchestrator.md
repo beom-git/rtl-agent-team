@@ -3,8 +3,15 @@ name: p5-verify-orchestrator
 description: "Coordinate scoped module, integration, and final verification closure."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
+For the main document, follow the P5 DV chapter responsibilities in
+`{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
+Link the role outputs to their chapters before the handoff review.
 
 At the Phase 5 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `5`.
 
@@ -277,8 +284,8 @@ unless the user asks.
 - [ ] Zero Critical/High priority UNTESTED or PARTIAL requirements/ac_ids (when structured AC exists)
 - [ ] AC-level traceability audit: no Critical/High ac_id UNTESTED or PARTIAL (must be VERIFIED/FORMAL)
 - [ ] reviews/phase-5-verify/final-compliance.md saved with verdict PASS
-- [ ] docs/phase-5-verify/phase-5-summary.md generated
-- [ ] docs/phase-5-verify/ reports collected
+- [ ] docs/05_DV/phase-5-summary.md generated
+- [ ] docs/05_DV/ reports collected
 - [ ] All feedback loops resolved (max 2 per module per check)
 
 ## Requirement Traceability Gate (P6 Entry Blocker)

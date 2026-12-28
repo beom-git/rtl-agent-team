@@ -46,11 +46,11 @@ Scan for upstream artifacts needed by Phase 5. Missing artifacts produce WARNING
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/phase-4-rtl/stream-b-sva-skeletons.md") # SVA skeletons
-find_files("docs/phase-4-rtl/stream-b-cdc-preliminary.md") # CDC preliminary
-find_files("docs/phase-4-rtl/stream-b-tb-skeletons.md")  # TB skeletons
-find_files("docs/phase-3-uarch/iron-requirements.json")  # Iron requirements (preferred, AC-level)
-find_files("docs/phase-1-research/iron-requirements.json") # Requirements (fallback, REQ-level)
+find_files("docs/04_RTL/stream-b-sva-skeletons.md") # SVA skeletons
+find_files("docs/04_RTL/stream-b-cdc-preliminary.md") # CDC preliminary
+find_files("docs/04_RTL/stream-b-tb-skeletons.md")  # TB skeletons
+find_files("docs/03_uARCH/metadata/iron-requirements.json")  # Iron requirements (preferred, AC-level)
+find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements (fallback, REQ-level)
 find_files("sim/**/*_unit_results.json")                 # Tier 2 baseline (optional — graceful degradation if absent)
 ```
 
@@ -62,8 +62,8 @@ Adjust execution plan based on available artifacts.
 ```
 run_command("mkdir -p reviews/phase-5-verify sim/regression sim/coverage")
 find_files("rtl/*/")       # Enumerate modules
-read_file("docs/phase-3-uarch/iron-requirements.json")  # For traceability matrix (preferred — AC-level)
-read_file("docs/phase-1-research/iron-requirements.json") # P1 fallback if phase-3-uarch iron absent
+read_file("docs/03_uARCH/metadata/iron-requirements.json")  # For traceability matrix (preferred — AC-level)
+read_file("docs/01_SPEC/metadata/iron-requirements.json") # P1 fallback if phase-3-uarch iron absent
 ```
 
 ## Tier 2 Baseline Loading
@@ -223,7 +223,7 @@ After ALL regression completes:
 
 ```
 adopt_role(role="testbench-dev",
-     prompt="Read docs/phase-3-uarch/iron-requirements.json (preferred) or docs/phase-1-research/iron-requirements.json (fallback) and sim/regression/*{module}*_results.json.
+     prompt="Read docs/03_uARCH/metadata/iron-requirements.json (preferred) or docs/01_SPEC/metadata/iron-requirements.json (fallback) and sim/regression/*{module}*_results.json.
 Map each REQ-NNN to the test(s) that verify it for module {module}. Output a MODULE-LEVEL Requirement Traceability fragment.
 When structured acceptance_criteria (with ac_id) exist in iron-requirements.json:
   Use AC-level format: | REQ ID | AC ID | Description | Test Case | Status |
@@ -234,7 +234,7 @@ Save MODULE-LEVEL traceability to reviews/phase-5-verify/requirement-traceabilit
   - Date: (today)
   - Reviewer: func-verifier
   - Module: {module}
-  - Upper Spec: iron-requirements.json (docs/phase-3-uarch or docs/phase-1-research)
+  - Upper Spec: iron-requirements.json (docs/03_uARCH or docs/01_SPEC)
   - Verdict: PASS | PARTIAL_PASS | FAIL
   ## Feature Coverage Checklist
   | REQ ID | AC ID | Description | Test Case | Status |
@@ -481,7 +481,7 @@ enabling prioritized debugging and requirement-level risk assessment.
 - [ ] sim/regression/seed_{seed}_results.json written per seed
 - [ ] Early termination applied if failure rate >5%
 - [ ] Requirement Traceability Matrix produced (AC-level when structured acceptance_criteria exist, REQ-level otherwise)
-- [ ] Every REQ-NNN in `docs/phase-1-research/iron-requirements.json` (canonical) or legacy `docs/phase-1-research/requirements.json` (fallback) covered by at least one test
+- [ ] Every REQ-NNN in `docs/01_SPEC/metadata/iron-requirements.json` covered by at least one test
 - [ ] When structured AC exists: every Critical/High ac_id is VERIFIED, FORMAL, or PARTIAL (PARTIAL = PARTIAL_PASS verdict at Stage 1, escalated to FAIL at Stage 3 final audit). UNTESTED = FAIL.
 - [ ] All covered requirements pass their tests (or failures escalated)
 - [ ] Traceability verdict is PASS or PARTIAL_PASS (PARTIAL_PASS = WARNING at Stage 1, escalated to FAIL at Stage 3)

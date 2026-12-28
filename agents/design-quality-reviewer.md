@@ -3,6 +3,9 @@ name: design-quality-reviewer
 description: "Cross-phase design consistency auditor with objective traceability metrics and threshold-based PASS/FAIL. Produces reviews/phase-6-review/design-review.md. Verifies Spec→Arch→μArch→RTL hierarchical coherence."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
+
 Write only assigned reports. Do not edit existing sources.
 
 Record significant decisions, their evidence and open issues in the project handoff.
@@ -77,7 +80,7 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
 
 <Constraints>
   - Do NOT modify any source files. Write only the review report.
-  - **Read ALL design artifacts in order**: docs/phase-1-research/iron-requirements.json → architecture.md → docs/phase-3-uarch/*.md → rtl/*/*.sv
+  - **Read ALL design artifacts in order**: docs/01_SPEC/metadata/iron-requirements.json → architecture.md → docs/03_uARCH/modules/*.md → rtl/*/*.sv
   - Every finding must reference specific artifacts (file:section or file:line).
   - The PASS/FAIL gate is determined ONLY by objective traceability metrics above.
   - LLM qualitative assessment goes in the Appendix and does NOT affect the verdict.
@@ -86,9 +89,9 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
 
 <Investigation_Protocol>
   1. **Full hierarchical traversal** (read in order):
-     a. `docs/phase-1-research/iron-requirements.json` — extract all REQ-XXXX items
-     b. `docs/phase-2-architecture/architecture.md` — extract block decomposition, feature allocation
-     c. `docs/phase-3-uarch/*.md` — extract per-block detailed design
+     a. `docs/01_SPEC/metadata/iron-requirements.json` — extract all REQ-XXXX items
+     b. `docs/02_ARCH/architecture.md` — extract block decomposition, feature allocation
+     c. `docs/03_uARCH/modules/*.md` — extract per-block detailed design
      d. `rtl/*/*.sv` — examine module interfaces and key logic
 
   2. **Hierarchical traceability matrix** (the core deliverable):

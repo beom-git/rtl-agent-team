@@ -8,8 +8,9 @@ from the spec, supplied refC/tests and settled hardware constraints. Follow
 `{rat_root}/runtime/verification-points.md` for selection, extraction confidence
 and evidence. Preserve point IDs when resuming.
 
-Deliver docs/phase-3-uarch/{<module>.md,iron-requirements.json,
-open-requirements.json,clock-domain-map.md,protocol-assignments.md,judgment.json},
+Deliver docs/03_uARCH/modules/<module>.md, docs/03_uARCH/{clock-domain-map.md,
+protocol-assignments.md}, docs/03_uARCH/metadata/{iron-requirements.json,
+open-requirements.json,judgment.json},
 BFM sources under bfm/, and a single uarch review under reviews/phase-3-uarch/.
 G4a is BFM build success. G4b is output comparison against the P2 refC on shared
 vectors (bitexact or an explicitly specified tolerance). G4c is the required

@@ -34,7 +34,7 @@ WARNING, not BLOCK — except BFM baseline which is a HARD requirement (see Step
 find_files("rtl/**/*.sv")                                # RTL source files
 find_files("bfm/perf_baseline.json")                     # BFM performance baseline (REQUIRED)
 find_files("refc/vectors/perf/")                         # Deterministic performance vectors
-find_files("docs/phase-3-uarch/*.md")                    # Microarchitecture for perf context
+find_files("docs/03_uARCH/modules/*.md")                    # Microarchitecture for perf context
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -66,7 +66,7 @@ For each module with a BFM baseline entry:
 
 ```
 adopt_role(role="perf-verifier",
-     prompt="Set up RTL performance simulation for rtl/{module}/{module}.sv.
+     prompt="Set up RTL performance simulation for rtl/{group}/{module}.sv.
 Instrument with performance counter monitors that track:
   - Throughput: o_valid/i_ready handshake cycles (bits/cycle)
   - Latency: sys_clk cycles from i_valid assertion to o_valid response
@@ -86,7 +86,7 @@ Vectors must stress: (1) max throughput (back-to-back i_valid high) and
 adopt_role(role="eda-runner",
      prompt="Compile and run performance simulation via Bash CLI:
 scripts/run_sim.sh --sim auto --top tb_{module}_perf --outdir sim/{module} --trace \
-  rtl/{module}/{module}.sv sim/{module}/tb_{module}_perf.sv
+  rtl/{group}/{module}.sv sim/{module}/tb_{module}_perf.sv
 Generate waveform trace for metric extraction.
 Save output to sim/{module}/{module}_perf_run.log.
 Report compilation errors immediately if any.",

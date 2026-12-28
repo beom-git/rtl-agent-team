@@ -9,7 +9,7 @@ Report installed files, staged conflicts, and tool availability. For a new empty
 `make sim_example`. Preserve real filelists and technology settings. Reload Codex after installing
 local skills. See CODEX_README.md for the project layout and verification commands.
 
-Non-destructive setup creates rtl/, refc/, sim/, docs/, reviews/, lint/ and syn/.
+Non-destructive setup creates rtl/, models/cells/, models/rams/, refc/, sim/, docs/, reviews/, lint/ and syn/.
 Use $rat-setup to check missing tools. Treat rat_config.json as trusted project input.
 Refresh stale or unusable detections while preserving explicit tool and site choices.
 Respect the project's <markdown_diagram_rule> or use the installed documentation guidance.

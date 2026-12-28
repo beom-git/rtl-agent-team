@@ -61,10 +61,10 @@ Do NOT proceed to Phase 4.
   - Save: `reviews/phase-1-research/research-review.md`
 - arch-designer evaluates implementation feasibility
 - `reviews/phase-1-research/research-review.md`
-- `docs/phase-1-research/ambiguity-assessment.md` exists with per-axis scores
+- `docs/01_SPEC/ambiguity-assessment.md` exists with per-axis scores
 - **Verdict**: PASS if the one review is recorded AND confidence is high, or the user accepted the named ambiguity, AND requirements are clear, consistent, and implementable
 
-**Summary Validation**: `docs/phase-1-research/phase-1-summary.md`
+**Summary Validation**: `docs/01_SPEC/phase-1-summary.md`
 
 ### Phase 2→3 (Architecture → μArch)
 **Artifact Gate**: architecture.md (with D2 block diagram) + refc/*/*.c exist
@@ -75,7 +75,7 @@ Do NOT proceed to Phase 4.
 - Memory access review PASS
 - Architecture ↔ ref model consistency PASS
 - Architecture Diagram saved
-- Wonder log names high-risk assumptions (`docs/phase-2-architecture/wonder-log.md`)
+- Wonder log names high-risk assumptions (`docs/02_ARCH/wonder-log.md`)
 - Save: `reviews/phase-2-architecture/architecture-review.md` (accept or reject, with a reason, for each finding)
 - **Verdict**: PASS if feature coverage is complete and the one review is recorded. Open items are reported, not sent to another review.
 
@@ -87,7 +87,7 @@ Do NOT proceed to Phase 4.
 **Summary + ADR**: phase-2-summary.md + 3-5 ADRs in docs/decisions/
 
 ### Phase 3 Completion (μArch → Human Review)
-**Artifact Gate**: docs/phase-3-uarch/*.md + bfm/ directory exist
+**Artifact Gate**: docs/03_uARCH/modules/*.md + bfm/ directory exist
 **Quality Gate**:
 - One review recorded, or the user accepted the open items
 - Feature Preservation: 100% of architecture features preserved in μArch
@@ -95,8 +95,8 @@ Do NOT proceed to Phase 4.
 - Block boundary alignment: 1:1 with architecture.md
 - μArch ↔ ref model consistency PASS
 - Pipeline Diagram saved
-- Wonder log names high-risk assumptions (`docs/phase-3-uarch/wonder-log.md`)
-- Upstream feedback report generated (`docs/phase-3-uarch/upstream-feedback-report.md`)
+- Wonder log names high-risk assumptions (`docs/03_uARCH/modules/wonder-log.md`)
+- Upstream feedback report generated (`docs/03_uARCH/upstream-feedback-report.md`)
 - Save: `reviews/phase-3-uarch/uarch-review.md` (accept or reject, with a reason, for each finding)
 - **Verdict**: PASS if preservation is complete and the one review is recorded. Open items are reported.
 
@@ -136,8 +136,8 @@ Name the difference. Do not start another pass.
 P2 and P3 each get one review. Name the open items and stop.
 
 ## Handoff Checklist (to rat-p4p5-impl-verify)
-- [ ] Phase 3 summary exists: `docs/phase-3-uarch/phase-3-summary.md`
-- [ ] All μArch specs exist: `docs/phase-3-uarch/{module}.md` for each module
+- [ ] Phase 3 summary exists: `docs/03_uARCH/phase-3-summary.md`
+- [ ] All μArch specs exist: `docs/03_uARCH/modules/{module}.md` for each module
 - [ ] Phase 3 review passed: `reviews/phase-3-uarch/uarch-review.md` verdict=PASS
 - [ ] Feature preservation verified: `reviews/phase-3-uarch/feature-preservation.md`
 - [ ] State file updated: `.rat/state/{module}-phase-3-complete.json`
@@ -166,7 +166,7 @@ P2 and P3 each get one review. Name the open items and stop.
 - [ ] Phase 2: architecture.md with proper naming, refc/*/*.c exist
 - [ ] Phase 2: architecture-review.md PASS, feature-coverage.md 100%
 - [ ] Phase 2: phase-2-summary.md generated, ADRs recorded
-- [ ] Phase 3: docs/phase-3-uarch/*.md exist, bfm/ directory exists
+- [ ] Phase 3: docs/03_uARCH/modules/*.md exist, bfm/ directory exists
 - [ ] Phase 3: uarch-review.md PASS, feature-preservation.md 100%
 - [ ] Phase 3: phase-3-summary.md generated, ADRs recorded
 - [ ] Phase 3: wonder-log.md exists, upstream-feedback-report.md generated

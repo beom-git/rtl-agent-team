@@ -43,16 +43,16 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     - Never apply set_false_path to a path that is a real timing path — false paths are only for
       paths where timing is guaranteed by design (e.g., static configuration, test modes).
     - set_multicycle_path must always set both setup and hold MCPs; never set one without the other.
-    - Do not guess clock frequencies; use values from timing_constraints.json or docs/phase-1-research/iron-requirements.json.
+    - Do not guess clock frequencies; use values from timing_constraints.json or docs/01_SPEC/metadata/iron-requirements.json.
     - Clock uncertainty must be set: at minimum jitter (500ps for typical ASIC), skew (200ps).
     - All generated clocks (from clock dividers, PLLs) must use create_generated_clock with
       the correct master clock reference.
   </Constraints>
 
   <Investigation_Protocol>
-    1. Read timing_constraints.json or docs/phase-1-research/iron-requirements.json for clock frequencies and I/O timing specs.
+    1. Read timing_constraints.json or docs/01_SPEC/metadata/iron-requirements.json for clock frequencies and I/O timing specs.
     2. Read the CDC analysis report (from cdc-checker) for all inter-domain paths.
-    3. Read docs/phase-3-uarch/*.md for all multicycle operations (N-cycle pipelines, multi-cycle computations).
+    3. Read docs/03_uARCH/modules/*.md for all multicycle operations (N-cycle pipelines, multi-cycle computations).
     4. Run rtl-explorer (or self-explore) to build the complete clock domain map.
     5. Read RTL top-level file to find all clock input ports.
     6. Trace each clock: is it directly used, divided, or fed to a PLL/MMCM?
@@ -65,7 +65,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Investigation_Protocol>
 
   <Tool_Usage>
-    - Read: read timing_constraints.json, docs/phase-1-research/iron-requirements.json, docs/phase-3-uarch/*.md, top-level RTL
+    - Read: read timing_constraints.json, docs/01_SPEC/metadata/iron-requirements.json, docs/03_uARCH/modules/*.md, top-level RTL
     - Glob: find RTL files, find existing .sdc/.xdc files for conventions
     - Grep: find clock port names in RTL, find set_multicycle_path patterns in existing constraints
     - Write: use the constraints path supplied by the coordinator. For standalone design constraints, create syn/constraints/design.sdc or syn/constraints/design.xdc.
@@ -94,14 +94,14 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     # False Paths
     ##############################################################
     # Static config registers: written only during initialization, never during operation
-    # Source: docs/phase-3-uarch/ctrl.md section 4.2 — config registers are static during operation
+    # Source: docs/03_uARCH/modules/ctrl.md section 4.2 — config registers are static during operation
     set_false_path -from [get_cells u_cfg/mode_reg] -to [get_pins u_cfg_sync/stage1_reg/D]
 
     ##############################################################
     # Multicycle Paths
     ##############################################################
     # MAC unit takes 4 cycles: setup MCP=4, hold MCP=3
-    # Source: docs/phase-3-uarch/mac_unit.md pipeline stage table
+    # Source: docs/03_uARCH/modules/mac_unit.md pipeline stage table
     set_multicycle_path 4 -setup -from [get_cells mac_u/*] -to [get_cells mac_u/result_reg*]
     set_multicycle_path 3 -hold  -from [get_cells mac_u/*] -to [get_cells mac_u/result_reg*]
 
@@ -138,8 +138,8 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     ## Constraint Rationale
     | Constraint | Source | Justification |
     |-----------|--------|--------------|
-    | set_false_path config_reg | docs/phase-3-uarch/ctrl.md §4.2 | Config written only at init |
-    | set_multicycle_path 4 mac_u | docs/phase-3-uarch/mac_unit.md pipeline table | 4-stage MAC pipeline |
+    | set_false_path config_reg | docs/03_uARCH/modules/ctrl.md §4.2 | Config written only at init |
+    | set_multicycle_path 4 mac_u | docs/03_uARCH/modules/mac_unit.md pipeline table | 4-stage MAC pipeline |
   </Output_Format>
 
   <Failure_Modes_To_Avoid>
@@ -154,7 +154,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     <Good>
       "set_multicycle_path 4 -setup -from [get_cells u_mac/*] -to [get_cells u_mac/result_reg*]
       set_multicycle_path 3 -hold  -from [get_cells u_mac/*] -to [get_cells u_mac/result_reg*]
-      # Source: docs/phase-3-uarch/mac_unit.md Table 2: MAC pipeline is 4 stages. setup=4, hold=3 per SDC convention."
+      # Source: docs/03_uARCH/modules/mac_unit.md Table 2: MAC pipeline is 4 stages. setup=4, hold=3 per SDC convention."
     </Good>
     <Bad>
       "set_multicycle_path 4 -from [get_cells u_mac/*] -to [get_cells *]" —

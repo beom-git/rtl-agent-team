@@ -39,6 +39,41 @@ specific skill below. Preserve the user's selected simulator, scope and constrai
   two unsuccessful measured repairs at the same gate, or immediately for a conflict
   with an accepted requirement. Preserve the failure and request a user decision.
 
+## Phase documents
+
+Use one folder per phase. Save the main document as `<project>_<type>_v<version>.md`.
+Keep the existing handoff artifacts beside it and link to them. Write each phase's
+JSON directly under its `metadata/` directory. Keep non-JSON source data in `data/`.
+Store original input in `specs/original/`, decisions in `docs/decisions/` and review
+evidence under `reviews/`. Keep executable inputs, run logs and controller state in
+their existing locations, including `sim/verification-points.json` and `.rat/`.
+
+| Phase | Directory | Type | Additional folders |
+|---|---|---|---|
+| P1 | docs/01_SPEC | SPEC | figures, tables |
+| P2 | docs/02_ARCH | ARCH | figures, tables |
+| P3 | docs/03_uARCH | uARCH | modules, figures, timing |
+| P4 | docs/04_RTL | RTL | modules, figures |
+| P5 | docs/05_DV | DV | testcases, coverage, waveforms |
+| P6 | docs/06_REVIEW | REVIEW | figures |
+
+Before writing a phase document, read its chapter responsibilities in
+`skills/rat-init-project/templates/guides/docs-guide.md` under RAT_ROOT
+(installed as `docs/AGENTS.md`). Keep each main document specific to its phase. Omit empty sections, repeated
+summaries and administrative checklists. Link detailed evidence instead of
+copying it. Use the paths in `phase-registry.json` for all gate inputs.
+
+## RTL and technology boundaries
+
+For design tasks, read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Use the P2 ownership and P3 module records in phase metadata. Keep one
+IP-prefixed group directory per functional responsibility under rtl/ with
+<ip>_top_wrapper.sv and <ip>_top_pkg.sv at the root. Ship generic models
+only. Keep cells in models/cells, both fixed-purpose wrappers and parameterized
+memories in models/rams, and optional whole-block replacements in models/modules.
+Apply the HDL verification contract to both trees. Document target assumptions
+and verify the actual binding before claiming mapped behavior.
+
 ## Design and verification
 
 1. P1 derive requirements, I/O, timing, coverage inventory and unresolved questions from specs.

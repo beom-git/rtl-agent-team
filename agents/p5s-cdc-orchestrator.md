@@ -30,7 +30,7 @@ Scan for upstream artifacts needed by the CDC flow. Missing artifacts produce WA
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/phase-3-uarch/*.md")                    # Clock domain architecture
+find_files("docs/03_uARCH/modules/*.md")                    # Clock domain architecture
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -145,8 +145,8 @@ in addition to any CDC violations.
 
 ### Dual-Port SRAM as CDC Boundary
 
-Trace each dual-clock memory's connected write and read clocks. The starter `dpreg`
-uses `wclk` and `rclk`. For an existing `sram_dp` or custom wrapper, use the clock
+Trace each dual-clock memory's connected write and read clocks. The optional `<ip>_ram_1r1w_dc` template
+uses `wr_clk` and `rd_clk`. For an existing `sram_dp` or custom wrapper, use the clock
 and signal names in its declaration. Independent clock domains form a CDC boundary.
 
 - Check write data, address and enable in the write domain, and read address and enable in the read domain.

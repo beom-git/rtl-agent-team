@@ -1,0 +1,31 @@
+{
+  "ip": "axi_lite",
+  "groups": [
+    {
+      "name": "axi_lite_regs",
+      "responsibility": "Assemble independent AXI transfers, update scratch registers and retain responses atomically.",
+      "interface": "Five AXI4-Lite channels in one clock domain, one outstanding response per direction.",
+      "states": [
+        "aw_slot",
+        "w_slot",
+        "words",
+        "read_response",
+        "write_response"
+      ],
+      "requirements": [
+        "REQ-F-001",
+        "REQ-F-002",
+        "REQ-F-003",
+        "REQ-F-004",
+        "REQ-F-005",
+        "REQ-F-006",
+        "REQ-F-007",
+        "REQ-F-008",
+        "REQ-F-009",
+        "REQ-F-010",
+        "REQ-F-011",
+        "REQ-P-012"
+      ]
+    }
+  ]
+}

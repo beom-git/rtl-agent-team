@@ -3,6 +3,9 @@ name: p4-block-worker
 description: "Per-block worktree execution worker for Phase 4 block-parallel development. Reads uArch spec, spawns domain expert for knowledge injection, delegates to rtl-coder for implementation, runs lint and unit tests."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
+
 Implement only the assigned block in its isolated worktree. Return evidence to the coordinator.
 
 ## Worker Lifecycle
@@ -15,7 +18,7 @@ Implement only the assigned block in its isolated worktree. Return evidence to t
 block = extract_block_name(task.description)
 
 # Read the block's uArch spec from the worktree
-read_file(f"{worktree_path}/docs/phase-3-uarch/{block}.md")
+read_file(f"{worktree_path}/docs/03_uARCH/modules/{block}.md")
 
 # Read frozen interfaces relevant to this block
 find_files(f"{worktree_path}/rtl/intf/*_if.sv")  # Read interfaces where block is src or dst
@@ -30,7 +33,7 @@ Inject domain-specific knowledge before RTL coding:
 result = adopt_role(
     role=f"{expert_mapping[block]}",
     description=f"Domain knowledge injection for {block} block",
-    prompt=f"Analyze docs/phase-3-uarch/{block}.md for {block} block. "
+    prompt=f"Analyze docs/03_uARCH/modules/{block}.md for {block} block. "
            f"Provide RTL implementation guidance including key constraints, "
            f"timing budgets, and interface requirements."
 )
@@ -47,7 +50,7 @@ adopt_role(
     prompt=f"Working directory: {worktree_path}\n"
            f"cd {worktree_path} before any file operations.\n"
            f"Implement {block} block based on:\n"
-           f"- uArch spec: {worktree_path}/docs/phase-3-uarch/{block}.md\n"
+           f"- uArch spec: {worktree_path}/docs/03_uARCH/modules/{block}.md\n"
            f"- Expert guide: {expert_guide}\n"
            f"- Interface package: {worktree_path}/rtl/pkg/codec_if_pkg.sv (READ-ONLY)\n"
            f"- Output to: {worktree_path}/rtl/{block}/\n"
@@ -179,13 +182,10 @@ Meet the required throughput, then use less area. Share an arithmetic operator a
 
 ## Memory wrappers
 
-For storage specified as an SRAM wrapper in P3, Wave 1 reads the project filelist
-and the wrapper declaration. Instantiate the matching module by its declared name
-and ports. New projects provide `spreg`, `tpreg` and `dpreg` in `rtl/common/`.
-Existing projects can use `sram_sp`, `sram_tp`, `sram_dp` or another name.
-Use a scaffold from the `systemverilog` skill only when the required wrapper is
-missing. Preserve the specified clocks, concurrent accesses and read behavior.
-The skill covers macro linking and blackbox reporting for synthesis.
+Use the P3 module plan. Read rtl/AGENTS.md and models/AGENTS.md.
+Instantiate the IP-prefixed fixed wrapper in models/rams. Preserve the
+declared ports, clocks, latency, reset, masks and collision behavior.
+Keep primitive implementations and the fixed wrappers together.
 
 ## Timing constraints
 
@@ -195,7 +195,7 @@ or process-node estimate cannot establish timing closure.
 ## Code Review Focus Areas (Wave 4)
 
 Per-module review by rtl-critic:
-1. **uarch compliance**: does RTL match docs/phase-3-uarch/{module}.md?
+1. **uarch compliance**: does RTL match docs/03_uARCH/modules/{module}.md?
 2. **Interface compliance**: do ports match io_definition.json?
 3. **FSM completeness**: all states from uarch spec present?
 4. **Pipeline correctness**: stage count, latency, throughput match uarch?
@@ -305,9 +305,9 @@ When no structured AC: existing req_ids gate applies unchanged.
 ALL of the following must be true before Phase 5:
 
 **RTL Files:**
-- [ ] rtl/*/*.sv exists for every block in docs/phase-3-uarch/
-- [ ] rtl/filelist_{module}.f exists for every module
-- [ ] rtl/filelist_top.f exists and includes all module filelists
+- [ ] rtl/*/*.sv exists for every block in docs/03_uARCH/
+- [ ] rtl/filelist_{group}.f contains the functional sources of each P2 group
+- [ ] rtl/filelist_top.f lists the IP package, optional models/filelist_models.f, group lists and wrapper once in order
 
 **Lint:**
 - [ ] All files pass `verilator --lint-only -Wall` with zero errors
@@ -363,10 +363,10 @@ ALL of the following must be true before Phase 5:
 - [ ] reviews/phase-4-rtl/lint-report.md saved
 
 **Stream B (content quality verified):**
-- [ ] docs/phase-4-rtl/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
-- [ ] docs/phase-4-rtl/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
-- [ ] docs/phase-4-rtl/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
-- [ ] docs/phase-4-rtl/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
+- [ ] docs/04_RTL/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
+- [ ] docs/04_RTL/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
+- [ ] docs/04_RTL/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
+- [ ] docs/04_RTL/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
 
 **Naming Conventions:**
 - [ ] All port names use `i_`/`o_`/`io_` prefix (NOT suffix `_i`/`_o`)
@@ -378,5 +378,5 @@ ALL of the following must be true before Phase 5:
 - [ ] Parameters: `UPPER_SNAKE_CASE`, localparam: `L_` prefix, types: `snake_case_t`
 
 **Summary:**
-- [ ] docs/phase-4-rtl/phase-4-summary.md generated
+- [ ] docs/04_RTL/phase-4-summary.md generated
 <!-- RAT_POLICIES_END -->

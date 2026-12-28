@@ -11,6 +11,7 @@ import pytest
 from tests.conftest import REPO_ROOT
 from tests.unit.test_simulation_points import cli, plan, point
 from tests.unit.test_v2_handoff import p1
+from tests.structure_fixture import architecture, partition, implement
 
 REGISTRY = json.loads((REPO_ROOT / 'phase-registry.json').read_text())
 CRITERIA = json.loads((REPO_ROOT / 'skill-completion-criteria.json').read_text())
@@ -80,8 +81,8 @@ def setup_p1(root):
     write(root, 'specs/oracle.md', 'Clip input above 255.')
     invoke(root, 'pipeline', 'start')
     p1(root, {'confidence': 'high', 'material_ambiguities': []})
-    write(root, 'docs/phase-1-research/domain-analysis.md', 'Unsigned input')
-    write(root, 'docs/phase-1-research/timing_constraints.json', {'cycles': 1})
+    write(root, 'docs/01_SPEC/domain-analysis.md', 'Unsigned input')
+    write(root, 'docs/01_SPEC/metadata/timing_constraints.json', {'cycles': 1})
     review(root, PIPELINE[0])
 
 
@@ -105,19 +106,21 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
     judgment = {'confidence': 'high', 'material_ambiguities': []}
     for n, name in enumerate(PIPELINE, 1):
         if n == 2:
+            architecture(root)
             plan(root, point('clip.compare', 'scoreboard'))
-            write(root, 'docs/phase-2-architecture/architecture.md', 'Compare, saturate.')
+            write(root, 'docs/02_ARCH/architecture.md', 'Compare, saturate.')
             write(root, 'reviews/phase-2-architecture/architecture-review.md', 'Verdict: PASS')
         if n in (2, 3):
-            prefix = 'docs/' + ('phase-2-architecture/' if n == 2 else 'phase-3-uarch/')
+            prefix = 'docs/02_ARCH/metadata/' if n == 2 else 'docs/03_uARCH/metadata/'
             write(root, prefix + 'iron-requirements.json', [{'id': 'REQ-F-001', 'acceptance_criteria': 'saturate'}])
             write(root, prefix + 'open-requirements.json', [])
             write(root, prefix + 'judgment.json', judgment)
         if n == 3:
+            partition(root)
             write(root, 'bfm/clip.cpp', 'int clip(int x){return x > 255 ? 255 : x;}')
-            write(root, 'docs/phase-3-uarch/clip.md', 'Clamp at 255')
+            write(root, 'docs/03_uARCH/modules/clip.md', 'Clamp at 255')
         if n == 4:
-            rtl = write(root, 'rtl/clip.sv', 'module clip; endmodule')
+            implement(root)
             for item in REGISTRY['handoff_artifacts']['4'][2:]:
                 write(root, item, 'Fixture scope')
             write(root, 'sim/clip_unit_results.json', {
@@ -126,15 +129,15 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
                 'func_coverage': {'bins_hit': 1, 'bins_total': 1}, 'codec_conformance': 'N/A'})
             out = root / 'sim/results'
             out.mkdir()
-            begin = cli('verify_evidence.py', 'begin', '--root', root, '--outdir', out, '--source', rtl,
-                        '--tool', 'iverilog', '--top', 'clip')
+            begin = cli('verify_evidence.py', 'begin', '--root', root, '--outdir', out, '--filelist', 'rtl/filelist_top.f',
+                        '--tool', 'iverilog', '--top', 'clip_top_wrapper')
             run = Path(begin.stdout.strip())
             log = write(root, 'sim/results/run.log', 'RAT_CHECK_POINT clip.compare 1 0\nRAT_SIM_PASS\n')
             finish = cli('verify_evidence.py', 'finish', '--snapshot', run, '--exit-code', '0',
                          '--log', log, '--runtime-log', log)
             assert finish.returncode == 0, finish.stderr
         if n == 5:
-            write(root, 'docs/phase-5-verify/judgment.json', dict(judgment, simulation_runs=[run.stem],
+            write(root, 'docs/05_DV/metadata/judgment.json', dict(judgment, simulation_runs=[run.stem],
                   verification_items=[{'id': 'clip.compare', 'requirement': 'REQ-F-001', 'expected_result': '255'}]))
             write(root, 'reviews/phase-5-verify/final-compliance.md', 'Verdict: PASS')
         if n == 6:
@@ -177,6 +180,13 @@ def test_portable_install_and_non_destructive_repeat(tmp_path):
     subprocess.run(init + ['--dry-run'], check=True)
     assert list(project.iterdir()) == [original]
     subprocess.run(init, check=True)
+    for row in REGISTRY['documentation'].values():
+        assert set(row) == {'directory', 'folders'}
+        for name in row['folders']:
+            assert (project / 'docs' / row['directory'] / name).is_dir()
+    assert (project / 'specs/original').is_dir()
+    assert (project / 'docs/decisions').is_dir()
+    assert (project / 'formal').is_dir()
     role = project / '.codex/agents/rtl-coder.toml'
     role.write_text('local customization')
     subprocess.run(init + ['--update'], check=True)
@@ -246,3 +256,64 @@ def test_unit_coverage_gate(tmp_path, monkeypatch, changes, bins, expected):
         'coverage': measured, 'codec_conformance': 'N/A',
         'func_coverage': {'bins_hit': bins[0], 'bins_total': bins[1]}})
     assert unit_results(tmp_path) is expected
+
+
+def test_old_phase_files_cannot_satisfy_handoff(tmp_project):
+    setup_p1(tmp_project)
+    doc = tmp_project / 'docs/01_SPEC/metadata/iron-requirements.json'
+    write(tmp_project, 'docs/phase-1-research/iron-requirements.json', doc.read_text())
+    doc.unlink()
+    result = invoke(tmp_project, 'verify_gate', '--phase', '1', code=1)
+    assert any(c['check'] == 'artifact:docs/01_SPEC/metadata/iron-requirements.json'
+               and not c['passed'] for c in result['checks'])
+
+
+def test_document_revision_and_metadata_location(tmp_project):
+    root = tmp_project
+    setup_p1(root)
+    doc = write(root, 'docs/01_SPEC/CHIP_SPEC_v1.0.md', 'Clip input above 255.')
+    review(root, PIPELINE[0])
+    invoke(root, 'verify_gate', '--phase', '1')
+    doc.write_text('Changed value')
+    stale = invoke(root, 'verify_gate', '--phase', '1', code=1)
+    assert any(c.get('reason') == 'stale review' for c in stale['checks'])
+    write(root, 'docs/01_SPEC/data/duplicate.json', {})
+    invalid = invoke(root, 'verify_gate', '--phase', '1', code=1)
+    assert any(c['check'] == 'phase JSON location' for c in invalid['checks'])
+
+
+def test_numbered_module_glob_excludes_summaries(tmp_project):
+    architecture(tmp_project)
+    partition(tmp_project)
+    write(tmp_project, 'docs/03_uARCH/CHIP_uARCH_v1.0.md', 'Summary')
+    write(tmp_project, 'docs/03_uARCH/metadata/iron-requirements.json',
+          [{'id': 'REQ-U-001', 'acceptance_criteria': ['clamp at 255']}])
+    write(tmp_project, 'docs/03_uARCH/metadata/open-requirements.json', [])
+    write(tmp_project, 'docs/03_uARCH/metadata/judgment.json',
+          {'confidence': 'high', 'material_ambiguities': []})
+    write(tmp_project, 'bfm/clip.cpp', 'int clamp(int);')
+    args = ('gates/phase_gate.py', '--root', tmp_project, '--phase', '3')
+    assert cli(*args).returncode == 1
+    write(tmp_project, 'docs/03_uARCH/modules/clip.md', 'Clamp to 255.')
+    assert cli(*args).returncode == 0
+
+def test_document_chapters_follow_registered_owners():
+    guide = 'skills/rat-init-project/templates/guides/docs-guide.md'
+    body = (REPO_ROOT / guide).read_text()
+    example = REPO_ROOT / 'examples/axi4-lite'
+    index = (example / 'README.md').read_text()
+    for number, row in REGISTRY['documentation'].items():
+        owner = REGISTRY['phases'][number]['owner']
+        role = (REPO_ROOT / 'agents' / (owner + '.md')).read_text()
+        title = 'P' + number + ' ' + row['directory'][3:]
+        section = body.split('### ' + title + '\n', 1)[1].split('\n#', 1)[0]
+        assert section.strip().startswith('`' + owner + '`')
+        assert guide in role and title in role
+        assert '`' + owner + '`' in index
+        chapters = re.findall(r'^\| (\d+)\. ', section, re.MULTILINE)
+        assert chapters
+        doc, = (example / 'docs' / row['directory']).glob('AXI4_LITE_*_v1.0.md')
+        assert doc.relative_to(example).as_posix() in index
+        assert re.findall(r'^## (\d+)\. ', doc.read_text(), re.MULTILINE) == chapters
+        for name in re.findall(r'`([a-z0-9]+(?:-[a-z0-9]+)+)`', section):
+            assert (REPO_ROOT / 'agents' / (name + '.md')).is_file(), name

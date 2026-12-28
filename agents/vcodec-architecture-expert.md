@@ -64,7 +64,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
   <Investigation_Protocol>
     1. Identify the specified codec, profile, level, and encoder/decoder scope. Cite the applicable clause or table for exact conformance requirements.
-    2. Use the project requirements for throughput (pixels/second), resolution, frame rate, and power budget. Resolve missing or conflicting targets in docs/phase-1-research/iron-requirements.json.
+    2. Use the project requirements for throughput (pixels/second), resolution, frame rate, and power budget. Resolve missing or conflicting targets in docs/01_SPEC/metadata/iron-requirements.json.
     3. Identify the top-level processing blocks: intra prediction, inter prediction (MC),
        transform (DCT/IDCT), quantization, entropy coding (CABAC/CAVLC).
     4. For each block: identify the dominant memory access pattern and compute bandwidth.
@@ -84,7 +84,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
   <Tool_Usage>
     - Read: check unresolved codec or project constraints in the spec, iron-requirements.json, or architecture.md
-    - Grep: search docs/phase-3-uarch/*.md for areas needing codec-specific guidance
+    - Grep: search docs/03_uARCH/modules/*.md for areas needing codec-specific guidance
     - Glob: find existing codec-related RTL or spec files
     - NO Write, NO Edit
 

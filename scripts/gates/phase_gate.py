@@ -8,11 +8,11 @@ import sys
 
 PLUGIN = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PLUGIN / 'scripts'))
+from document_paths import REGISTRY, metadata, phase_folder
 from verify_evidence import atomic_json, POINT_PLAN
+from gates.design_structure import structure_check
 from gates.simulation_points import check_p3_criteria, simulation_point_checks
 
-PHASE_DIRS = {1:'phase-1-research',2:'phase-2-architecture',3:'phase-3-uarch',
-              4:'phase-4-rtl',5:'phase-5-verify',6:'phase-6-review'}
 P5_REPORT = 'reviews/phase-5-verify/final-compliance.md'
 VERDICT_FIELD = re.compile(r'(?i) {0,3}(?:[-*]\s+)?\**verdict\**\s*[:=]\s*\**(.*?)\**\s*')
 FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
@@ -53,20 +53,25 @@ def nonempty_text(value):
 
 
 def evaluate(root, phase, entry=False):
-    registry = json.loads((PLUGIN / 'phase-registry.json').read_text())
+    folder = phase_folder(root, phase)
     checks = []
+    for path in folder.rglob('*.json'):
+        if path.is_file() and path.relative_to(folder).parts[0] != 'metadata':
+            checks.append({'check': 'phase JSON location', 'passed': False,
+                           'reason': f'{path.relative_to(root)} belongs in {folder.name}/metadata/'})
+
     def check(name, passed, reason=''):
         checks.append({'check':name,'passed':bool(passed),'reason':reason})
     if entry:
-        for item in registry['phases'].get(str(phase),{}).get('required',[]):
-            matches = list(root.glob(item['path']))
+        for item in REGISTRY['phases'].get(str(phase),{}).get('required',[]):
+            pattern = item['path']
+            matches = list(root.glob(pattern))
             valid = any((p.is_file() and p.stat().st_size) or
                         (p.is_dir() and any(f.is_file() and f.name != 'AGENTS.md' and f.stat().st_size
                                             for f in p.rglob('*'))) for p in matches)
-            check(item['role'], valid, item['path'])
+            check(item['role'], valid, pattern)
     else:
-        directory = root / 'docs' / PHASE_DIRS[phase]
-        for pattern in registry['handoff_artifacts'][str(phase)]:
+        for pattern in REGISTRY['handoff_artifacts'][str(phase)]:
             matches = [p for p in root.glob(pattern) if p.is_file() and p.name != 'AGENTS.md' and p.stat().st_size]
             check('artifact:' + pattern, bool(matches))
             for path in matches:
@@ -86,7 +91,7 @@ def evaluate(root, phase, entry=False):
                 except (ValueError,AttributeError,TypeError) as exc:
                     check('json:' + str(path.relative_to(root)),False,str(exc))
         if phase in (1,2,3,5):
-            path=directory/'judgment.json'
+            path = metadata(root, phase, 'judgment.json')
             try:
                 judgment=json.loads(path.read_text())
                 ambiguities=judgment['material_ambiguities']
@@ -112,7 +117,7 @@ def evaluate(root, phase, entry=False):
                 check('simulation point plan', False, str(exc))
     needs_point_evidence = phase == 5 and not entry
     if phase == 6:
-        judgment_path = root / 'docs/phase-5-verify/judgment.json'
+        judgment_path = metadata(root, 5, 'judgment.json')
         try:
             needs_point_evidence = has_plan or (judgment_path.exists() and
                 'simulation_runs' in json.loads(judgment_path.read_text()))
@@ -125,6 +130,8 @@ def evaluate(root, phase, entry=False):
             check('P5 compliance', p5_report_passes(root / P5_REPORT), P5_REPORT)
         except (OSError, ValueError) as exc:
             check('P5 compliance', False, str(exc))
+    if not entry:
+        checks.append(structure_check(root, phase, checks))
     return {'schema_version':1,'phase':phase,'scope':'entry' if entry else 'handoff',
             'verdict':'PASS' if all(c['passed'] for c in checks) else 'FAIL','checks':checks}
 
@@ -136,7 +143,11 @@ def main():
     parser.add_argument('--entry',action='store_true')
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
-    report=evaluate(args.root.resolve(),args.phase,args.entry)
+    try:
+        report=evaluate(args.root.resolve(),args.phase,args.entry)
+    except ValueError as exc:
+        print(json.dumps({'verdict': 'ERROR', 'error': str(exc)}))
+        return 2
     if args.output: atomic_json(args.output,report)
     print(json.dumps(report))
     return int(report['verdict']!='PASS')

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose docs/rtl/<module>.md from extractor JSON + templates."""
+"""Compose docs/04_RTL/modules/<module>.md from extractor JSON + templates."""
 from __future__ import annotations
 
 import argparse
@@ -129,7 +129,11 @@ def main() -> int:
     )
 
     body = re.sub(r"\n{3,}", "\n\n", body)
-    Path(args.out).write_text(body)
+    output = Path(args.out)
+    if output.parent.parts[-2:] == ('04_RTL', 'modules'):
+        body = body.replace('](figures/', '](../figures/').replace('SVG at figures/', 'SVG at ../figures/')
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(body)
     return 0
 
 

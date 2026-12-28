@@ -3,6 +3,9 @@ name: spec-analyst
 description: "RTL specification analysis expert that transforms raw spec docs into structured requirements. Saves self-validation reports to reviews/*.md with Mermaid diagrams."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
@@ -96,7 +99,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Ambiguity_Assessment>
 
   <Tool_Usage>
-    Save JSON under `docs/phase-1-research/` and the review under
+    Save JSON under `docs/01_SPEC/metadata/` and the review under
     `reviews/phase-1-research/research-review.md`, unless the task supplies another
     project path. Validate JSON syntax before handoff.
 
@@ -335,8 +338,3 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     - Is the Mermaid pie chart (requirements complexity distribution) included?
     - Was RTL source code (.sv, .v, .vhd) left unmodified?
   </Final_Checklist>
-
-## Backward Compatibility Note
-
-The legacy single-file `requirements.json` is replaced by `docs/phase-1-research/iron-requirements.json` + `docs/phase-1-research/open-requirements.json`.
-All downstream consumers (orchestrators, Phase 2+ agents) should read from the new files.

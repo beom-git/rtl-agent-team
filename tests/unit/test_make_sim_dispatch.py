@@ -40,9 +40,9 @@ assert os.environ['RAT_REMOTE_ACTIVE'] == '1' and os.environ['VCS_SITE'] == 'rea
 args = sys.argv[1:]
 inputs = shlex.split(Path(args[args.index('-f') + 1]).read_text())
 root = Path(os.environ['RAT_PROJECT_ROOT'])
-assert inputs.index(str(root/'rtl/include/project_pkg.sv')) < inputs.index(str(root/'rtl/top/top_module.sv'))
+assert inputs.index(str(root/'rtl/demo_top_pkg.sv')) < inputs.index(str(root/'rtl/demo_top_wrapper.sv'))
 assert all(Path(p).is_file() for p in inputs if p.endswith('.sv'))
-assert '+incdir+' + str(root/'rtl/include') in inputs
+assert str(root/'models/rams/demo_words_ram.sv') in inputs
 simv = Path(args[args.index('-o') + 1])
 simv.write_text('#!/bin/sh\\necho RAT_SIM_PASS\\n')
 simv.chmod(0o755)

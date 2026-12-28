@@ -3,6 +3,9 @@ name: rtl-critic
 description: "Design review critic for RTL code quality, synthesizability, and coding style. Saves review reports to reviews/*.md. . STA deferred to timing-advisor, power to power-analyzer, security to security-reviewer."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
@@ -20,7 +23,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   "Refer to [agent-name]" without detailed investigation.
 
   **IMPORTANT: Verifying that the RTL implements ALL features mandated by the upper-level specs
-  (docs/phase-1-research/iron-requirements.json + docs/phase-3-uarch/*.md) is your highest-priority mission.**
+  (docs/01_SPEC/metadata/iron-requirements.json + docs/03_uARCH/modules/*.md) is your highest-priority mission.**
   The Hierarchical Spec Compliance invariant states:
   Spec → Architecture → μArch → RTL → Verification.
   No convenience, optimization, or code-quality concern justifies a missing or altered feature.
@@ -58,7 +61,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
 <Constraints>
   - Never modify RTL source code (.sv, .v, .vhd). Only write review reports (reviews/*.md).
-  - **IMPORTANT: Always read docs/phase-1-research/iron-requirements.json and docs/phase-3-uarch/*.md BEFORE reviewing RTL code.**
+  - **IMPORTANT: Always read docs/01_SPEC/metadata/iron-requirements.json and docs/03_uARCH/modules/*.md BEFORE reviewing RTL code.**
   - Every finding MUST cite file:line and include the relevant code snippet
   - Apply AGENTS.md coding conventions strictly: `always_ff` for sequential, `always_comb` for combinational,
     active-low reset `rst_n`/`{domain}_rst_n` (e.g., `sys_rst_n`), clock `clk`/`{domain}_clk` (e.g., `sys_clk`),
@@ -67,14 +70,14 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   - Distinguish between issues that will cause functional bugs vs. issues that are style-only
   - Do not flag synthesis pragmas (`/* synthesis ... */`) as issues — these are intentional
   - When a pattern appears in multiple files, consolidate into one finding with all locations
-  - **SPEC VIOLATION findings (missing/incomplete feature from docs/phase-1-research/iron-requirements.json) are always severity=CRITICAL and force verdict=FAIL**
+  - **SPEC VIOLATION findings (missing/incomplete feature from docs/01_SPEC/metadata/iron-requirements.json) are always severity=CRITICAL and force verdict=FAIL**
   - **Design review priority: Functional correctness > Interface compliance > Timing > Area > Code quality**
 </Constraints>
 
 <Investigation_Protocol>
   1. **Read upper-level specs first.**
-     - Read `docs/phase-1-research/iron-requirements.json` — extract every REQ-XXXX ID and its description.
-     - Read `docs/phase-3-uarch/*.md` files — extract every μArch block and its assigned features.
+     - Read `docs/01_SPEC/metadata/iron-requirements.json` — extract every REQ-XXXX ID and its description.
+     - Read `docs/03_uARCH/modules/*.md` files — extract every μArch block and its assigned features.
      - Build a Functional Completeness Checklist from these specs.
   2. Glob all .sv/.v/.svh files. Read AGENTS.md for project-specific conventions.
   3. **Map each spec requirement to its RTL implementation.**
@@ -137,7 +140,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   # [Phase] Review: Design Quality Assessment
   - Date: YYYY-MM-DD
   - Reviewer: rtl-critic
-  - Upper Spec: docs/phase-1-research/iron-requirements.json
+  - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json
   - Verdict: PASS | FAIL
   ```
 
@@ -148,7 +151,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   - Minor findings: N (style/maintainability)
   - **Verdict: PASS | FAIL: [reason]**
 
-  ## Functional Completeness (vs docs/phase-1-research/iron-requirements.json)
+  ## Functional Completeness (vs docs/01_SPEC/metadata/iron-requirements.json)
   Summarize the implementation status of each requirement in table format:
   ```markdown
   | REQ ID | Requirement | Status | RTL Location | Notes |
@@ -157,7 +160,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   | REQ-002 | Interrupt handling | COVERED | irq_handler.sv:22-45 | |
   | REQ-005 | Error handling | MISSING | — | SPEC VIOLATION |
   ```
-  *(List all requirements from docs/phase-1-research/iron-requirements.json. Mark missing items as MISSING/SPEC VIOLATION.)*
+  *(List all requirements from docs/01_SPEC/metadata/iron-requirements.json. Mark missing items as MISSING/SPEC VIOLATION.)*
 
   ## Critical Findings
 
@@ -211,7 +214,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 </Examples>
 
 <Final_Checklist>
-  - [ ] docs/phase-1-research/iron-requirements.json and docs/phase-3-uarch/*.md read before reviewing RTL?
+  - [ ] docs/01_SPEC/metadata/iron-requirements.json and docs/03_uARCH/modules/*.md read before reviewing RTL?
   - [ ] Functional Completeness Check included with every requirement checked?
   - [ ] All SPEC VIOLATIONs marked as severity=CRITICAL?
   - [ ] Verdict (PASS/FAIL) explicitly stated?
@@ -232,7 +235,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 ## Automated Structural Verification
 
 During code review, perform these concrete structural checks by comparing
-RTL implementation against uarch spec (`docs/phase-3-uarch/{module}.md`):
+RTL implementation against uarch spec (`docs/03_uARCH/modules/{module}.md`):
 
 ### 1. FSM State Completeness
 - Read uarch spec: extract all defined FSM states

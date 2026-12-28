@@ -74,6 +74,11 @@ def test_fsm_and_diagram_when_present(tmp_path):
     assert "FSM States" in body
     assert "figures/cabac_encoder-fsm.png" in body
     assert "figures/cabac_encoder-block.png" in body
+    module = tmp_path / "docs/04_RTL/modules/cabac_encoder.md"
+    result = _run(["--json", str(jpath), "--template-dir", str(TEMPLATE_DIR), "--out", str(module)])
+    assert result.returncode == 0
+    assert "](../figures/cabac_encoder-block.png)" in module.read_text()
+    assert "](../figures/cabac_encoder-fsm.png)" in module.read_text()
     assert "stateDiagram-v2" not in body
     assert "```d2" not in body
     assert "ST_IDLE" in body

@@ -28,7 +28,7 @@ Writing the reference model before RTL forces algorithm understanding and expose
 
 ## Prerequisites
 
-- `docs/phase-1-research/iron-requirements.json` present with `REQ-F-*` items.
+- `docs/01_SPEC/metadata/iron-requirements.json` present with `REQ-F-*` items.
 - JM 19.0 (H.264) or HM 16.20 (H.265) installed and on `PATH`.
 
 If missing: WARNING — proceed with available artifacts; feature coverage step will note absent requirements file.

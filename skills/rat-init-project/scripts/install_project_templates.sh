@@ -242,10 +242,8 @@ install_starter_if_empty() {
                     -o -path './AGENTS.md'
                     -o -path './rat_config.json' -o -path './config.mk')
 
-  for relative in spreg.sv tpreg.sv dpreg.sv; do
-    sources+=("$RAT_ROOT/skills/systemverilog/templates/$relative")
-    paths+=("rtl/common/$relative")
-  done
+  sources+=("$RAT_ROOT/skills/systemverilog/templates/demo_ram_1rw.sv")
+  paths+=("models/rams/demo_ram_1rw.sv")
   while IFS= read -r -d '' src; do
     relative="${src#"$bundle/"}"
     [[ "$relative" != rtl/filelist_top.f ]] || continue
@@ -352,7 +350,7 @@ for rule in rtl-coding-conventions.md rtl-verification-gate.md; do
   install_script_if_missing "$RAT_ROOT/skills/rat-init-project/templates/rules/$rule" "$WORKSPACE/.rat/rules/$rule" 644
 done
 
-for dir in rtl sim syn docs reviews refc; do
+for dir in rtl models sim syn docs reviews refc; do
   install_script_if_missing "$RAT_ROOT/skills/rat-init-project/templates/guides/${dir}-guide.md" "$WORKSPACE/$dir/AGENTS.md" 644
 done
 

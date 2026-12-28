@@ -9,6 +9,8 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from document_paths import metadata
+from gates.design_structure import point_sources
 from merge_coverpoint_logs import BIN, END
 from verify_evidence import (CHECK_POINT, HDL_SUFFIXES, POINT_PLAN, assess_records, check_point_error, digest,
                              failed_case_labels, has_implicit_top, point_fingerprint, runtime_state_root,
@@ -53,7 +55,7 @@ def read_plan(root):
 
 
 def check_p3_criteria(root, plan):
-    path = root / "docs/phase-3-uarch/iron-requirements.json"
+    path = metadata(root, 3, 'iron-requirements.json')
     if not path.exists():
         return
     requirements = json.loads(path.read_text())
@@ -90,7 +92,7 @@ def check_p3_criteria(root, plan):
 
 
 def runtime_evidence(root):
-    selected = json_object(root / "docs/phase-5-verify/judgment.json").get("simulation_runs")
+    selected = json_object(metadata(root, 5, 'judgment.json')).get("simulation_runs")
     if (not isinstance(selected, list) or not selected
             or not all(isinstance(key, str) and key.strip() for key in selected)
             or len(set(selected)) != len(selected)):
@@ -111,6 +113,7 @@ def runtime_evidence(root):
 
     paths = set()
     selected_hdl = set()
+    required = point_sources(root)
     for key in selected:
         record = records.get(key, {})
         if record.get("verdict") != "PASS" or record.get("compile_only"):
@@ -143,6 +146,10 @@ def runtime_evidence(root):
         fingerprints = record.get("point_fingerprints", {})
         if not isinstance(fingerprints, dict):
             raise ValueError(f"{key}: invalid point_fingerprints")
+        if required:
+            compiled = {root / name for name in sources}
+            fingerprints = {name: value for name, value in fingerprints.items()
+                            if required.get(name, set()) <= compiled}
         yield log, fingerprints, recorded_seed_sizes(log, expected, record)
     _, _, failures = assess_records(selected_hdl, runs)
     if failures:
@@ -249,7 +256,7 @@ def simulation_point_checks(root, plan_only=False):
             checks.append({"check": "functional simulation outcome", "passed": False,
                            "reason": "plan an assertion or scoreboard to check the observed behavior"})
         return checks
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (OSError, ValueError, RuntimeError, TypeError, KeyError, AttributeError) as exc:
         return [{"check": label, "passed": False, "reason": str(exc)}]
 
 

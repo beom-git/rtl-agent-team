@@ -3,12 +3,11 @@ import hashlib
 import json
 from pathlib import Path
 
-from gates.phase_gate import PHASE_DIRS
+from document_paths import REGISTRY, phase_folder
 from rtl_change_snapshot import snapshot
 from verify_evidence import digest
 
 ROOT = Path(__file__).resolve().parents[2]
-REGISTRY = json.loads((ROOT / 'phase-registry.json').read_text())
 CRITERIA = json.loads((ROOT / 'skill-completion-criteria.json').read_text())
 CRITERIA.pop('_comment')
 PIPELINE = REGISTRY['pipeline']
@@ -23,13 +22,13 @@ def inputs(root, phase):
     paths = {'specs/**/*', 'rat_config.json'}
     for number in range(1, phase + 1):
         paths.update(REGISTRY['handoff_artifacts'][str(number)])
-        paths.add('docs/' + PHASE_DIRS[number] + '/**/*')
+        paths.add(phase_folder(root, number).relative_to(root).as_posix() + '/**/*')
     if phase >= 2:
         paths.add('refc/**/*')
     if phase >= 3:
         paths.update(('bfm/**/*', 'sim/verification-points.json'))
     if phase >= 4:
-        paths.add('rtl/**/*.f')
+        paths.update(('rtl/**/*.f', 'models/**/*.f'))
     if phase >= 5:
         paths.add('reviews/phase-5-verify/**/*')
     values = snapshot(root) if phase >= 4 else {}

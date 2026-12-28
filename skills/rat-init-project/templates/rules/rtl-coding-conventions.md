@@ -1,5 +1,6 @@
 ---
 paths:
+  - "models/**/*.sv"
   - "rtl/**/*.sv"
   - "rtl/**/*.svh"
   - "rtl/**/*.v"
@@ -8,7 +9,7 @@ paths:
 
 # RTL Coding Conventions
 
-These rules apply only to RTL source code under `rtl/`. Verification code (UVM, cocotb TB in `sim/`) follows its own practices.
+These rules apply to RTL source code under `rtl/` and `models/`. Verification code (UVM, cocotb TB in `sim/`) follows its own practices.
 
 ## Language Standards
 
@@ -58,15 +59,12 @@ or unpacked aggregates used by the changed code.
   5. `always_comb` / `always_ff` blocks
 - Reordering concurrent RTL statements has zero synthesis impact, but **declarations must precede usage**
 
-## Storage
+## Resource ownership
 
-Follow the P3 memory class, dimensions, concurrent port accesses, read latency, clocks and
-specified collision behavior. Use the project's matching wrapper in `rtl/common/` for a
-specified SRAM and name the instance `u_mem_{purpose}`. Recognized module names are
-`spreg` or `sram_sp` (SP), `tpreg` or `sram_tp` (TP), and `dpreg` or `sram_dp` (DP).
-Instantiate the module declared in the project filelist using its actual ports and
-parameters. The bundled scaffolds all read in one cycle. For DC/Genus macro
-selection and blackbox handling, see the `systemverilog` skill.
+Follow rtl/AGENTS.md and models/AGENTS.md for P2 groups, P3 modules, RAM
+contracts and the generic release layout. Give independently replaceable
+memories fixed wrappers in models/rams. Use u_mem_<purpose> for instances.
+Keep vendor bindings outside functional RTL.
 
 ## Convention Skills (Loaded by Writer Agents)
 
@@ -82,4 +80,4 @@ naming basics are also enforced by this rules file on .sv access.
 | `.sv` (UVM testbench) | Phase 5 (UVM) | `uvm` — naming, m_/u_ boundary, RTL port matching, anti-patterns |
 | `.cpp`, `.h` (SystemC/TLM) | Phase 2 (Ref Model), Phase 3 (BFM) | `systemc` — naming, bit-exactness, AT-default BFM, build rules |
 
-<!-- rat-version: 1.0.1 -->
+<!-- rat-version: 1.2.0 -->

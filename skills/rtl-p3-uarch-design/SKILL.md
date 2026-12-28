@@ -3,13 +3,16 @@ name: rtl-p3-uarch-design
 description: "Phase 3 uArch sequentially: clock domains, FSM/SRAM, BFM. Use for 'uarch', 'microarchitecture', 'Phase 3', 'uarch team'."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Keep P2 group boundaries. Record each module, split rationale, interface, timing and generic model contracts in docs/03_uARCH/metadata/module-plan.json. Plan measured assertions or scoreboards for each replaceable resource.
+
 Translate the accepted P2 architecture into implementable module specifications
 and validate the BFM against the C reference model. Use `bfm-develop` for BFM-only work.
 
 ## Prerequisites
 
 Phase 2 completion required:
-- `docs/phase-2-architecture/architecture.md` must exist
+- `docs/02_ARCH/architecture.md` must exist
 - `refc/` directory with C reference model must exist
 
 If prerequisites are missing: WARNING — recommend running `$p2-arch-design`.

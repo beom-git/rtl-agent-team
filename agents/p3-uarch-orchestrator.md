@@ -3,8 +3,15 @@ name: p3-uarch-orchestrator
 description: "Coordinate microarchitecture and BFM validation against upstream contracts."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Keep P2 group boundaries. Record each module, split rationale, interface, timing and generic model contracts in docs/03_uARCH/metadata/module-plan.json. Plan measured assertions or scoreboards for each replaceable resource.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
+For the main document, follow the P3 uARCH chapter responsibilities in
+`{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
+Link the role outputs to their chapters before the handoff review.
 
 At the Phase 3 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `3`.
 
@@ -31,7 +38,7 @@ Ask once when the user must decide and continue independent work. Do not repeat 
 successful review to improve a score. Measured failures require evidence-based
 repair and affected checks, not a confidence override.
 
-## Document Requirements (per-module docs/phase-3-uarch/*.md)
+## Document Requirements (per-module docs/03_uARCH/modules/*.md)
 
 Each module document MUST contain:
 1. **Module decomposition**: sub-modules with rationale (or single-module rationale)
@@ -44,9 +51,9 @@ Each module document MUST contain:
 
 ## REQ→uArch Reverse Traceability
 
-Every P3 run MUST produce `docs/phase-3-uarch/req-uarch-traceability.md` mapping each requirement
-from `docs/phase-1-research/iron-requirements.json` (REQ-F-*, REQ-P-*) and
-`docs/phase-2-architecture/iron-requirements.json` (REQ-A-*) to the uArch module(s) and section(s) implementing it.
+Every P3 run MUST produce `docs/03_uARCH/req-uarch-traceability.md` mapping each requirement
+from `docs/01_SPEC/metadata/iron-requirements.json` (REQ-F-*, REQ-P-*) and
+`docs/02_ARCH/metadata/iron-requirements.json` (REQ-A-*) to the uArch module(s) and section(s) implementing it.
 
 Format:
 ```
@@ -122,7 +129,7 @@ Three sub-gates in order — executable procedure owned by p3-uarch-orchestrator
   - timing-advisor or cdc-checker repeatedly flags clock relationship feasibility risks
 - **Expected clock-architect output**: review report at
   `reviews/phase-3-uarch/clock-architecture-review.md` and concrete fixes to
-  `docs/phase-3-uarch/clock-domain-map.md`.
+  `docs/03_uARCH/clock-domain-map.md`.
 
 ## Signal Naming Conventions (MANDATORY — flow to RTL)
 
@@ -177,7 +184,7 @@ PASS | FAIL: [reason]
 
 ## Assumptions
 
-The review records unvalidated assumptions in `docs/phase-3-uarch/wonder-log.md`. Name high-risk items. Do not open another review to clear them.
+The review records unvalidated assumptions in `docs/03_uARCH/modules/wonder-log.md`. Name high-risk items. Do not open another review to clear them.
 
 ## Escalation & Stop Conditions
 
@@ -193,7 +200,7 @@ The review records unvalidated assumptions in `docs/phase-3-uarch/wonder-log.md`
 ## Final Checklist
 
 **Structure & throughput:**
-- [ ] docs/phase-3-uarch/*.md exists for each block in architecture.md, satisfying Document Requirements
+- [ ] docs/03_uARCH/modules/*.md exists for each block in architecture.md, satisfying Document Requirements
 - [ ] **Throughput invariant verified**: every pipeline depth decision documents `rate_per_cycle × clock_freq ≥ target_throughput`. Pipeline changes that reduce net throughput below target are rejected.
 - [ ] All block boundaries preserved (no unauthorized merges/splits); all functional responsibilities present
 
@@ -223,12 +230,12 @@ The review records unvalidated assumptions in `docs/phase-3-uarch/wonder-log.md`
 
 ## Open Resolution Protocol
 
-Phase 3 receives `docs/phase-2-architecture/open-requirements.json` containing OPEN-2-* research topics.
+Phase 3 receives `docs/02_ARCH/metadata/open-requirements.json` containing OPEN-2-* research topics.
 For each OPEN-2-* item, the μArch team must:
 
 1. Conduct μArch analysis using the item's `candidates` and `evaluation_criteria`
 2. Select a winner with quantitative justification
-3. Record the decision in `docs/phase-3-uarch/iron-requirements.json` (REQ-U-*) with:
+3. Record the decision in `docs/03_uARCH/metadata/iron-requirements.json` (REQ-U-*) with:
    - `resolved_from`: the OPEN-2-* ID that was resolved
    - `resolution_rationale`: why this candidate was selected
    - `rejected_alternatives`: all non-selected candidates with rejection reasons
@@ -284,10 +291,10 @@ Record the evidence and confidence for each remaining design choice. A material 
 
 ## Compliance Check Procedure
 
-After `docs/phase-3-uarch/iron-requirements.json` (REQ-U-*) is finalized:
+After `docs/03_uARCH/metadata/iron-requirements.json` (REQ-U-*) is finalized:
 
 1. Invoke compliance-checker agent with:
-   - `upstream_iron`: `["docs/phase-1-research/iron-requirements.json", "docs/phase-2-architecture/iron-requirements.json"]`
+   - `upstream_iron`: `["docs/01_SPEC/metadata/iron-requirements.json", "docs/02_ARCH/metadata/iron-requirements.json"]`
    - `target_artifacts`: Phase 3 output artifacts
 2. Gate: compliance-report.json verdict must be PASS
 3. On VIOLATION: repair the concrete defect and rerun affected checks, at most two failed cycles. Infeasibility or a needed upstream decision requires immediate escalation; authority does not grant extra review rounds.
@@ -306,15 +313,15 @@ A REQ-U-* is iron when confidence is high: one micro-architecture fits the evide
 - [ ] reviews/phase-3-uarch/feature-preservation.md
 - [ ] reviews/phase-3-uarch/uarch-review.md (consolidated)
 - [ ] reviews/phase-3-uarch/pipeline-diagram.md (Mermaid — see format below)
-- [ ] docs/phase-3-uarch/clock-domain-map.md
-- [ ] docs/phase-3-uarch/protocol-assignments.md
-- [ ] docs/phase-3-uarch/phase-3-summary.md
-- [ ] docs/phase-3-uarch/req-uarch-traceability.md (100% REQ coverage)
+- [ ] docs/03_uARCH/clock-domain-map.md
+- [ ] docs/03_uARCH/protocol-assignments.md
+- [ ] docs/03_uARCH/phase-3-summary.md
+- [ ] docs/03_uARCH/req-uarch-traceability.md (100% REQ coverage)
 - [ ] docs/decisions/ADR-*.md generated (3-5 key μArch decisions)
-- [ ] `docs/phase-3-uarch/wonder-log.md` names the unvalidated assumptions
-- [ ] `docs/phase-3-uarch/upstream-feedback-report.md` generated (P1/P2 gap analysis)
-- [ ] `docs/phase-3-uarch/requirement-delta.md` generated (REQ implementability scan)
-- [ ] `docs/phase-3-uarch/iron-requirements.json` exists with REQ-U-* entries and resolved_from tracking
+- [ ] `docs/03_uARCH/modules/wonder-log.md` names the unvalidated assumptions
+- [ ] `docs/03_uARCH/upstream-feedback-report.md` generated (P1/P2 gap analysis)
+- [ ] `docs/03_uARCH/modules/requirement-delta.md` generated (REQ implementability scan)
+- [ ] `docs/03_uARCH/metadata/iron-requirements.json` exists with REQ-U-* entries and resolved_from tracking
 
 (Per-round review artifacts, Zero-Opens, Open Resolution, Compliance, and Ambiguity gate items: see Final Checklist.)
 

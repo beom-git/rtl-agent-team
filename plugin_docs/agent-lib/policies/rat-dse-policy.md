@@ -23,7 +23,7 @@ bandwidth. Distinguish measurements from estimates.
 ## Phase gates and handoff
 
 Record PASS or FAIL with evidence at each gate. Use existing reports when
-their inputs are current. On PASS retain `docs/phase-{N}-*/phase-{N}-summary.md`
+their inputs are current. On PASS retain `docs/0{N}_*/phase-{N}-summary.md`
 and consolidate review evidence before cleaning trial-local scratch.
 
 | Gate | Required artifacts and evidence |

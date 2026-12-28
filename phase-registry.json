@@ -1,50 +1,107 @@
 {
-  "_schema_version": "1.0",
+  "_schema_version": "1.1",
+  "documentation": {
+    "1": {
+      "directory": "01_SPEC",
+      "folders": [
+        "figures",
+        "tables",
+        "data",
+        "metadata"
+      ]
+    },
+    "2": {
+      "directory": "02_ARCH",
+      "folders": [
+        "figures",
+        "tables",
+        "data",
+        "metadata"
+      ]
+    },
+    "3": {
+      "directory": "03_uARCH",
+      "folders": [
+        "modules",
+        "figures",
+        "timing",
+        "data",
+        "metadata"
+      ]
+    },
+    "4": {
+      "directory": "04_RTL",
+      "folders": [
+        "modules",
+        "figures",
+        "data",
+        "metadata"
+      ]
+    },
+    "5": {
+      "directory": "05_DV",
+      "folders": [
+        "testcases",
+        "coverage",
+        "waveforms",
+        "data",
+        "metadata"
+      ]
+    },
+    "6": {
+      "directory": "06_REVIEW",
+      "folders": [
+        "figures",
+        "data",
+        "metadata"
+      ]
+    }
+  },
   "skills": {
     "p1-spec-research": {
       "phase": 1,
       "primary": true,
       "iron_upstream": [],
       "open_requirements": "",
-      "completion_criteria": "spec-analysis-complete|review-rounds-done|artifacts-written|iron-open-classified|ambiguity-pass|feature-coverage-audited"
+      "completion_criteria": "spec-analysis-complete|review-rounds-done|artifacts-written|iron-open-classified|ambiguity-pass|feature-coverage-audited|implementation-constraints"
     },
     "p2-arch-design": {
       "phase": 2,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json"
       ],
-      "open_requirements": "docs/phase-1-research/open-requirements.json",
-      "completion_criteria": "arch-review-complete|ref-model-built|artifacts-written|open-resolved|compliance-pass|ambiguity-pass"
+      "open_requirements": "docs/01_SPEC/metadata/open-requirements.json",
+      "completion_criteria": "arch-review-complete|ref-model-built|artifacts-written|open-resolved|compliance-pass|ambiguity-pass|functional-ownership"
     },
     "rtl-p3-uarch-design": {
       "phase": 3,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json"
       ],
-      "open_requirements": "docs/phase-2-architecture/open-requirements.json",
-      "completion_criteria": "uarch-review-complete|artifacts-written|open-resolved|zero-remaining-opens|compliance-pass|ambiguity-pass"
+      "open_requirements": "docs/02_ARCH/metadata/open-requirements.json",
+      "completion_criteria": "uarch-review-complete|artifacts-written|open-resolved|zero-remaining-opens|compliance-pass|ambiguity-pass|module-boundaries"
     },
     "rtl-p4-implement": {
       "phase": 4,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
-      "completion_criteria": "rtl-written|lint-pass|synthesizability-pass|unit-test-pass|ref-mismatches-zero|coverage-met|req-ids-traced|func-coverage-exists|codec-conformance|ac-coverage-advisory"
+      "completion_criteria": "rtl-written|lint-pass|synthesizability-pass|unit-test-pass|ref-mismatches-zero|coverage-met|req-ids-traced|func-coverage-exists|codec-conformance|ac-coverage-advisory|generic-hierarchy"
     },
     "rtl-p4-block-parallel": {
       "phase": 4,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
       "completion_criteria": "rtl-written|lint-pass|unit-test-pass|contract-test-pass|all-blocks-merged|ac-coverage-advisory"
@@ -60,7 +117,7 @@
       "phase": 4,
       "primary": false,
       "iron_upstream": [
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
       "completion_criteria": "test-written|simulation-pass|ref-mismatches-zero|coverage-met|req-ids-traced|func-coverage-exists|codec-conformance|ac-coverage-advisory"
@@ -76,9 +133,9 @@
       "phase": 4,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
       "completion_criteria": "rtl-written|lint-pass|sanity-pass"
@@ -94,9 +151,9 @@
       "phase": 4,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
       "completion_criteria": "phase-gate-passed|artifacts-written",
@@ -110,12 +167,12 @@
       "phase_group": "a",
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
-      "completion_criteria": "verification-pass|coverage-met|artifacts-written|ac-coverage-check"
+      "completion_criteria": "verification-pass|coverage-met|artifacts-written|ac-coverage-check|model-contracts"
     },
     "rtl-p5s-func-verify": {
       "phase": 5,
@@ -138,9 +195,9 @@
       "phase_group": "a",
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
       "completion_criteria": "functional-closure-pass|artifacts-written"
@@ -150,9 +207,9 @@
       "phase_group": "a",
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
       "completion_criteria": "synthesis-pass|signoff-check|artifacts-written"
@@ -209,12 +266,12 @@
       "phase": 6,
       "primary": true,
       "iron_upstream": [
-        "docs/phase-1-research/iron-requirements.json",
-        "docs/phase-2-architecture/iron-requirements.json",
-        "docs/phase-3-uarch/iron-requirements.json"
+        "docs/01_SPEC/metadata/iron-requirements.json",
+        "docs/02_ARCH/metadata/iron-requirements.json",
+        "docs/03_uARCH/metadata/iron-requirements.json"
       ],
       "open_requirements": "",
-      "completion_criteria": "design-note-written|consistency-check-pass"
+      "completion_criteria": "design-note-written|consistency-check-pass|hierarchy-consistency"
     },
     "rtl-p7-exploration": {
       "phase": 7,
@@ -345,33 +402,33 @@
     "2": {
       "required": [
         {
-          "path": "docs/phase-1-research/iron-requirements.json",
+          "path": "docs/01_SPEC/metadata/iron-requirements.json",
           "role": "p1-iron-requirements"
         },
         {
-          "path": "docs/phase-1-research/io_definition.json",
+          "path": "docs/01_SPEC/metadata/io_definition.json",
           "role": "p1-io-definition"
         },
         {
-          "path": "docs/phase-1-research/domain-analysis.md",
+          "path": "docs/01_SPEC/domain-analysis.md",
           "role": "p1-domain-analysis"
         },
         {
-          "path": "docs/phase-1-research/timing_constraints.json",
+          "path": "docs/01_SPEC/metadata/timing_constraints.json",
           "role": "p1-timing-constraints"
         },
         {
-          "path": "docs/phase-1-research/feature-coverage.md",
+          "path": "docs/01_SPEC/feature-coverage.md",
           "role": "p1-feature-coverage"
         }
       ],
       "optional": [
         {
-          "path": "docs/phase-1-research/open-requirements.json",
+          "path": "docs/01_SPEC/metadata/open-requirements.json",
           "role": "p1-open-requirements"
         },
         {
-          "path": "docs/phase-1-research/spec-feature-inventory.json",
+          "path": "docs/01_SPEC/metadata/spec-feature-inventory.json",
           "role": "p1-spec-feature-inventory"
         }
       ],
@@ -380,29 +437,33 @@
     "3": {
       "required": [
         {
-          "path": "docs/phase-2-architecture/architecture.md",
+          "path": "docs/02_ARCH/architecture.md",
           "role": "p2-architecture"
         },
         {
-          "path": "docs/phase-2-architecture/iron-requirements.json",
+          "path": "docs/02_ARCH/metadata/iron-requirements.json",
           "role": "p2-iron-requirements"
         },
         {
           "path": "refc",
           "role": "p2-ref-model"
+        },
+        {
+          "path": "docs/02_ARCH/metadata/functional-groups.json",
+          "role": "p2-functional-groups"
         }
       ],
       "optional": [
         {
-          "path": "docs/phase-1-research/iron-requirements.json",
+          "path": "docs/01_SPEC/metadata/iron-requirements.json",
           "role": "p1-iron-requirements"
         },
         {
-          "path": "docs/phase-1-research/io_definition.json",
+          "path": "docs/01_SPEC/metadata/io_definition.json",
           "role": "p1-io-definition"
         },
         {
-          "path": "docs/phase-2-architecture/bandwidth_report.json",
+          "path": "docs/02_ARCH/metadata/bandwidth_report.json",
           "role": "p2-bandwidth"
         }
       ],
@@ -411,16 +472,20 @@
     "4": {
       "required": [
         {
-          "path": "docs/phase-3-uarch",
+          "path": "docs/03_uARCH",
           "role": "p3-uarch-specs"
         },
         {
-          "path": "docs/phase-3-uarch/iron-requirements.json",
+          "path": "docs/03_uARCH/metadata/iron-requirements.json",
           "role": "p3-iron-requirements"
         },
         {
-          "path": "docs/phase-1-research/io_definition.json",
+          "path": "docs/01_SPEC/metadata/io_definition.json",
           "role": "p1-io-definition"
+        },
+        {
+          "path": "docs/03_uARCH/metadata/module-plan.json",
+          "role": "p3-module-plan"
         }
       ],
       "optional": [
@@ -429,15 +494,15 @@
           "role": "p3-bfm-model"
         },
         {
-          "path": "docs/phase-3-uarch/clock-domain-map.md",
+          "path": "docs/03_uARCH/clock-domain-map.md",
           "role": "p3-clock-domain-map"
         },
         {
-          "path": "docs/phase-3-uarch/protocol-assignments.md",
+          "path": "docs/03_uARCH/protocol-assignments.md",
           "role": "p3-protocol-assignments"
         },
         {
-          "path": "docs/phase-2-architecture/architecture.md",
+          "path": "docs/02_ARCH/architecture.md",
           "role": "p2-architecture"
         },
         {
@@ -450,7 +515,7 @@
     "5": {
       "required": [
         {
-          "path": "docs/phase-1-research/iron-requirements.json",
+          "path": "docs/01_SPEC/metadata/iron-requirements.json",
           "role": "p1-iron-requirements"
         },
         {
@@ -458,7 +523,7 @@
           "role": "p4-rtl-sources"
         },
         {
-          "path": "docs/phase-4-rtl",
+          "path": "docs/04_RTL",
           "role": "p4-rtl-docs"
         },
         {
@@ -466,21 +531,21 @@
           "role": "p4-tier2-unit-test-results"
         },
         {
-          "path": "docs/phase-4-rtl/stream-b-sva-skeletons.md",
+          "path": "docs/04_RTL/stream-b-sva-skeletons.md",
           "role": "p4-stream-b-sva"
         },
         {
-          "path": "docs/phase-4-rtl/stream-b-cdc-preliminary.md",
+          "path": "docs/04_RTL/stream-b-cdc-preliminary.md",
           "role": "p4-stream-b-cdc"
         },
         {
-          "path": "docs/phase-4-rtl/stream-b-tb-skeletons.md",
+          "path": "docs/04_RTL/stream-b-tb-skeletons.md",
           "role": "p4-stream-b-tb"
         }
       ],
       "optional": [
         {
-          "path": "docs/phase-4-rtl/module-descriptions.md",
+          "path": "docs/04_RTL/module-descriptions.md",
           "role": "p4-module-descriptions"
         }
       ],
@@ -495,7 +560,7 @@
       ],
       "optional": [
         {
-          "path": "docs/phase-4-rtl/module-descriptions.md",
+          "path": "docs/04_RTL/module-descriptions.md",
           "role": "p4-module-descriptions"
         }
       ],
@@ -509,7 +574,7 @@
           "role": "p6-improvements"
         },
         {
-          "path": "docs/phase-2-architecture/architecture.md",
+          "path": "docs/02_ARCH/architecture.md",
           "role": "p2-architecture"
         }
       ]
@@ -543,31 +608,33 @@
   },
   "handoff_artifacts": {
     "1": [
-      "docs/phase-1-research/iron-requirements.json",
-      "docs/phase-1-research/open-requirements.json",
-      "docs/phase-1-research/io_definition.json",
-      "docs/phase-1-research/feature-coverage.md",
+      "docs/01_SPEC/metadata/iron-requirements.json",
+      "docs/01_SPEC/metadata/open-requirements.json",
+      "docs/01_SPEC/metadata/io_definition.json",
+      "docs/01_SPEC/feature-coverage.md",
       "reviews/phase-1-research/research-review.md"
     ],
     "2": [
-      "docs/phase-2-architecture/architecture.md",
-      "docs/phase-2-architecture/iron-requirements.json",
-      "docs/phase-2-architecture/open-requirements.json",
+      "docs/02_ARCH/architecture.md",
+      "docs/02_ARCH/metadata/iron-requirements.json",
+      "docs/02_ARCH/metadata/open-requirements.json",
       "refc/*",
-      "reviews/phase-2-architecture/architecture-review.md"
+      "reviews/phase-2-architecture/architecture-review.md",
+      "docs/02_ARCH/metadata/functional-groups.json"
     ],
     "3": [
-      "docs/phase-3-uarch/*.md",
-      "docs/phase-3-uarch/iron-requirements.json",
-      "docs/phase-3-uarch/open-requirements.json",
-      "bfm/*"
+      "docs/03_uARCH/modules/*.md",
+      "docs/03_uARCH/metadata/iron-requirements.json",
+      "docs/03_uARCH/metadata/open-requirements.json",
+      "bfm/*",
+      "docs/03_uARCH/metadata/module-plan.json"
     ],
     "4": [
       "rtl/**/*.sv",
       "sim/**/*_unit_results.json",
-      "docs/phase-4-rtl/stream-b-sva-skeletons.md",
-      "docs/phase-4-rtl/stream-b-cdc-preliminary.md",
-      "docs/phase-4-rtl/stream-b-tb-skeletons.md"
+      "docs/04_RTL/stream-b-sva-skeletons.md",
+      "docs/04_RTL/stream-b-cdc-preliminary.md",
+      "docs/04_RTL/stream-b-tb-skeletons.md"
     ],
     "5": [
       "reviews/phase-5-verify/final-compliance.md"

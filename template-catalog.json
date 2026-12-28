@@ -34,40 +34,44 @@
       "sha256": "7941d027715520ecdd0280d782db493a440a9cd72a779d0e15830ba4126ad7cb"
     },
     "skills/rat-init-project/templates/guides/docs-guide.md": {
-      "version": "1.0.1",
-      "sha256": "1daac2ce17c3301950cfd2169ea559a628d81c3324dacda3b7ef67108a8dfa21"
+      "version": "1.2.0",
+      "sha256": "412d22a938616dd0b9a1bafdc5e7ea55e7eb88b7f5a665ebd547910a80c4b2bf"
+    },
+    "skills/rat-init-project/templates/guides/models-guide.md": {
+      "version": "1.0.0",
+      "sha256": "ecb9769722aafefb095aa0f3570c9d3d2d5d91de1118bf73fca16dde7541d749"
     },
     "skills/rat-init-project/templates/guides/refc-guide.md": {
       "version": "1.0.0",
       "sha256": "d83366db3ed1c5faffd9e78d022cca69dab63a7f30cfe0a8eff4395188f154de"
     },
     "skills/rat-init-project/templates/guides/reviews-guide.md": {
-      "version": "1.0.0",
-      "sha256": "784088c0197c22dfc6527c12d6e44f89f49221c1c0fe3fdf33516a371ad7a7cc"
+      "version": "1.0.1",
+      "sha256": "65c6871a39cac87c3aa7001366343a7da2ef06ee12ff3258e7965a80450297b5"
     },
     "skills/rat-init-project/templates/guides/rtl-guide.md": {
-      "version": "1.0.1",
-      "sha256": "3918b82f7205322518f58a054d6117e2d51c5ea362b945c55869959030fc7c21"
+      "version": "1.2.1",
+      "sha256": "dfc0a0fca284a56f080c8a63d229cb689c358c0ad76aaea2d368d2597319b832"
     },
     "skills/rat-init-project/templates/guides/sim-guide.md": {
       "version": "1.0.0",
       "sha256": "5cfb28deb07e5fc9f87d4e163d66329610444549fa32018393f76a0cc6d0d202"
     },
     "skills/rat-init-project/templates/guides/syn-guide.md": {
-      "version": "1.0.1",
-      "sha256": "933e3d1604da34637144549d4b37a5bbb1ebd73f09aad8b4774e791d0e70971d"
+      "version": "1.2.0",
+      "sha256": "84c52615687e4817e683da5500621e255c31d21a7a79fbd4988c445fa9d91f09"
     },
     "skills/rat-init-project/templates/lib/tool-runner.sh": {
       "version": "1.0.2",
       "sha256": "72863d1b51c3daf23e58399cc0806f138f6e697105778614146720228fbb7dc2"
     },
     "skills/rat-init-project/templates/Makefile": {
-      "version": "1.0.2",
-      "sha256": "a5aaeab7ffad8eb81e4246222b0b61f6c5f4821a0594fc5bbc5c0145e957824f"
+      "version": "1.2.0",
+      "sha256": "cf17a98801b4bbb3983f30187020308240aed295e6c15a99098fc294c09e4323"
     },
     "skills/rat-init-project/templates/rules/rtl-coding-conventions.md": {
-      "version": "1.0.1",
-      "sha256": "688ad7153c55699cd3ffb8179d2c8f376cc05715e8c0396ae7eb127bf1a3ac88"
+      "version": "1.2.0",
+      "sha256": "b352eb502505b1f5b193ecc91026309cf67f7b20ee3adb4e411e10531df0a853"
     },
     "skills/rat-init-project/templates/rules/rtl-verification-gate.md": {
       "version": "1.0.2",
@@ -90,16 +94,16 @@
       "sha256": "d9ebacef19a388d9abcc3ce1434b33191313e09a7e826ae1979ed43ff777d5bd"
     },
     "skills/rat-init-project/templates/run_syn.sh": {
-      "version": "1.0.2",
-      "sha256": "944867e10ee9623cc0c9ae67dd0e72513bc3f67f330d6d6d9d2920565281b2b5"
+      "version": "1.2.2",
+      "sha256": "836c36504bee9a1d9e5227808ed8c5a7dce27c65ccc2d423aab25b474f2937aa"
     },
     "skills/rtl-p5s-func-verify/scripts/run_regression.sh": {
       "version": "1.0.0",
       "sha256": "ca068ffdb5420eca46f0abf72bd2cd05ff380cd937e7b6f262c5d2735b156b91"
     },
     "skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh": {
-      "version": "1.0.0",
-      "sha256": "77a60a7f1b74eb97d340a70ff41307edd6ddf430beee23ba51e95fc1dc0724d9"
+      "version": "1.2.0",
+      "sha256": "b4a1f48429d82bac8a40246744426129ef9b297772799f83843a618eef5e2b29"
     }
   }
 }

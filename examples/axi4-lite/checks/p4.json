@@ -6,8 +6,9 @@
       "verdict": "PASS",
       "basis": "One slave with independently retained halves.",
       "evidence": [
-        "rtl/axi_lite_regs.sv",
-        "rtl/filelist_top.f"
+        "rtl/axi_lite_regs/axi_lite_regs.sv",
+        "rtl/filelist_top.f",
+        "docs/04_RTL/AXI4_LITE_RTL_v1.0.md"
       ]
     },
     "lint-pass": {
@@ -16,7 +17,7 @@
       "evidence": [
         "results/lint.txt"
       ],
-      "command": "verilator --lint-only -Wall rtl/axi_lite_regs.sv",
+      "command": "verilator --lint-only -Wall -f rtl/filelist_top.f",
       "exit_code": 0
     },
     "synthesizability-pass": {
@@ -67,7 +68,7 @@
       "verdict": "PASS",
       "basis": "Register bank without codec functions.",
       "evidence": [
-        "specs/design.md"
+        "specs/original/design.md"
       ]
     },
     "ac-coverage-advisory": {
@@ -76,6 +77,13 @@
       "evidence": [
         "sim/axi_unit_results.json",
         "sim/verification-points.json"
+      ]
+    },
+    "generic-hierarchy": {
+      "verdict": "PASS",
+      "basis": "Package precedes one register group and the wiring wrapper. No technology sources.",
+      "evidence": [
+        "rtl/filelist_top.f"
       ]
     }
   }

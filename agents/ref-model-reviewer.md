@@ -50,7 +50,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   </Constraints>
 
   <Investigation_Protocol>
-    1. Read the spec (docs/phase-1-research/iron-requirements.json, specs/) to understand the algorithm.
+    1. Read the spec (docs/01_SPEC/metadata/iron-requirements.json, specs/) to understand the algorithm.
     2. Read all reference model source files in `refc/`.
     3. **Algorithm Fidelity**:
        a. Map each spec algorithm step to its implementation in the model.
@@ -100,7 +100,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     # Reference Model Review: [model name]
     - Date: YYYY-MM-DD
     - Reviewer: ref-model-reviewer
-    - Upper Spec: docs/phase-1-research/iron-requirements.json, specs/
+    - Upper Spec: docs/01_SPEC/metadata/iron-requirements.json, specs/
     - Language: C / C++ / Python
     - Verdict: PASS | FAIL
 

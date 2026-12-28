@@ -2,22 +2,22 @@
   "phase": 3,
   "phase_name": "uarch",
   "required_full_read": [
-    "docs/phase-2-architecture/architecture.md"
+    "docs/02_ARCH/architecture.md"
   ],
   "required_summary_only": [
-    "docs/phase-1-research/phase-1-summary.md"
+    "docs/01_SPEC/phase-1-summary.md"
   ],
   "optional_on_demand": [
-    "docs/phase-1-research/iron-requirements.json",
-    "docs/phase-1-research/io_definition.json",
-    "docs/phase-1-research/timing_constraints.json",
-    "docs/phase-1-research/domain-analysis.md",
+    "docs/01_SPEC/metadata/iron-requirements.json",
+    "docs/01_SPEC/metadata/io_definition.json",
+    "docs/01_SPEC/metadata/timing_constraints.json",
+    "docs/01_SPEC/domain-analysis.md",
     "refc/*.c",
     "docs/decisions/ADR-*.md"
   ],
   "outputs": [
-    "docs/phase-3-uarch/*.md",
-    "docs/phase-3-uarch/phase-3-summary.md",
+    "docs/03_uARCH/modules/*.md",
+    "docs/03_uARCH/phase-3-summary.md",
     "docs/decisions/ADR-*.md",
     "bfm/"
   ]

@@ -1,4 +1,4 @@
-#include "Vaxi_lite_regs.h"
+#include "Vaxi_lite_top_wrapper.h"
 #include "verilated_cov.h"
 #include "../refc/regs.h"
 #include <cstdint>
@@ -10,7 +10,7 @@
 
 // A pin-level scoreboard. Track accepted halves, never internal RTL state.
 struct bench {
-    Vaxi_lite_regs dut;
+    Vaxi_lite_top_wrapper dut;
     uint32_t bank[4]{};
     uint32_t data = 0, expected = 0;
     int addr = -1, mask = -1, b = -1, r = -1;

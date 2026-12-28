@@ -31,13 +31,13 @@ defense-in-depth when manifest is missing or stale.
 
 ```
 # Required (per phase-registry.json Phase 4)
-find_files("docs/phase-3-uarch/*.md")                    # μArch module specs
-find_files("docs/phase-1-research/io_definition.json")   # I/O definitions
+find_files("docs/03_uARCH/modules/*.md")                    # μArch module specs
+find_files("docs/01_SPEC/metadata/io_definition.json")   # I/O definitions
 
 # Optional (per phase-registry.json Phase 4)
-find_files("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
-find_files("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
-find_files("docs/phase-2-architecture/architecture.md")   # Architecture reference
+find_files("docs/03_uARCH/clock-domain-map.md")     # Clock domain map
+find_files("docs/03_uARCH/protocol-assignments.md") # Protocol assignments
+find_files("docs/02_ARCH/architecture.md")   # Architecture reference
 find_files("refc/**/*.c")                                # C reference model (DPI-C comparison)
 ```
 
@@ -68,9 +68,9 @@ See policy skill for the full parallel UNIT_FIX decision tree.
 
 ```
 adopt_role(role="rtl-coder",
-     prompt="Fix bug in rtl/{module}/{module}.sv: [fix description].
+     prompt="Fix bug in rtl/{group}/{module}.sv: [fix description].
 Follow coding conventions: i_/o_ port prefix, sys_clk/sys_rst_n, logic only,
-always_ff/always_comb. After fix, run: verilator --lint-only -Wall rtl/{module}/{module}.sv")
+always_ff/always_comb. After fix, run: verilator --lint-only -Wall --top-module {module} -f rtl/filelist_top.f")
 ```
 
 Iterate on lint errors (max 3 rounds). This step is a necessary condition, not sufficient.
@@ -85,7 +85,7 @@ run_command("ls sim/*/test_*.py sim/*/tb_*.sv 2>/dev/null || echo 'NO_TB_EXISTS'
 **If no TB exists**: create new smoke test
 ```
 adopt_role(role="testbench-dev",
-     prompt="Create cocotb smoke test for rtl/{module}/{module}.sv at
+     prompt="Create cocotb smoke test for rtl/{group}/{module}.sv at
 sim/{module}/test_{module}.py. Include: (1) basic reset sequence,
 (2) bug reproduction scenario: [describe], (3) normal operation check.
 Signal naming: dut.sys_clk, dut.sys_rst_n, dut.i_*/dut.o_*.")

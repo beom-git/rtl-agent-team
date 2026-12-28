@@ -3,13 +3,16 @@ name: rtl-p4-implement
 description: "Phase 4 RTL from uarch with lint, review, and unit tests. sequentially. Use for 'implement RTL', 'write RTL', 'Phase 4 team'."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
+
 Implement the requested modules from the P3 microarchitecture. Use
 `rtl-p4s-bugfix` for a single bug and `rtl-p4-rapid-impl` for a rapid sanity check.
 
 ## Prerequisites
 
 Phase 3 completion required:
-- At least one μArch spec in `docs/phase-3-uarch/` must exist
+- At least one μArch spec in `docs/03_uARCH/` must exist
 
 If prerequisite is missing: WARNING — recommend running `$rtl-p3-uarch-design`.
 Proceed with available artifacts — orchestrator will adapt scope.
@@ -26,7 +29,8 @@ unit results, synthesizability and applicable integration checks to P1–P3 iron
 
 ## Output
 
-- `rtl/*/*.sv` — lint-clean SystemVerilog modules
+- `rtl/<ip>_top_{pkg,wrapper}.sv`, `rtl/<group>/*.sv` and `rtl/filelist_top.f`
+- Only the declared generic resources in `models/{cells,rams,modules}/` and their filelist
 - `sim/*/tb_*.sv` — per-module unit test testbenches
-- `docs/phase-4-rtl/` — Stream B design documents and implementation summary
+- `docs/04_RTL/` — Stream B design documents and implementation summary
 - `reviews/phase-4-rtl/` — lint reports, code review reports, and gate results

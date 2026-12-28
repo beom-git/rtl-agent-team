@@ -91,9 +91,9 @@ allowed_edit_scope:
   rtl/{target_module}/**/*.sv
 
 frozen_scope:
-  rtl/common/**
-  rtl/pkg/**
-  rtl/intf/**
+  models/**
+  rtl/*_top_pkg.sv
+  rtl/*_top_wrapper.sv
 ```
 
 Every iteration runs `validate_patch_scope.py` on the generated `patch.diff`.

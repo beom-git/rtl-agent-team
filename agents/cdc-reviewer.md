@@ -55,7 +55,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
   <Investigation_Protocol>
     1. Read the cdc-checker report to get the list of all crossings and their classifications.
-    2. Read the architecture spec (`docs/phase-3-uarch/*.md`) for clock domain requirements and frequency targets.
+    2. Read the architecture spec (`docs/03_uARCH/modules/*.md`) for clock domain requirements and frequency targets.
     3. For each crossing marked SAFE by cdc-checker, review the synchronizer choice:
        a. Single-bit control: 2FF is correct. Verify flip-flop chain is genuine (not optimized away).
        b. Multi-bit data: Verify async FIFO or handshake protocol with data stability guarantee.
@@ -129,7 +129,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     - Date: YYYY-MM-DD
     - Reviewer: cdc-reviewer
     - Input: cdc-checker analysis report
-    - Upper Spec: docs/phase-3-uarch/*.md, architecture spec
+    - Upper Spec: docs/03_uARCH/modules/*.md, architecture spec
     - Verdict: PASS | FAIL
 
     ## Summary

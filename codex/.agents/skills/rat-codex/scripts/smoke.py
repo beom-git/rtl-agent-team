@@ -49,7 +49,7 @@ def main():
         run_step(
             project, env, steps, "lint",
             ["bash", "lint/scripts/run_lint.sh", "--tool", "verilator",
-             "--top", "top_module", "-f", "rtl/filelist_top.f"],
+             "--top", "demo_top_wrapper", "-f", "rtl/filelist_top.f"],
         )
         try:
             run_step(

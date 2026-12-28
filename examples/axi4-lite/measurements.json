@@ -9,11 +9,11 @@
   "gates": {
     "all": {
       "verdict": "PASS",
-      "checks": 191
+      "checks": 208
     },
     "auto-design": {
       "verdict": "PASS",
-      "checks": 191
+      "checks": 208
     },
     "p1-entry": {
       "verdict": "PASS",
@@ -21,11 +21,11 @@
     },
     "p1-handoff": {
       "verdict": "PASS",
-      "checks": 29
+      "checks": 31
     },
     "p1-skill": {
       "verdict": "PASS",
-      "checks": 29
+      "checks": 31
     },
     "p2-entry": {
       "verdict": "PASS",
@@ -33,39 +33,39 @@
     },
     "p2-handoff": {
       "verdict": "PASS",
-      "checks": 33
+      "checks": 36
     },
     "p2-skill": {
       "verdict": "PASS",
-      "checks": 33
+      "checks": 36
     },
     "p3-entry": {
       "verdict": "PASS",
-      "checks": 3
+      "checks": 4
     },
     "p3-handoff": {
       "verdict": "PASS",
-      "checks": 32
+      "checks": 36
     },
     "p3-skill": {
       "verdict": "PASS",
-      "checks": 32
+      "checks": 36
     },
     "p4-entry": {
       "verdict": "PASS",
-      "checks": 3
+      "checks": 4
     },
     "p4-handoff": {
       "verdict": "PASS",
-      "checks": 20
+      "checks": 23
     },
     "p4-rtl": {
       "verdict": "PASS",
-      "checks": 1
+      "checks": 2
     },
     "p4-skill": {
       "verdict": "PASS",
-      "checks": 20
+      "checks": 23
     },
     "p5-entry": {
       "verdict": "PASS",
@@ -73,15 +73,15 @@
     },
     "p5-handoff": {
       "verdict": "PASS",
-      "checks": 32
+      "checks": 34
     },
     "p5-rtl": {
       "verdict": "PASS",
-      "checks": 1
+      "checks": 2
     },
     "p5-skill": {
       "verdict": "PASS",
-      "checks": 32
+      "checks": 34
     },
     "p6-entry": {
       "verdict": "PASS",
@@ -89,11 +89,11 @@
     },
     "p6-handoff": {
       "verdict": "PASS",
-      "checks": 45
+      "checks": 48
     },
     "p6-skill": {
       "verdict": "PASS",
-      "checks": 45
+      "checks": 48
     }
   },
   "unit": {
@@ -130,10 +130,12 @@
         "total": 12
       },
       "toggle": {
-        "hit": 328,
-        "total": 330
+        "hit": 432,
+        "total": 436
       },
       "unhit": [
+        "o_bresp[0]",
+        "o_rresp[0]",
         "o_bresp[0]",
         "o_rresp[0]"
       ]
@@ -262,10 +264,12 @@
         "total": 12
       },
       "toggle": {
-        "hit": 328,
-        "total": 330
+        "hit": 432,
+        "total": 436
       },
       "unhit": [
+        "o_bresp[0]",
+        "o_rresp[0]",
         "o_bresp[0]",
         "o_rresp[0]"
       ]

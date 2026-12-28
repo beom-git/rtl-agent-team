@@ -35,28 +35,14 @@ read latency and read-during-write behavior. If an unspecified choice changes th
 the design's ability to meet its target, resolve that choice against the project spec and
 available memory resources before changing the RTL.
 
-For a specified SRAM, read the project filelist and wrapper declaration before writing
-the instance. Reuse the matching module under its declared name and connect its actual
-parameters, clock, enable, address and data ports. Name the instance `u_mem_{purpose}`.
-A fresh `rat-init-project` installs these behavioral models in `rtl/common/`.
-
-| Access pattern | Starter module | Ports |
-| --- | --- | --- |
-| One shared R/W port | [spreg](templates/spreg.sv) | `clk`, `i_ce`, `i_we`, `i_addr`, `i_wdata`, `o_rdata` |
-| Separate read and write ports, one clock | [tpreg](templates/tpreg.sv) | `clk`, `i_wen`, `i_waddr`, `i_wdata`, `i_ren`, `i_raddr`, `o_rdata` |
-| Separate read and write clocks | [dpreg](templates/dpreg.sv) | `wclk`, `rclk`, `i_wen`, `i_waddr`, `i_wdata`, `i_ren`, `i_raddr`, `o_rdata` |
-
-All three take `DEPTH` and `WIDTH` and return data on the active read edge (one-cycle
-read). Existing projects may use `sram_sp`, `sram_tp`, `sram_dp` or a custom module
-for these roles. Preserve its declared interface. Add the appropriate scaffold and
-its filelist entry only when the design needs a wrapper the project does not supply.
-
-In the DC/Genus flow, the scaffolds' behavioral arrays are simulation-only. For macro area
-and timing, populate the macro branch, enable its guards with `run_syn.sh --mem-process`
-(TP/DP also guard on `ASIC_SYNTHESIS`), and link its characterized library with `--mem-lib`.
-The runner recognizes the three starter names and `sram_sp`, `sram_tp`, `sram_dp`
-by default. For a custom name, pass `--mem-module <name>`. Verify the
-linked cell in the report and identify any blackboxed memory.
+Read the [hierarchy contract](../rat-init-project/templates/guides/rtl-guide.md)
+and [resource rules](../rat-init-project/templates/guides/models-guide.md).
+Use the actual project IP prefix even on generic models. Keep the fixed-size
+wrapper and the parameterized RAM together in models/rams. Use u_mem_<purpose>.
+Adapt the [1rw](templates/demo_ram_1rw.sv), [1r1w](templates/demo_ram_1r1w.sv)
+or [dual-clock 1r1w](templates/demo_ram_1r1w_dc.sv) example only when required.
+The starter uses just 1rw. Pass --mem-module <unique_wrapper> to DC/Genus
+when mapping. Confirm library binding and report black boxes.
 
 ## Simulator compatibility
 

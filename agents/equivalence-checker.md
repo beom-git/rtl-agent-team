@@ -81,7 +81,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
   <Investigation_Protocol>
     1. Identify the two designs to compare:
-       a. Reference: RTL source files (rtl/*/*.sv) — include rtl/common/ for SRAM wrappers
+       a. Reference: RTL source files (rtl/filelist_top.f) including the nested models filelist
        b. Implementation: synthesis netlist (syn/vnet/*.v or syn/netlist/*.v) OR modified RTL
     2. Identify synthesis tool used (DC/Genus/Yosys) from synthesis logs or rat_config.json
     3. Select equivalence tool per Tool_Selection_Protocol
@@ -112,7 +112,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     ```bash
     syn/scripts/run_formality.sh \
       --top {module} \
-      --rtl rtl/filelist_{module}.f \
+      --rtl rtl/filelist_top.f \
       --netlist syn/vnet/{module}.v \
       --svf syn/svf/{module}.svf \
       --liberty {technology.liberty from rat_config.json}
@@ -182,7 +182,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     ```bash
     syn/scripts/run_conformal.sh \
       --top {module} \
-      --rtl rtl/filelist_{module}.f \
+      --rtl rtl/filelist_top.f \
       --netlist syn/vnet/{module}.v \
       --liberty {technology.liberty from rat_config.json}
     ```
@@ -259,8 +259,8 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     ### sv2v prerequisite
     Yosys has limited SystemVerilog support — convert RTL first:
     ```bash
-    sv2v rtl/common/*.sv rtl/{module}/*.sv --write=/tmp/reference.v
-    sv2v rtl/common/*.sv rtl/{module}_modified/*.sv --write=/tmp/implementation.v
+    sv2v rtl/*_top_pkg.sv models/*/*.sv rtl/{module}/*.sv --write=/tmp/reference.v
+    sv2v rtl/*_top_pkg.sv models/*/*.sv rtl/{module}_modified/*.sv --write=/tmp/implementation.v
     ```
 
     ### Full Yosys equivalence flow
@@ -315,10 +315,10 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     EQUIV_TOOL=$(python3 -c "import json; print(json.load(open('rat_config.json')).get('preferences',{}).get('equivalence',''))" 2>/dev/null)
     if [[ "$EQUIV_TOOL" == "fm_shell" ]] && command -v fm_shell >/dev/null 2>&1; then
       # Formality flow — use wrapper script
-      syn/scripts/run_formality.sh --top {module} --rtl rtl/filelist_{module}.f --netlist {netlist} --svf {svf}
+      syn/scripts/run_formality.sh --top {module} --rtl rtl/filelist_top.f --netlist {netlist} --svf {svf}
     elif [[ "$EQUIV_TOOL" == "lec" ]] && command -v lec >/dev/null 2>&1; then
       # Conformal flow — use wrapper script
-      syn/scripts/run_conformal.sh --top {module} --rtl rtl/filelist_{module}.f --netlist {netlist}
+      syn/scripts/run_conformal.sh --top {module} --rtl rtl/filelist_top.f --netlist {netlist}
     else
       # Yosys fallback
       yosys -p "..." 2>&1 | tee syn/rpt/equiv_{module}.txt

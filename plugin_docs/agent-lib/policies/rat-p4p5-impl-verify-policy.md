@@ -48,16 +48,16 @@ Do NOT proceed to Phase 6.
 
 | Artifact | Required Check |
 |----------|---------------|
-| `docs/phase-3-uarch/*.md` | At least one μArch module spec exists |
+| `docs/03_uARCH/modules/*.md` | At least one μArch module spec exists |
 | `reviews/phase-3-uarch/uarch-review.md` | File exists AND contains `Verdict: PASS` |
-| `docs/phase-1-research/iron-requirements.json` | File exists (needed for traceability) |
-| `docs/phase-1-research/io_definition.json` | File exists (needed for port verification) |
+| `docs/01_SPEC/metadata/iron-requirements.json` | File exists (needed for traceability) |
+| `docs/01_SPEC/metadata/io_definition.json` | File exists (needed for port verification) |
 | `refc/*/*.c` | At least one C reference model source exists |
-| `docs/phase-3-uarch/phase-3-summary.md` | File exists (Phase 3 summary for context) |
+| `docs/03_uARCH/phase-3-summary.md` | File exists (Phase 3 summary for context) |
 
 ### Intake Checklist (from rat-p1p3-spec-uarch)
-- [ ] Phase 3 summary exists: `docs/phase-3-uarch/phase-3-summary.md`
-- [ ] All μArch specs exist: `docs/phase-3-uarch/{module}.md` for each module
+- [ ] Phase 3 summary exists: `docs/03_uARCH/phase-3-summary.md`
+- [ ] All μArch specs exist: `docs/03_uARCH/modules/{module}.md` for each module
 - [ ] Phase 3 review passed: `reviews/phase-3-uarch/uarch-review.md` verdict=PASS
 - [ ] Feature preservation verified: `reviews/phase-3-uarch/feature-preservation.md`
 - [ ] State file updated: `.rat/state/{module}-phase-3-complete.json`
@@ -72,9 +72,9 @@ Do NOT proceed to Phase 6.
 - sim/*/*_results.txt exist and all PASS
 - Basic integration smoke test PASS
 - Stream B artifacts exist:
-  - docs/phase-4-rtl/stream-b-sva-skeletons.md
-  - docs/phase-4-rtl/stream-b-cdc-preliminary.md
-  - docs/phase-4-rtl/stream-b-tb-skeletons.md
+  - docs/04_RTL/stream-b-sva-skeletons.md
+  - docs/04_RTL/stream-b-cdc-preliminary.md
+  - docs/04_RTL/stream-b-tb-skeletons.md
 
 **Quality Gate**:
 - rtl-critic: functional coverage matrix (every requirement traced to RTL). Any MISSING → FAIL
@@ -86,7 +86,7 @@ Do NOT proceed to Phase 6.
   - Save: `reviews/phase-4-rtl/lint-report.md`
 - **Verdict**: PASS if 100% functional coverage AND lint-clean AND design quality passes
 
-**Summary Validation**: `docs/phase-4-rtl/phase-4-summary.md` must exist
+**Summary Validation**: `docs/04_RTL/phase-4-summary.md` must exist
 
 ### Phase 5 Completion
 **Artifact Gate**: all verification sub-phases (5a-5e) pass
@@ -97,17 +97,17 @@ Do NOT proceed to Phase 6.
   - Save: `reviews/phase-5-verify/final-compliance.md`, `reviews/phase-5-verify/e2e-traceability.md`
 - **Verdict**: PASS if every requirement is implemented, verified, and passing
 
-**Summary Validation**: `docs/phase-5-verify/phase-5-summary.md` must exist
+**Summary Validation**: `docs/05_DV/phase-5-summary.md` must exist
 
 ## Stream B Rules (Phase 4)
 
 Stream B artifacts generated concurrently with Stream A (RTL implementation):
-- B1. SVA property skeletons → `docs/phase-4-rtl/stream-b-sva-skeletons.md`
-- B2. Preliminary CDC topology → `docs/phase-4-rtl/stream-b-cdc-preliminary.md`
-- B3. cocotb TB skeletons → `docs/phase-4-rtl/stream-b-tb-skeletons.md`
+- B1. SVA property skeletons → `docs/04_RTL/stream-b-sva-skeletons.md`
+- B2. Preliminary CDC topology → `docs/04_RTL/stream-b-cdc-preliminary.md`
+- B3. cocotb TB skeletons → `docs/04_RTL/stream-b-tb-skeletons.md`
 
 **Traceability Convention**:
-- SVA: `// Source: docs/phase-3-uarch/{module}.md, Section: {section}`
+- SVA: `// Source: docs/03_uARCH/modules/{module}.md, Section: {section}`
 - CDC: each CDC path references architecture clock domain definition
 - TB: `# REQ-{NNN}: {description}`
 

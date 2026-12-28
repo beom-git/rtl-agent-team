@@ -107,3 +107,35 @@ CLI는 Codex 세션 종료 자체를 제어하지 않는다. Gate를 통과한 �
 대상은 존재하지 않는 디렉터리여야 한다. 외부 도구는 대상 환경에 설치해야 한다.
 개인 설정은 `RAT_DATA_DIR` 또는 기본 `~/.local/share/rtl-agent-team`에 둔다.
 SSH 접속 정보, 라이선스, 사이트 설정, 실제 보고서는 저장소에 넣지 않는다.
+
+## Phase documents
+
+Use one folder per phase. Save the main document as `<project>_<type>_v<version>.md`.
+Keep the existing handoff artifacts beside it and link to them. Write each phase's
+JSON directly under its `metadata/` directory. Keep non-JSON source data in `data/`.
+Store original input in `specs/original/`, decisions in `docs/decisions/` and review
+evidence under `reviews/`. Keep executable inputs, run logs and controller state in
+their existing locations, including `sim/verification-points.json` and `.rat/`.
+
+| Phase | Directory | Type | Additional folders |
+|---|---|---|---|
+| P1 | docs/01_SPEC | SPEC | figures, tables |
+| P2 | docs/02_ARCH | ARCH | figures, tables |
+| P3 | docs/03_uARCH | uARCH | modules, figures, timing |
+| P4 | docs/04_RTL | RTL | modules, figures |
+| P5 | docs/05_DV | DV | testcases, coverage, waveforms |
+| P6 | docs/06_REVIEW | REVIEW | figures |
+
+See [chapter responsibilities](skills/rat-init-project/templates/guides/docs-guide.md#chapter-ownership)
+for the author, evidence and review scope of each chapter.
+Keep each main document specific to its phase. Omit empty sections, repeated
+summaries and administrative checklists. Link detailed evidence instead of
+copying it. Use the paths in `phase-registry.json` for all gate inputs.
+
+## Functional hierarchy and generic models
+
+Follow the [phase records and source layout](skills/rat-init-project/templates/guides/rtl-guide.md)
+and [technology replacement rules](skills/rat-init-project/templates/guides/models-guide.md).
+The starter uses one demo_buffer, a 16 x 8 fixed RAM wrapper and a parameterized
+1rw model. Run `make sim_example` from a freshly initialized project.
+For a register-only IP see [AXI4-Lite](examples/axi4-lite/README.md).

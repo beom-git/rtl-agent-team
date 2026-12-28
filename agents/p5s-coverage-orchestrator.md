@@ -37,7 +37,7 @@ find_files("sim/{module}/coverage/coverage.xml")                  # Coverage dat
 find_files("sim/{module}/coverage/*.dat")                         # Alternative coverage data format
 find_files("sim/{module}/coverage/merged.info")                   # Verilator merged coverage (from func-verify)
 find_files("sim/regression/*_results.json")              # Regression results for context
-find_files("docs/phase-1-research/iron-requirements.json") # Requirements for coverage mapping
+find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements for coverage mapping
 ```
 
 Report missing artifacts that limit the selected coverage scope.

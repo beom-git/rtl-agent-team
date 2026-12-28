@@ -83,7 +83,7 @@ comparing outputs, and tracking which profile features are covered.
   local and AWS Batch mode. Level matching accepts `4.1`, `4_1` and the packed `L41`
   filename conventions
 - Conformance results are cached at .rat/scratch/conformance-eval/
-- Report is generated at configured path (default: docs/phase-1-research/conformance-eval-report.md)
+- Report is generated at configured path (default: docs/01_SPEC/conformance-eval-report.md)
 - On build failure: report error details and stop
 - On decoding failure: mark stream as FAIL, continue with remaining streams
 - Mandatory streams (JVET, JCTVC) must all PASS for overall conformance PASS
@@ -131,7 +131,7 @@ comparing outputs, and tracking which profile features are covered.
 
 5. **Report generation**
    - Generate report from template at templates/conformance-report.md
-   - Output path: the config's `output.report_path` (default: docs/phase-1-research/conformance-eval-report.md).
+   - Output path: the config's `output.report_path` (default: docs/01_SPEC/conformance-eval-report.md).
      No script writes this file — the skill does, so read the key rather than assuming the default.
    - Report contains:
      - Overall conformance verdict (PASS/FAIL)
@@ -186,7 +186,7 @@ User: "Run H.264 Baseline profile decoder conformance test"
 → Step 2: Build decoder
 → Step 3: Filter Baseline profile from JVET + JCTVC conformance streams, parallel decoding
 → Step 4: Per-stream MD5 comparison → 42/45 PASS, 3 FAIL
-→ Step 5: Generate docs/phase-1-research/conformance-eval-report.md
+→ Step 5: Generate docs/01_SPEC/conformance-eval-report.md
 → "42 of 45 conformance streams PASS. 3 failures: deblocking filter edge cases. Debugging required."
 ```
 

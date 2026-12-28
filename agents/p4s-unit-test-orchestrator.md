@@ -31,14 +31,14 @@ defense-in-depth when manifest is missing or stale.
 
 ```
 # Required (per phase-registry.json Phase 4)
-find_files("docs/phase-3-uarch/*.md")                    # μArch module specs
-find_files("docs/phase-3-uarch/iron-requirements.json")  # REQ-U-* for req_ids tracing
-find_files("docs/phase-1-research/io_definition.json")   # I/O definitions
+find_files("docs/03_uARCH/modules/*.md")                    # μArch module specs
+find_files("docs/03_uARCH/metadata/iron-requirements.json")  # REQ-U-* for req_ids tracing
+find_files("docs/01_SPEC/metadata/io_definition.json")   # I/O definitions
 
 # Optional (per phase-registry.json Phase 4)
-find_files("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
-find_files("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
-find_files("docs/phase-2-architecture/architecture.md")   # Architecture reference
+find_files("docs/03_uARCH/clock-domain-map.md")     # Clock domain map
+find_files("docs/03_uARCH/protocol-assignments.md") # Protocol assignments
+find_files("docs/02_ARCH/architecture.md")   # Architecture reference
 find_files("refc/**/*.c")                                # C reference model (DPI-C comparison)
 ```
 
@@ -64,7 +64,7 @@ If no manifests found → proceed with hardcoded references (backward compatible
 
 ## Step 1: Extract Features to Test
 
-Read `docs/phase-3-uarch/{module}.md` to extract key features per module:
+Read `docs/03_uARCH/modules/{module}.md` to extract key features per module:
 - FSM states and transitions
 - Pipeline stage behavior (latency, throughput)
 - Data transformation correctness (arithmetic, encoding, etc.)
@@ -75,8 +75,8 @@ Read `docs/phase-3-uarch/{module}.md` to extract key features per module:
 ```
 adopt_role(role="testbench-dev",
      prompt="Write Tier 2 SV unit testbench sim/{module}/tb_{module}.sv for
-rtl/{module}/{module}.sv. Use skills/rtl-p4s-unit-test/templates/sv-testbench-template.sv as scaffold.
-Read docs/phase-3-uarch/{module}.md to identify key features: FSM states, pipeline stages,
+rtl/{group}/{module}.sv. Use skills/rtl-p4s-unit-test/templates/sv-testbench-template.sv as scaffold.
+Read docs/03_uARCH/modules/{module}.md to identify key features: FSM states, pipeline stages,
 data transforms. Write at least 1 test case per uarch feature.
 Use sys_clk/sys_rst_n, i_/o_ port prefixes, u_dut instance name.")
 ```
@@ -92,7 +92,7 @@ Auto-select mode based on availability:
 adopt_role(role="eda-runner",
      prompt="Run Tier 2 unit test via run_sim.sh:
 scripts/run_sim.sh --sim auto --top tb_{module} --outdir sim/{module} --trace
---dpi refc/build/lib{module}_ref.so rtl/{module}/{module}.sv sim/{module}/tb_{module}.sv.
+--dpi refc/build/lib{module}_ref.so rtl/{group}/{module}.sv sim/{module}/tb_{module}.sv.
 Report pass/fail per feature and reference mismatches.")
 ```
 
@@ -102,7 +102,7 @@ adopt_role(role="eda-runner",
      prompt="Run Tier 2 unit test:
 (1) refc/build/{module}_ref --input test_vectors.txt --output sim/{module}/{module}_ref_out.txt
 (2) scripts/run_sim.sh --sim auto --top tb_{module} --outdir sim/{module} --trace
-    rtl/{module}/{module}.sv sim/{module}/tb_{module}.sv
+    rtl/{group}/{module}.sv sim/{module}/tb_{module}.sv
 (3) diff sim/{module}/{module}_ref_out.txt sim/{module}/{module}_rtl_out.txt.
 Report per-feature pass/fail and mismatches.")
 ```
@@ -121,7 +121,7 @@ If waveform analysis cannot identify root cause → escalate to rtl-architect (p
 ## Step 5: Results
 
 Generate `sim/{module}/{module}_unit_results.json` per module with ALL schema fields:
-- Per-feature status with `req_ids` tracing (from `docs/phase-3-uarch/iron-requirements.json`)
+- Per-feature status with `req_ids` tracing (from `docs/03_uARCH/metadata/iron-requirements.json`)
 - Coverage summary: `coverage.line_pct`, `coverage.fsm_pct`, `coverage.toggle_pct`
 - Functional coverage: `func_coverage.covergroups_defined`, `func_coverage.bins_hit`, `func_coverage.bins_total`
 - Gap fill: `gap_fill_round.executed` (false if not triggered, true with before/after if executed)
@@ -318,7 +318,7 @@ Recommended guidance (not gate-enforced — P5 coverage-analyst verifies these):
 - Functional coverage bins do NOT have a numeric threshold at Tier 2 — the goal is bin existence and hit, not closure (P5 handles closure)
 
 **Traceability:**
-- Each feature test tagged with REQ-U-* IDs from `docs/phase-3-uarch/iron-requirements.json`
+- Each feature test tagged with REQ-U-* IDs from `docs/03_uARCH/metadata/iron-requirements.json`
 
 ## Mandatory Error Injection (Tier 2)
 
@@ -344,7 +344,7 @@ Absence of any error injection test → WARNING (advisory at Tier 2, enforced at
 - [ ] All testbenches use `i_`/`o_` port prefixes, `sys_clk`/`sys_rst_n`, `u_dut`
 - [ ] Each uarch feature has at least one test case with `req_ids` tracing
 - [ ] valid/ready handshake protocol exercised (assert, deassert, backpressure) for modules with handshake interfaces
-- [ ] Pipeline latency measured and matches uarch spec (docs/phase-3-uarch/{module}.md)
+- [ ] Pipeline latency measured and matches uarch spec (docs/03_uARCH/modules/{module}.md)
 - [ ] Reference model comparison executed (DPI-C or file-based)
 - [ ] Zero mismatches between RTL and reference model
 - [ ] sim/{module}/{module}_unit_results.json produced with per-feature status + coverage summary

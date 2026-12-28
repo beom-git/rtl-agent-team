@@ -32,8 +32,8 @@ Scan for upstream artifacts needed by the UVM flow. Missing artifacts produce WA
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/phase-3-uarch/*.md")                    # uArch for environment design
-find_files("docs/phase-1-research/iron-requirements.json") # Requirements for test planning
+find_files("docs/03_uARCH/modules/*.md")                    # uArch for environment design
+find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements for test planning
 ```
 
 For each missing artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -82,7 +82,7 @@ the Coverage Exclusion Protocol to populate later.")
 ```
 adopt_role(role="test-plan-writer",
      prompt="Generate test plan for {module} using ECP/BVA/STT/DT methodology.
-Read docs/phase-3-uarch/{module}.md and docs/phase-1-research/iron-requirements.json.
+Read docs/03_uARCH/modules/{module}.md and docs/01_SPEC/metadata/iron-requirements.json.
 Write sim/uvm/{module}_test_plan.md with:
   - Test scenarios TS-NNN mapped to REQ-U-* requirements
   - Parameter space partitioning (ECP): identify equivalence classes for each
@@ -182,7 +182,7 @@ bash sim/uvm/scripts/run_regression_uvm.sh \
   --sim {vcs|xrun|questa} \
   --seeds '42 123 456 789 1337' \
   --module {module} \
-  --filelist rtl/filelist_{module}.f \
+  --filelist rtl/filelist_top.f \
   --parallel 4
 
 Read the aggregate regression JSON for seed outcomes, native coverage status,

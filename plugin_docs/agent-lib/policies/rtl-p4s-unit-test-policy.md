@@ -114,7 +114,7 @@ Recommended guidance (not gate-enforced — P5 coverage-analyst verifies these):
 - Functional coverage bins do NOT have a numeric threshold at Tier 2 — the goal is bin existence and hit, not closure (P5 handles closure)
 
 **Traceability:**
-- Each feature test tagged with REQ-U-* IDs from `docs/phase-3-uarch/iron-requirements.json`
+- Each feature test tagged with REQ-U-* IDs from `docs/03_uARCH/metadata/iron-requirements.json`
 
 ## Mandatory Error Injection (Tier 2)
 
@@ -140,7 +140,7 @@ Absence of any error injection test → WARNING (advisory at Tier 2, enforced at
 - [ ] All testbenches use `i_`/`o_` port prefixes, `sys_clk`/`sys_rst_n`, `u_dut`
 - [ ] Each uarch feature has at least one test case with `req_ids` tracing
 - [ ] valid/ready handshake protocol exercised (assert, deassert, backpressure) for modules with handshake interfaces
-- [ ] Pipeline latency measured and matches uarch spec (docs/phase-3-uarch/{module}.md)
+- [ ] Pipeline latency measured and matches uarch spec (docs/03_uARCH/modules/{module}.md)
 - [ ] Reference model comparison executed (DPI-C or file-based)
 - [ ] Zero mismatches between RTL and reference model
 - [ ] sim/{module}/{module}_unit_results.json produced with per-feature status + coverage summary

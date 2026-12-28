@@ -1,0 +1,48 @@
+// Four 32-bit scratch words. One write and one read may independently stall.
+module axi_lite_top_wrapper (
+    input  logic        clk,
+    input  logic        rst_n,
+    input  logic [7:0]  i_awaddr,
+    input  logic [2:0]  i_awprot,
+    input  logic        i_awvalid,
+    output logic        o_awready,
+    input  logic [31:0] i_wdata,
+    input  logic [3:0]  i_wstrb,
+    input  logic        i_wvalid,
+    output logic        o_wready,
+    output logic [1:0]  o_bresp,
+    output logic        o_bvalid,
+    input  logic        i_bready,
+    input  logic [7:0]  i_araddr,
+    input  logic [2:0]  i_arprot,
+    input  logic        i_arvalid,
+    output logic        o_arready,
+    output logic [31:0] o_rdata,
+    output logic [1:0]  o_rresp,
+    output logic        o_rvalid,
+    input  logic        i_rready
+);
+  axi_lite_regs u_regs (
+    .clk(clk),
+    .rst_n(rst_n),
+    .i_awaddr(i_awaddr),
+    .i_awprot(i_awprot),
+    .i_awvalid(i_awvalid),
+    .o_awready(o_awready),
+    .i_wdata(i_wdata),
+    .i_wstrb(i_wstrb),
+    .i_wvalid(i_wvalid),
+    .o_wready(o_wready),
+    .o_bresp(o_bresp),
+    .o_bvalid(o_bvalid),
+    .i_bready(i_bready),
+    .i_araddr(i_araddr),
+    .i_arprot(i_arprot),
+    .i_arvalid(i_arvalid),
+    .o_arready(o_arready),
+    .o_rdata(o_rdata),
+    .o_rresp(o_rresp),
+    .o_rvalid(o_rvalid),
+    .i_rready(i_rready)
+  );
+endmodule

@@ -255,8 +255,8 @@ unless the user asks.
 - [ ] Zero Critical/High priority UNTESTED or PARTIAL requirements/ac_ids (when structured AC exists)
 - [ ] AC-level traceability audit: no Critical/High ac_id UNTESTED or PARTIAL (must be VERIFIED/FORMAL)
 - [ ] reviews/phase-5-verify/final-compliance.md saved with verdict PASS
-- [ ] docs/phase-5-verify/phase-5-summary.md generated
-- [ ] docs/phase-5-verify/ reports collected
+- [ ] docs/05_DV/phase-5-summary.md generated
+- [ ] docs/05_DV/ reports collected
 - [ ] All feedback loops resolved (max 2 per module per check)
 
 ## Requirement Traceability Gate (P6 Entry Blocker)

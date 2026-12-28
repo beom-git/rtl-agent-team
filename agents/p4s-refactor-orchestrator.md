@@ -28,7 +28,7 @@ and narrow the investigation when inputs are missing. Never mark a partial phase
 
 ```
 adopt_role(role="rtl-architect",
-     prompt="Analyze rtl/{module}/{module}.sv and produce a refactoring plan.
+     prompt="Analyze rtl/{group}/{module}.sv and produce a refactoring plan.
 Include: (1) naming convention audit (i_/o_ prefix NOT _i/_o suffix, clk or {domain}_clk,
 rst_n or {domain}_rst_n, u_ instance prefix, gen_ generate prefix, logic only),
 (2) module size reduction if >500 lines, (3) code duplication elimination,
@@ -39,16 +39,16 @@ rst_n or {domain}_rst_n, u_ instance prefix, gen_ generate prefix, logic only),
 
 ```
 adopt_role(role="rtl-coder",
-     prompt="Apply refactoring plan to rtl/{module}/{module}.sv: [paste plan].
+     prompt="Apply refactoring plan to rtl/{group}/{module}.sv: [paste plan].
 Ensure all names use project conventions. Do not change behavior.
-After refactoring, run: verilator --lint-only -Wall rtl/{module}/{module}.sv")
+After refactoring, run: verilator --lint-only -Wall --top-module {module} -f rtl/filelist_top.f")
 ```
 
 ## Step 3: Lint Verification
 
 ```
 adopt_role(role="lint-checker",
-     prompt="Run lint on rtl/{module}/{module}.sv: verilator --lint-only -Wall
+     prompt="Run lint on rtl/{group}/{module}.sv: verilator --lint-only -Wall
 and slang --lint-only. Report violations. Verify naming conventions.")
 ```
 

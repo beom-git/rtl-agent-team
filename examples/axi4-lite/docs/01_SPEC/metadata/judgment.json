@@ -1,0 +1,6 @@
+{
+  "confidence": "high",
+  "material_ambiguities": [],
+  "basis": "The example contract defines address errors, collision data, reset and cycle timing.",
+  "implementation_constraints": "Single clock, async reset, portable synthesizable RTL. Four resettable words, no technology macro required."
+}

@@ -3,8 +3,15 @@ name: p4-implement-orchestrator
 description: "Coordinate RTL implementation and measured unit verification for the requested modules."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
+For the main document, follow the P4 RTL chapter responsibilities in
+`{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
+Link the role outputs to their chapters before the handoff review.
 
 At the Phase 4 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `4`.
 
@@ -72,13 +79,10 @@ Meet the required throughput, then use less area. Share an arithmetic operator a
 
 ## Memory wrappers
 
-For storage specified as an SRAM wrapper in P3, Wave 1 reads the project filelist
-and the wrapper declaration. Instantiate the matching module by its declared name
-and ports. New projects provide `spreg`, `tpreg` and `dpreg` in `rtl/common/`.
-Existing projects can use `sram_sp`, `sram_tp`, `sram_dp` or another name.
-Use a scaffold from the `systemverilog` skill only when the required wrapper is
-missing. Preserve the specified clocks, concurrent accesses and read behavior.
-The skill covers macro linking and blackbox reporting for synthesis.
+Use the P3 module plan. Read rtl/AGENTS.md and models/AGENTS.md.
+Instantiate the IP-prefixed fixed wrapper in models/rams. Preserve the
+declared ports, clocks, latency, reset, masks and collision behavior.
+Keep primitive implementations and the fixed wrappers together.
 
 ## Timing constraints
 
@@ -88,7 +92,7 @@ or process-node estimate cannot establish timing closure.
 ## Code Review Focus Areas (Wave 4)
 
 Per-module review by rtl-critic:
-1. **uarch compliance**: does RTL match docs/phase-3-uarch/{module}.md?
+1. **uarch compliance**: does RTL match docs/03_uARCH/modules/{module}.md?
 2. **Interface compliance**: do ports match io_definition.json?
 3. **FSM completeness**: all states from uarch spec present?
 4. **Pipeline correctness**: stage count, latency, throughput match uarch?
@@ -198,9 +202,9 @@ When no structured AC: existing req_ids gate applies unchanged.
 ALL of the following must be true before Phase 5:
 
 **RTL Files:**
-- [ ] rtl/*/*.sv exists for every block in docs/phase-3-uarch/
-- [ ] rtl/filelist_{module}.f exists for every module
-- [ ] rtl/filelist_top.f exists and includes all module filelists
+- [ ] rtl/*/*.sv exists for every block in docs/03_uARCH/
+- [ ] rtl/filelist_{group}.f contains the functional sources of each P2 group
+- [ ] rtl/filelist_top.f lists the IP package, optional models/filelist_models.f, group lists and wrapper once in order
 
 **Lint:**
 - [ ] All files pass `verilator --lint-only -Wall` with zero errors
@@ -256,10 +260,10 @@ ALL of the following must be true before Phase 5:
 - [ ] reviews/phase-4-rtl/lint-report.md saved
 
 **Stream B (content quality verified):**
-- [ ] docs/phase-4-rtl/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
-- [ ] docs/phase-4-rtl/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
-- [ ] docs/phase-4-rtl/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
-- [ ] docs/phase-4-rtl/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
+- [ ] docs/04_RTL/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
+- [ ] docs/04_RTL/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
+- [ ] docs/04_RTL/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
+- [ ] docs/04_RTL/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
 
 **Naming Conventions:**
 - [ ] All port names use `i_`/`o_`/`io_` prefix (NOT suffix `_i`/`_o`)
@@ -271,5 +275,5 @@ ALL of the following must be true before Phase 5:
 - [ ] Parameters: `UPPER_SNAKE_CASE`, localparam: `L_` prefix, types: `snake_case_t`
 
 **Summary:**
-- [ ] docs/phase-4-rtl/phase-4-summary.md generated
+- [ ] docs/04_RTL/phase-4-summary.md generated
 <!-- RAT_POLICIES_END -->

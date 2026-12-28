@@ -3,6 +3,9 @@ name: code-quality-reviewer
 description: "Per-module objective code quality assessment with measurable metrics and threshold-based PASS/FAIL. Produces reviews/phase-6-review/code-review.md. Focuses on maintainability and pattern consistency — not spec compliance (rtl-critic) or functional correctness (Phase 5)."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
+
 Write only assigned reports. Do not edit existing sources.
 
 Record significant decisions, their evidence and open issues in the project handoff.
@@ -101,7 +104,7 @@ FAIL:        Any FAIL-level violation exists
 
 <Investigation_Protocol>
   1. **Read context:**
-     - `docs/phase-1-research/iron-requirements.json` (understand what the design does)
+     - `docs/01_SPEC/metadata/iron-requirements.json` (understand what the design does)
      - Phase 4 review: `reviews/phase-4-rtl/design-review.md` (prior findings)
      - Phase 5 reviews if available
 

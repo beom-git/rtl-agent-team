@@ -19,11 +19,11 @@ def script(name, *args, root=None):
                           cwd=root or REPO_ROOT,text=True,capture_output=True,timeout=15)
 
 
-@pytest.mark.parametrize(("agent", "legacy_status"), [
+@pytest.mark.parametrize(("agent", "no_plan_status"), [
     ("uarch-to-verify-orchestrator", 1),
     ("p5b-silicon-validation-orchestrator", 0),
 ])
-def test_bundled_and_split_handoffs_require_current_point_evidence(tmp_path, agent, legacy_status):
+def test_bundled_and_split_handoffs_require_current_point_evidence(tmp_path, agent, no_plan_status):
     workflow = (REPO_ROOT / "agents" / (agent + ".md")).read_text().split("<!-- RAT_POLICIES_BEGIN")[0]
     command, = [s for s in workflow.split("`") if s.startswith("python3 {rat_root}/scripts/gates/phase_gate.py ")]
     argv = [arg.replace("{rat_root}", str(REPO_ROOT)).replace("<project>", str(tmp_path))
@@ -31,9 +31,9 @@ def test_bundled_and_split_handoffs_require_current_point_evidence(tmp_path, age
     report = tmp_path / "reviews/phase-5-verify/final-compliance.md"
     report.parent.mkdir(parents=True)
     report.write_text("Verdict: PASS")
-    assert subprocess.run(argv, capture_output=True, timeout=10).returncode == legacy_status
+    assert subprocess.run(argv, capture_output=True, timeout=10).returncode == no_plan_status
 
-    docs = tmp_path / "docs/phase-5-verify"
+    docs = tmp_path / "docs/05_DV/metadata"
     docs.mkdir(parents=True)
     (docs / "judgment.json").write_text(json.dumps({
         "confidence": "high", "material_ambiguities": [], "simulation_runs": ["missing-run"],
@@ -45,10 +45,12 @@ def test_bundled_and_split_handoffs_require_current_point_evidence(tmp_path, age
 
 
 def p1(root, judgment):
-    docs=root/'docs/phase-1-research';docs.mkdir(parents=True)
+    judgment = dict(judgment, implementation_constraints="Generic, single clock")
+    docs = root / 'docs/01_SPEC'
+    (docs / 'metadata').mkdir(parents=True)
     for name,data in {'iron-requirements.json':{'requirements':[{'id':'REQ-F-001','acceptance_criteria':'sum includes carry'}]},
                       'open-requirements.json':[], 'io_definition.json':{},'judgment.json':judgment}.items():
-        (docs/name).write_text(json.dumps(data))
+        (docs / 'metadata' / name).write_text(json.dumps(data))
     (docs/'feature-coverage.md').write_text('REQ-F-001: covered')
     review=root/'reviews/phase-1-research';review.mkdir(parents=True)
     (review/'research-review.md').write_text('Verdict: PASS')
@@ -67,8 +69,8 @@ def test_ambiguity_is_not_cleared_by_confidence(tmp_path,confidence,ambiguities,
 
 
 def test_verification_item_requires_an_expected_result(tmp_path):
-    (tmp_path/'docs/phase-5-verify').mkdir(parents=True)
-    judgment=tmp_path/'docs/phase-5-verify/judgment.json'
+    (tmp_path/'docs/05_DV/metadata').mkdir(parents=True)
+    judgment=tmp_path/'docs/05_DV/metadata/judgment.json'
     judgment.write_text(json.dumps({'confidence':'high','material_ambiguities':[],
         'verification_items':[{'id':'AC-007','requirement':'REQ-P-001'}]}))
     (tmp_path/'reviews/phase-5-verify').mkdir(parents=True)

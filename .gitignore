@@ -69,7 +69,7 @@ __pycache__/
 !examples/axi4-lite/rtl/
 !examples/axi4-lite/sim/
 !examples/axi4-lite/docs/
-!examples/axi4-lite/docs/phase-2-architecture/architecture.md
+!examples/axi4-lite/docs/02_ARCH/architecture.md
 !examples/axi4-lite/reviews/
 !examples/axi4-lite/specs/
 !examples/axi4-lite/refc/

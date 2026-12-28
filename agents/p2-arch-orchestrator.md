@@ -3,8 +3,15 @@ name: p2-arch-orchestrator
 description: "Coordinate architecture and the C reference model from settled requirements."
 ---
 
+Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
+Allocate every P1 ID in docs/02_ARCH/metadata/functional-groups.json. Define cohesive responsibilities, observable interfaces and a single writer per named state. Derive group names from this IP.
+
 Record significant decisions, their evidence and open issues in the project handoff.
 Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
+For the main document, follow the P2 ARCH chapter responsibilities in
+`{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
+Link the role outputs to their chapters before the handoff review.
 
 At the Phase 2 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `2`.
 
@@ -63,7 +70,7 @@ One review, coordinated by rtl-architect. A further pass runs only when the user
 
 ## HW Candidate Review Format
 
-`docs/phase-2-architecture/hw-candidate-review.md` must contain:
+`docs/02_ARCH/hw-candidate-review.md` must contain:
 1. Per functional area: candidate list with algorithm description
 2. Comparison matrix columns: gate count, critical path depth, SRAM requirements,
    external memory BW, throughput at target freq, memory latency impact, implementation risk
@@ -101,7 +108,7 @@ Architecture review must verify:
 
 ## Assumptions
 
-The review records unvalidated assumptions in `docs/phase-2-architecture/wonder-log.md` (assumption, domain, risk). Name high-risk items. Do not open another review to clear them.
+The review records unvalidated assumptions in `docs/02_ARCH/wonder-log.md` (assumption, domain, risk). Name high-risk items. Do not open another review to clear them.
 
 ## Escalation & Stop Conditions
 
@@ -133,12 +140,12 @@ Phase 2 architecture review MUST verify that ALL spec features flow through to t
 
 ## Open Resolution Protocol
 
-Phase 2 receives `docs/phase-1-research/open-requirements.json` containing OPEN-1-* research topics.
+Phase 2 receives `docs/01_SPEC/metadata/open-requirements.json` containing OPEN-1-* research topics.
 For each OPEN-1-* item, the architecture team must:
 
 1. Conduct architecture research using the item's `candidates` and `evaluation_criteria`
 2. Select a winner with quantitative justification (gate count, throughput, area, etc.)
-3. Record the decision in `docs/phase-2-architecture/iron-requirements.json` (REQ-A-*) with:
+3. Record the decision in `docs/02_ARCH/metadata/iron-requirements.json` (REQ-A-*) with:
    - `resolved_from`: the OPEN-1-* ID that was resolved
    - `resolution_rationale`: why this candidate was selected
    - `rejected_alternatives`: all non-selected candidates with rejection reasons
@@ -147,15 +154,15 @@ For each OPEN-1-* item, the architecture team must:
    - `acceptance_criteria`: measurable criteria for the architectural decision
 4. A high-confidence choice is recorded and the item is resolved. A low-confidence item is asked once. Do not research again to manufacture a winner.
 
-Phase 2 may also produce `docs/phase-2-architecture/open-requirements.json` (OPEN-2-*) for
+Phase 2 may also produce `docs/02_ARCH/metadata/open-requirements.json` (OPEN-2-*) for
 research topics to be resolved by Phase 3 (e.g., micro-architecture choices).
 
 ## Compliance Check Procedure
 
-After `docs/phase-2-architecture/iron-requirements.json` (REQ-A-*) is finalized:
+After `docs/02_ARCH/metadata/iron-requirements.json` (REQ-A-*) is finalized:
 
 1. Invoke compliance-checker agent with:
-   - `upstream_iron`: `["docs/phase-1-research/iron-requirements.json"]`
+   - `upstream_iron`: `["docs/01_SPEC/metadata/iron-requirements.json"]`
    - `target_artifacts`: Phase 2 output artifacts
 2. Gate: compliance-report.json verdict must be PASS
 3. On VIOLATION: repair the concrete defect and rerun affected checks, at most two failed cycles. Infeasibility or a needed upstream decision requires immediate escalation; authority does not grant extra review rounds.
@@ -175,7 +182,7 @@ A REQ-A-* is iron when confidence is high: one architecture choice fits the evid
 
 ## Final Checklist
 
-- [ ] docs/phase-2-architecture/hw-candidate-review.md exists with per-block selection + HW rationale
+- [ ] docs/02_ARCH/hw-candidate-review.md exists with per-block selection + HW rationale
 - [ ] P1 algorithm candidates reviewed from HW perspective
 - [ ] architecture.md exists with all blocks and data paths
 - [ ] architecture.md includes D2 block diagram
@@ -192,14 +199,14 @@ A REQ-A-* is iron when confidence is high: one architecture choice fits the evid
 - [ ] reviews/phase-2-architecture/architecture-review.md saved (consolidated)
 - [ ] reviews/phase-2-architecture/architecture-diagram.md saved (D2)
 - [ ] docs/decisions/ADR-*.md generated (3-5 key architectural decisions)
-- [ ] `docs/phase-2-architecture/wonder-log.md` names the unvalidated assumptions
+- [ ] `docs/02_ARCH/wonder-log.md` names the unvalidated assumptions
 - [ ] All High-risk assumptions in wonder-log resolved or explicitly accepted
 - [ ] `reviews/phase-2-architecture/architecture-review.md` saved
 - [ ] All OPEN-1-* items from P1 resolved with rationale and rejected_alternatives
-- [ ] `docs/phase-2-architecture/iron-requirements.json` exists with REQ-A-* entries and resolved_from tracking
+- [ ] `docs/02_ARCH/metadata/iron-requirements.json` exists with REQ-A-* entries and resolved_from tracking
 - [ ] Compliance check against P1 iron: verdict = PASS
 - [ ] Each REQ-A-* is high confidence, or the user chose among the named alternatives (`ambiguity-pass`)
-- [ ] `docs/phase-2-architecture/open-requirements.json` (OPEN-2-*) created for Phase 3 homework (if any)
+- [ ] `docs/02_ARCH/metadata/open-requirements.json` (OPEN-2-*) created for Phase 3 homework (if any)
 
 ## Handoff evidence
 

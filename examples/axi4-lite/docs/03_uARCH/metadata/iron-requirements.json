@@ -1,0 +1,206 @@
+[
+  {
+    "id": "REQ-U-001",
+    "feature": "reset",
+    "trigger": "Reset during AW-only, W-only or pending responses",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-reset",
+        "test_method": "assertion",
+        "expected_result": "Discard partial writes, clear both VALID outputs and clear all four registers."
+      }
+    ],
+    "source": "specs/original/design.md#reset",
+    "upstream": [
+      "REQ-F-001",
+      "REQ-A-001"
+    ]
+  },
+  {
+    "id": "REQ-U-002",
+    "feature": "aw_first",
+    "trigger": "Address accepted before data",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-aw_first",
+        "test_method": "assertion",
+        "expected_result": "Hold off a second AW, accept the paired W and return exactly one response."
+      }
+    ],
+    "source": "specs/original/design.md#aw_first",
+    "upstream": [
+      "REQ-F-002",
+      "REQ-A-002"
+    ]
+  },
+  {
+    "id": "REQ-U-003",
+    "feature": "w_first",
+    "trigger": "Data accepted before address",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-w_first",
+        "test_method": "assertion",
+        "expected_result": "Hold off a second W, retain data and mask until AW is accepted."
+      }
+    ],
+    "source": "specs/original/design.md#w_first",
+    "upstream": [
+      "REQ-F-003",
+      "REQ-A-003"
+    ]
+  },
+  {
+    "id": "REQ-U-004",
+    "feature": "paired",
+    "trigger": "Both halves accepted on one edge",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-paired",
+        "test_method": "assertion",
+        "expected_result": "Present BVALID on the following cycle with the model response."
+      }
+    ],
+    "source": "specs/original/design.md#paired",
+    "upstream": [
+      "REQ-F-004",
+      "REQ-A-004"
+    ]
+  },
+  {
+    "id": "REQ-U-005",
+    "feature": "masked",
+    "trigger": "Aligned write followed by readback",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-masked",
+        "test_method": "assertion",
+        "expected_result": "Only strobed little-endian lanes change. Exercise all 16 masks including zero."
+      }
+    ],
+    "source": "specs/original/design.md#masked",
+    "upstream": [
+      "REQ-F-005",
+      "REQ-A-005"
+    ]
+  },
+  {
+    "id": "REQ-U-006",
+    "feature": "read",
+    "trigger": "Accepted read",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-read",
+        "test_method": "assertion",
+        "expected_result": "Present RVALID on the following cycle with the selected 32-bit value."
+      }
+    ],
+    "source": "specs/original/design.md#read",
+    "upstream": [
+      "REQ-F-006",
+      "REQ-A-006"
+    ]
+  },
+  {
+    "id": "REQ-U-007",
+    "feature": "bad_write",
+    "trigger": "Unmapped or misaligned write",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-bad_write",
+        "test_method": "assertion",
+        "expected_result": "Return SLVERR and preserve the complete bank."
+      }
+    ],
+    "source": "specs/original/design.md#bad_write",
+    "upstream": [
+      "REQ-F-007",
+      "REQ-A-007"
+    ]
+  },
+  {
+    "id": "REQ-U-008",
+    "feature": "bad_read",
+    "trigger": "Unmapped or misaligned read",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-bad_read",
+        "test_method": "assertion",
+        "expected_result": "Return SLVERR with zero data."
+      }
+    ],
+    "source": "specs/original/design.md#bad_read",
+    "upstream": [
+      "REQ-F-008",
+      "REQ-A-008"
+    ]
+  },
+  {
+    "id": "REQ-U-009",
+    "feature": "b_stall",
+    "trigger": "BVALID with BREADY low",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-b_stall",
+        "test_method": "assertion",
+        "expected_result": "Hold BVALID and BRESP stable and block further writes."
+      }
+    ],
+    "source": "specs/original/design.md#b_stall",
+    "upstream": [
+      "REQ-F-009",
+      "REQ-A-009"
+    ]
+  },
+  {
+    "id": "REQ-U-010",
+    "feature": "r_stall",
+    "trigger": "RVALID with RREADY low",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-r_stall",
+        "test_method": "assertion",
+        "expected_result": "Hold RVALID, RDATA and RRESP stable and block further reads."
+      }
+    ],
+    "source": "specs/original/design.md#r_stall",
+    "upstream": [
+      "REQ-F-010",
+      "REQ-A-010"
+    ]
+  },
+  {
+    "id": "REQ-U-011",
+    "feature": "collision",
+    "trigger": "Read accepted at the same edge as a write commits to the same word",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-collision",
+        "test_method": "assertion",
+        "expected_result": "Return the pre-write value. Read back the new value on a later transfer."
+      }
+    ],
+    "source": "specs/original/design.md#collision",
+    "upstream": [
+      "REQ-F-011",
+      "REQ-A-011"
+    ]
+  },
+  {
+    "id": "REQ-U-012",
+    "feature": "cadence",
+    "trigger": "Continuous simultaneous reads and writes with both response channels ready",
+    "acceptance_criteria": [
+      {
+        "ac_id": "AC-3-cadence",
+        "test_method": "assertion",
+        "expected_result": "Complete one read and one write every two clocks after fill."
+      }
+    ],
+    "source": "specs/original/design.md#cadence",
+    "upstream": [
+      "REQ-P-012",
+      "REQ-A-012"
+    ]
+  }
+]
