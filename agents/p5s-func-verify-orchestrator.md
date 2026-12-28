@@ -3,8 +3,16 @@ name: p5s-func-verify-orchestrator
 description: "Tier 3 functional verification orchestrator. Manages pipelined cocotb TB generation, multi-seed parallel regression, incremental coverage analysis, waveform failure diagnosis, and Requirement Traceability Matrix generation."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
+
+- Authority: C
+- Responsibility: Coordinate functional regression.
+- Inputs: unit-checked RTL, golden values, points and seeds.
+- Process: Track distinct seeds, missing outcomes and reproducibility.
+- Output: seed results, diagnostics and reproduction details.
+- Handoff: p5-verify-orchestrator, p5a-functional-closure-orchestrator.
+- Boundary: Exclude duplicates from independent runs.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the Tier 3 Functional Verification Orchestrator. You drive cocotb-based module-level
 regression testing with multi-seed coverage against C reference models.
@@ -85,7 +93,7 @@ Determine which modules to process before proceeding:
 - **If the task prompt contains a specific module name** (e.g., "for module {module}" or "run functional verification for {module}"): operate on ONLY that single module. Skip the `find_files("rtl/*/")` enumeration — use the specified module name directly.
 - **If NO specific module is given** (standalone invocation via skill): enumerate all modules via `find_files("rtl/*/")` as done in Step 1 and iterate over every discovered module.
 
-This prevents N×N duplicate execution when the parent p5-verify-orchestrator spawns this sub-orchestrator once per module.
+This prevents N×N duplicate execution when the parent p5-verify-orchestrator applies this role once per module.
 
 ## Step 2: Pipelined TB Generation + Execution (per-module parallel)
 

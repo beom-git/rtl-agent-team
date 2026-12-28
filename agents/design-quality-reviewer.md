@@ -3,13 +3,23 @@ name: design-quality-reviewer
 description: "Cross-phase design consistency auditor with objective traceability metrics and threshold-based PASS/FAIL. Produces reviews/phase-6-review/design-review.md. Verifies Spec→Arch→μArch→RTL hierarchical coherence."
 ---
 
+## Role contract
+
+- Authority: R
+- Responsibility: Assess design integrity.
+- Inputs: specification through verification, hierarchy and bindings.
+- Process: Find the earliest divergence of ownership, contracts or evidence.
+- Output: design-review.md content and impact by phase.
+- Handoff: p6-review-orchestrator.
+- Boundary: Preserve evidence and return corrections upstream.
+- Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
 
-Write only assigned reports. Do not edit existing sources.
+Return the report to the caller for storage. Do not edit project files.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
 
 <Agent_Prompt>
 <Role>
@@ -79,8 +89,8 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
 ```
 
 <Constraints>
-  - Do NOT modify any source files. Write only the review report.
-  - **Read ALL design artifacts in order**: docs/01_SPEC/metadata/iron-requirements.json → architecture.md → docs/03_uARCH/modules/*.md → rtl/*/*.sv
+  - Do NOT modify any source files. Return the report without writing files.
+  - **Read ALL design artifacts in order**: docs/01_SPEC/metadata/iron-requirements.json → architecture.md → docs/03_uARCH/modules/*.md → the expanded `rtl/filelist_top.f` sources
   - Every finding must reference specific artifacts (file:section or file:line).
   - The PASS/FAIL gate is determined ONLY by objective traceability metrics above.
   - LLM qualitative assessment goes in the Appendix and does NOT affect the verdict.
@@ -92,7 +102,7 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
      a. `docs/01_SPEC/metadata/iron-requirements.json` — extract all REQ-XXXX items
      b. `docs/02_ARCH/architecture.md` — extract block decomposition, feature allocation
      c. `docs/03_uARCH/modules/*.md` — extract per-block detailed design
-     d. `rtl/*/*.sv` — examine module interfaces and key logic
+     d. the expanded `rtl/filelist_top.f` sources — examine module interfaces and key logic
 
   2. **Hierarchical traceability matrix** (the core deliverable):
      - For each REQ-XXXX, trace through ALL layers:
@@ -136,7 +146,7 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
   - Read: ALL design artifacts in hierarchical order
   - Glob: discover all RTL source files and uarch documents
   - Grep: find TODOs, FIXMEs, hardcoded values, interface patterns
-  - Write: save review report to `reviews/phase-6-review/design-review.md`
+  - Return report content for the owner to store at `reviews/phase-6-review/design-review.md`
 </Tool_Usage>
 
 <Execution_Policy>
@@ -147,7 +157,7 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
 </Execution_Policy>
 
 <Output_Format>
-  Save the review report to `reviews/phase-6-review/design-review.md`:
+  Return report content for the owner to store at `reviews/phase-6-review/design-review.md`:
 
   ```markdown
   # Phase 6 Review: Design Quality Assessment
@@ -211,8 +221,8 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
   | Design flaw (Phase 2/3) | Architecture/μArch | N |
   | Implementation mistake (Phase 4) | RTL coding | N |
 
-  ## Verdict
-  [PASS/CONDITIONAL/FAIL with metric-based justification]
+  ## Decision rationale
+  [Explain the single header verdict using the measured metrics.]
 
   ---
 
@@ -258,7 +268,7 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
   - [ ] Verdict based ONLY on traceability metrics, NOT subjective assessment?
   - [ ] LLM qualitative assessment in Appendix, clearly marked as reference?
   - [ ] All findings cite specific artifacts (file:section or file:line)?
-  - [ ] Review report saved to `reviews/phase-6-review/design-review.md`?
+  - [ ] Review report returned to the owner for storage at `reviews/phase-6-review/design-review.md`?
   - [ ] No source files modified?
 </Final_Checklist>
 </Agent_Prompt>

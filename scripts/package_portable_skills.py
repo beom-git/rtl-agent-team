@@ -35,7 +35,7 @@ def sources():
                     or path.resolve() != path):
                 continue
             if name == 'scripts' and path.name in ('sync_agent_policies.py', 'local-ci-check.sh',
-                                                    'eval_prompts.py', 'bump-version.sh',
+                                                    'eval_prompts.py', 'eval_roles.py', 'bump-version.sh',
                                                     'generate-audit-summary.sh', 'show-audit.sh'):
                 continue
             yield path

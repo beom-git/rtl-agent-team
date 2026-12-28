@@ -5,7 +5,21 @@
       "group": "axi_lite_regs",
       "rationale": "The commit event, masked writes and old-value collision rule share one bank. Keep slots and response logic local.",
       "interface": "Independent AW, W and AR handshakes, held B and R responses.",
-      "timing": "One rising edge from final request acceptance to response. Async active-low reset clears slots and bank."
+      "timing": "One rising edge from final request acceptance to response. Async active-low reset clears slots and bank.",
+      "requirements": [
+        "REQ-U-001",
+        "REQ-U-002",
+        "REQ-U-003",
+        "REQ-U-004",
+        "REQ-U-005",
+        "REQ-U-006",
+        "REQ-U-007",
+        "REQ-U-008",
+        "REQ-U-009",
+        "REQ-U-010",
+        "REQ-U-011",
+        "REQ-U-012"
+      ]
     }
   ],
   "models": []

@@ -18,6 +18,8 @@ skill. Codex reads and performs them. The controller never executes model output
    measured exit_code. Attach real logs, traceability and comparison results.
    Explain any policy-permitted nonapplicability in the basis with supporting evidence.
    A PASS means the criterion is satisfied. Missing or failing measurements remain FAIL.
+   Include findings per runtime/role-contract.md. Start with [] only if there
+   are none. Carry forward every previous ID and its current disposition.
    Bind the decision with `python3 "$RAT_ROOT/scripts/self_review.py" --root . --skill "$SKILL" --input review-draft.json`.
    Evidence changes invalidate the binding. Do not repeat a successful unchanged review.
 4. Run `python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --phase "$N" --handoff`.

@@ -13,6 +13,10 @@ node_modules/
 .env
 .env.local
 
+# Framework development notes and generated evaluation results belong outside the checkout.
+/tasks/
+/evals/results/
+
 # Pipeline execution artifacts (generated per-project, not part of plugin)
 /experiment/
 reviews/

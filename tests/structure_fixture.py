@@ -18,7 +18,7 @@ def architecture(root):
 
 def partition(root):
     put(root, 'docs/03_uARCH/metadata/module-plan.json', {
-        'modules': [dict(name='clip_limit', group='clip_limit', rationale='Atomic clamp',
+        'modules': [dict(name='clip_limit', group='clip_limit', rationale='Atomic clamp', requirements=['REQ-F-001'],
                          interface='x to y', timing='combinational')], 'models': []})
 
 

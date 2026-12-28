@@ -1,5 +1,10 @@
 # AXI4-Lite slave · P1–P6
 
+This is a replay case for the framework. Its saved RTL, documents and reviews
+let maintainers reproduce the pipeline. They do not set a documentation
+standard or measure fresh agent generation. See the [agent evaluation
+procedure](../../evals/README.md) for testing a change to a role.
+
 This example implements four 32-bit read/write scratch registers behind an
 8-bit local byte address. AW and W arrive independently. The slave holds
 stalled responses, preserves unstrobed bytes and permits an independent

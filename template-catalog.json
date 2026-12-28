@@ -34,8 +34,8 @@
       "sha256": "7941d027715520ecdd0280d782db493a440a9cd72a779d0e15830ba4126ad7cb"
     },
     "skills/rat-init-project/templates/guides/docs-guide.md": {
-      "version": "1.2.0",
-      "sha256": "412d22a938616dd0b9a1bafdc5e7ea55e7eb88b7f5a665ebd547910a80c4b2bf"
+      "version": "1.5.1",
+      "sha256": "e16c68a2aa686e2b8446cc21e4e0263437f826f9206638996a2f69a3132b435d"
     },
     "skills/rat-init-project/templates/guides/models-guide.md": {
       "version": "1.0.0",
@@ -78,8 +78,8 @@
       "sha256": "85886729ccd00a59910c3b55430a55228e0210427c6623446d02eb20f3c7841a"
     },
     "skills/rat-init-project/templates/run_cdc.sh": {
-      "version": "1.0.0",
-      "sha256": "9e4833c72ce740482e6a274b029995fd4c113685476f176c0f3e10a587ad3a2a"
+      "version": "1.0.1",
+      "sha256": "e21af6c0f83c74201de493933bf4ebd4d03def1e8ee887d1a195cfaec48e9b4a"
     },
     "skills/rat-init-project/templates/run_conformal.sh": {
       "version": "1.0.1",

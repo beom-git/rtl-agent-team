@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from gates.findings import validate
 from document_paths import REGISTRY, phase_folder
 from rtl_change_snapshot import snapshot
 from verify_evidence import digest
@@ -57,6 +58,8 @@ def evidence_file(root, name):
     path = root / name
     if not name or Path(name).is_absolute() or not path.resolve().is_relative_to(root):
         raise ValueError('expected a project-relative evidence path')
+    if path.resolve().is_relative_to(root / '.rat/reviews'):
+        raise ValueError('review records cannot serve as original evidence')
     if not path.is_file() or not path.stat().st_size:
         raise ValueError('missing or empty evidence: ' + name)
     return path
@@ -107,6 +110,10 @@ def unit_results(root):
     return True
 
 
+P5A = 'rtl-p5a-functional-closure'
+P5A_STATE = '.rat/state/p5a-state.json'
+
+
 def check_review(root, skill):
     path = review_path(root, skill)
     if not path.is_file():
@@ -117,6 +124,23 @@ def check_review(root, skill):
     checks = [{'check': 'self-review', 'passed': current and review.get('skill') == skill
                and review.get('verdict') == 'PASS' and bool(review.get('summary', '').strip()),
                'reason': 'stale review' if not current else review.get('summary', '')}]
+    if skill == P5A:
+        try:
+            state = evidence_file(root, P5A_STATE)
+            data = load(state)
+            gate = data['gates']['p5a_exit']
+            if (data['status'] != 'completed' or gate['verdict'] != 'pass'
+                    or any(gate[key] is not True for key in ('functional_pass', 'coverage_pass', 'traceability_pass'))
+                    or review.get('p5a_state_sha256') != digest(state)):
+                raise ValueError('P5A state is stale or incomplete')
+            checks.append({'check': 'P5A exit state', 'passed': True})
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+            checks.append({'check': 'P5A exit state', 'passed': False, 'reason': str(exc)})
+    try:
+        validate(root, review, CRITERIA[skill].split('|'), evidence_file)
+        checks.append({'check': 'finding dispositions', 'passed': True})
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError) as exc:
+        checks.append({'check': 'finding dispositions', 'passed': False, 'reason': str(exc)})
     for key in CRITERIA[skill].split('|'):
         row = review.get('checks', {}).get(key, {})
         files = row.get('files', {})

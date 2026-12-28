@@ -1,3 +1,4 @@
 name = "vcodec-transform-quant-expert"
 description = "Video codec transform and quantization expert (H.264/H.265). Interprets integer DCT/DST, scaling matrices, QP-dependent quantization, RDOQ, inverse transform, and fixed-point arithmetic constraints from normative standard text."
 developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/vcodec-transform-quant-expert.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."
+sandbox_mode = "read-only"

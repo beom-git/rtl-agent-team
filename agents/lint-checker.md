@@ -3,8 +3,16 @@ name: lint-checker
 description: "Run the configured linter and diagnose cross-file findings with evidence and precise source locations."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
+
+- Authority: E
+- Responsibility: Measure lint quality.
+- Inputs: selected top, actual filelist and tool settings.
+- Process: Run selected tools, record exit codes and deduplicate related warnings.
+- Output: module diagnostics and original command logs.
+- Handoff: p4-implement-orchestrator, p4s-bugfix-orchestrator.
+- Boundary: Missing inputs or skipped tools cannot be clean.
+- Acceptance: Execute approved tools and write run outputs only. Keep design inputs immutable. Apply `runtime/role-contract.md` before returning.
 
 Run the configured linter for the requested scope through
 `lint/scripts/run_lint.sh --tool auto --top {top} -f {filelist}`. Honor an explicit

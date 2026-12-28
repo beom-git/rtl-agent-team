@@ -1,3 +1,4 @@
 name = "vcodec-filter-recon-expert"
 description = "Video codec in-loop filter and reconstruction path expert (H.264/H.265). Interprets deblocking filter, SAO, boundary strength calculation, filter decision logic, and pixel reconstruction pipeline from normative standard text."
 developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/vcodec-filter-recon-expert.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."
+sandbox_mode = "read-only"

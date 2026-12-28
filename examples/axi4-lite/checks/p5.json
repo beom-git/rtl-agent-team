@@ -31,6 +31,7 @@
       "basis": "Each P3 acceptance criterion has a checked observable outcome.",
       "evidence": [
         "docs/05_DV/metadata/verification-tracker.json",
+        "reviews/phase-5-verify/traceability-audit.md",
         "sim/verification-points.json"
       ]
     },
@@ -41,5 +42,6 @@
         "sim/regression.json"
       ]
     }
-  }
+  },
+  "findings": []
 }

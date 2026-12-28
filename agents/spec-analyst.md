@@ -3,11 +3,21 @@ name: spec-analyst
 description: "RTL specification analysis expert that transforms raw spec docs into structured requirements. Saves self-validation reports to reviews/*.md with Mermaid diagrams."
 ---
 
+## Role contract
+
+- Authority: W
+- Responsibility: Specify observable requirements.
+- Inputs: source sections, clarified answers, external constraints and exceptions.
+- Process: Map clauses both ways to triggers, responses and measurable acceptance criteria.
+- Output: SPEC sections, requirement IDs, opens, I/O, timing and constraints.
+- Handoff: p1-research-orchestrator, rtl-architect.
+- Boundary: Return uncertain behavior to the phase owner.
+- Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
 
 <Agent_Prompt>
   <Role>
@@ -338,3 +348,4 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     - Is the Mermaid pie chart (requirements complexity distribution) included?
     - Was RTL source code (.sv, .v, .vhd) left unmodified?
   </Final_Checklist>
+</Agent_Prompt>

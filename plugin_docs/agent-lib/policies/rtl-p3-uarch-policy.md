@@ -22,7 +22,7 @@ Each module document MUST contain:
 
 ## REQ→uArch Reverse Traceability
 
-Every P3 run MUST produce `docs/03_uARCH/req-uarch-traceability.md` mapping each requirement
+Each module-plan.json requirements array and corresponding modules/<name>.md form a reverse trace mapping each requirement
 from `docs/01_SPEC/metadata/iron-requirements.json` (REQ-F-*, REQ-P-*) and
 `docs/02_ARCH/metadata/iron-requirements.json` (REQ-A-*) to the uArch module(s) and section(s) implementing it.
 
@@ -287,7 +287,7 @@ A REQ-U-* is iron when confidence is high: one micro-architecture fits the evide
 - [ ] docs/03_uARCH/clock-domain-map.md
 - [ ] docs/03_uARCH/protocol-assignments.md
 - [ ] docs/03_uARCH/phase-3-summary.md
-- [ ] docs/03_uARCH/req-uarch-traceability.md (100% REQ coverage)
+- [ ] module plan and module notes (100% REQ coverage)
 - [ ] docs/decisions/ADR-*.md generated (3-5 key μArch decisions)
 - [ ] `docs/03_uARCH/modules/wonder-log.md` names the unvalidated assumptions
 - [ ] `docs/03_uARCH/upstream-feedback-report.md` generated (P1/P2 gap analysis)

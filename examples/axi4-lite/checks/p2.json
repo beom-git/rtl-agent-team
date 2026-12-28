@@ -55,5 +55,6 @@
         "docs/02_ARCH/metadata/functional-groups.json"
       ]
     }
-  }
+  },
+  "findings": []
 }

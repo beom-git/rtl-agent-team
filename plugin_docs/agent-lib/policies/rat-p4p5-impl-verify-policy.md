@@ -67,7 +67,7 @@ Do NOT proceed to Phase 6.
 
 ### Phase 4→5 (RTL → Verification)
 **Artifact Gate**:
-- rtl/*/*.sv exist and all lint-clean
+- the expanded `rtl/filelist_top.f` sources exist and all lint-clean
 - sim/*/tb_*.sv exist for all modules
 - sim/*/*_results.txt exist and all PASS
 - Basic integration smoke test PASS
@@ -179,7 +179,7 @@ All phases must enforce:
 ## Final Checklist
 
 - [ ] Prerequisites: all Phase 1-3 artifacts verified present
-- [ ] Phase 4 Stream A: rtl/*/*.sv exist, all lint-clean
+- [ ] Phase 4 Stream A: the expanded `rtl/filelist_top.f` sources exist, all lint-clean
 - [ ] Phase 4 Stream A: sim/*/tb_*.sv exist for all modules, unit tests all PASS
 - [ ] Phase 4 Stream B: SVA skeletons, CDC preliminary, TB skeletons exist
 - [ ] Phase 4: functional-completeness.md 100%, design-review.md PASS, lint-report.md zero errors

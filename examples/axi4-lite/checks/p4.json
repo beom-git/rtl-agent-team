@@ -24,7 +24,8 @@
       "verdict": "PASS",
       "basis": "Generic synthesis and structural check completed. Register lowering is expected.",
       "evidence": [
-        "results/synth.txt"
+        "results/synth.txt",
+        "docs/04_RTL/metadata/synthesis.json"
       ]
     },
     "unit-test-pass": {
@@ -86,5 +87,6 @@
         "rtl/filelist_top.f"
       ]
     }
-  }
+  },
+  "findings": []
 }

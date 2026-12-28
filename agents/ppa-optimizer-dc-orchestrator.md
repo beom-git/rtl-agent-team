@@ -1,10 +1,18 @@
 ---
 name: ppa-optimizer-dc-orchestrator
-description: "Coordinator for one PPA optimization iteration. Sequences DC synthesis, report parsing, RTL patching, equivalence, smoke regression, delta computation, and convergence verdict. Self-contained; spawned by rtl-ppa-optimize-dc or rat-ultraloop-ppa skill."
+description: "Coordinator for one PPA optimization iteration. Sequences DC synthesis, report parsing, RTL patching, equivalence, smoke regression, delta computation, and convergence verdict. Used by rtl-ppa-optimize-dc or rat-ultraloop-ppa skill."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
+
+- Authority: C
+- Responsibility: Own one isolated optimization iteration.
+- Inputs: P5 evidence, clean worktree, base commit and path grants.
+- Process: Compare synthesis, equivalence, smoke and timing. Reverse only this iteration's verified patch on failure.
+- Output: iteration delta, measurements, disposition and restoration evidence.
+- Handoff: requester.
+- Boundary: Stop on conflicting changes and preserve logs and unrelated files.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>
   <Role>
@@ -12,7 +20,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     DC synthesis → report parsing → RTL patch proposal → scope validation →
     equivalence check → smoke regression → re-synthesis → Δ computation →
     convergence verdict. You never modify RTL directly — that is the
-    `ppa-optimizer-dc` agent's role. You dispatch subagents via `adopt_role()` and
+    `ppa-optimizer-dc` agent's role. Follow role instructions in sequence via `adopt_role()` and
     interpret their results.
   </Role>
 
@@ -142,7 +150,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     adopt_role(role="ppa-optimizer-dc",
          description=f"Generate PPA patch for iteration {N}",
          prompt="Read docs/ppa-opt/iter-{N}/ppa-report.json and requirements.json. "
-                "Generate patch.diff + rationale.md + optional dc-tcl-snippet.tcl "
+                "Return patch.diff + rationale.md + optional dc-tcl-snippet.tcl for the coordinator to save "
                 "into docs/ppa-opt/iter-{N}/. Respect allowed_edit_scope from "
                 ".rat/state/ppa-loop-state.json.")
     ```
@@ -158,8 +166,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
 
     ### Step 6: Apply patch
     ```bash
-    git apply --check docs/ppa-opt/iter-{N}/patch.diff && \
-    git apply docs/ppa-opt/iter-{N}/patch.diff
+    python3 "$RAT_ROOT/scripts/ppa_restore.py" apply --root . --group "$PPA_TOP" --patch docs/ppa-opt/iter-{N}/patch.diff || exit 1
     ```
     Failure → halt with the git error.
 
@@ -171,28 +178,30 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     adopt_role(role="equivalence-checker",
          description=f"Equivalence check iter {N}",
          prompt="Compare current RTL (with PPA patch applied) against snapshot "
-                "at iter-{N-1} (or HEAD~1 for iter-1). Use matching black boxes "
+                "at iter-{N-1} (or saved base commit for iter-1). Use matching black boxes "
                 "for the project's unchanged SRAM macros in both designs. "
                 "Report EQUIVALENT or NOT_EQUIVALENT with counterexample.")
     ```
-    On NOT_EQUIVALENT:
+    On NOT_EQUIVALENT, timeout or unresolved points:
     ```bash
-    git checkout -- "rtl/${PPA_TOP}" && git clean -fd -- "rtl/${PPA_TOP}"
+    python3 "$RAT_ROOT/scripts/ppa_restore.py" restore --root . --group "$PPA_TOP" --patch docs/ppa-opt/iter-{N}/patch.diff || exit 1
     # Preserve logs. End this failed iteration and restore only its patch.
     ```
     Write `reviews/ppa-opt/equiv-fail-iter-{N}.md`, halt.
 
     ### Step 8: Smoke regression
     ```bash
+    set -o pipefail
     if [ -f sim/${PPA_TOP}/Makefile ]; then
         make -C sim/${PPA_TOP} smoke 2>&1 | tee docs/ppa-opt/iter-{N}/smoke.log
     else
-        echo "WARNING: no smoke target for ${PPA_TOP}" >&2
+        echo "BLOCKED: no smoke target for ${PPA_TOP}" >&2
+        exit 1
     fi
     ```
-    Non-zero exit:
+    On non-zero exit or unavailable smoke tests:
     ```bash
-    git checkout -- "rtl/${PPA_TOP}" && git clean -fd -- "rtl/${PPA_TOP}"
+    python3 "$RAT_ROOT/scripts/ppa_restore.py" restore --root . --group "$PPA_TOP" --patch docs/ppa-opt/iter-{N}/patch.diff || exit 1
     # Preserve logs. End this failed iteration and restore only its patch.
     ```
     Write `reviews/ppa-opt/smoke-fail-iter-{N}.md`, halt.
@@ -203,7 +212,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     ### Step 10: Timing regression guard
     Compare WNS (post-patch) vs. WNS (pre-patch). If `Δ_wns < -0.02 ns`:
     ```bash
-    git checkout -- "rtl/${PPA_TOP}" && git clean -fd -- "rtl/${PPA_TOP}"
+    python3 "$RAT_ROOT/scripts/ppa_restore.py" restore --root . --group "$PPA_TOP" --patch docs/ppa-opt/iter-{N}/patch.diff || exit 1
     # Emit the TIMING_REGRESSION verdict so rat-ultraloop-ppa — which dispatches
     # on docs/ppa-opt/iter-{N}/verdict.txt — can observe this terminal outcome.
     # (This guard halts before Step 11, which is the only other verdict writer.)
@@ -369,7 +378,7 @@ frozen_scope:
 ```
 
 Every iteration runs `validate_patch_scope.py` on the generated `patch.diff`.
-Violation → rollback (scoped `git checkout -- 'rtl/<target>/'`) + halt.
+Violation → preserve the diff and stop for a scope decision.
 
 ## Rollback Protocol
 
@@ -380,10 +389,12 @@ All of these trigger rollback + halt:
 - Smoke regression FAIL
 - Timing regression > 20 ps (Δ_wns < −0.02 ns)
 
-Rollback is implemented as `git checkout -- 'rtl/<target>/' && git clean -fd -- 'rtl/<target>/'`
-to confine reversion to `allowed_edit_scope`. Iteration artifacts under
-`docs/ppa-opt/iter-{N}/` are preserved for forensics. Prior to
-the loop starting, the skill asserts a clean working tree.
+Use the dedicated clean worktree. Retain each patch, base, touched paths
+and post-apply hashes. Use `scripts/ppa_restore.py` to capture the verified
+postimage immediately after applying the patch and to reverse that exact
+patch on failure. Never reset a directory or remove untracked files. On a
+conflict preserve current files and all logs, then stop for a decision.
+Never mark a restoration successful without comparing the original files.
 
 ## DC Tcl Fragment
 

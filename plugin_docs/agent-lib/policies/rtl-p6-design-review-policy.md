@@ -3,9 +3,9 @@
 
 ## Execution Rules
 
-- **Phase 5→6 Artifact Gate**: `reviews/phase-5-verify/final-compliance.md` must exist AND verdict=PASS
-- Wave 1 agents run in parallel; CC1 after Wave 1 complete
-- Wave 2 agents run in parallel AFTER CC1; CC2 after Wave 2 complete
+- **Phase 5→6 Artifact Gate**: `reviews/phase-5-verify/final-compliance.md` and `traceability-audit.md` must both pass. Check the current P5 review and reconcile each audit row against ACs, points and selected runs.
+- Wave 1 agents run in order; CC1 after Wave 1 complete
+- Wave 2 agents run in order AFTER CC1; CC2 after Wave 2 complete
 - **Document Splitting**: Design notes exceeding line limits are split (see splitting rules)
 - **PDF Generation**: `make pdf` in `reviews/phase-6-review/`
 - **Quality Gate**: All deliverables must exist AND pass quality checks
@@ -65,7 +65,7 @@
 | No contradictions | No conflicting statements | Resolve conflicts |
 | Diagram consistency | Each PNG matches the text, and the SVG sits beside it | Replace the mismatched figure |
 
-**CC log format** (appended to each corrected document):
+**CC log format** (separate reconciliation record, preserve all originals):
 ```markdown
 ## Consistency Check {N} Log
 - Date: YYYY-MM-DD
@@ -107,7 +107,7 @@ make check-deps # Verify required tools
 
 ## Final Checklist
 
-- [ ] Phase 5→6 Artifact Gate passed (final-compliance.md exists, verdict=PASS)?
+- [ ] Phase 5→6 Artifact Gate passed (current final compliance and AC traceability audit both PASS)?
 - [ ] reviews/phase-6-review/ directory created?
 - [ ] Wave 1 completed:
   - [ ] reviews/phase-6-review/code-review.md exists?
@@ -116,7 +116,7 @@ make check-deps # Verify required tools
   - [ ] Scoring alignment verified?
   - [ ] Terminology alignment verified?
   - [ ] Severity alignment verified?
-  - [ ] CC1 log appended to Wave 1 documents?
+  - [ ] CC1 recorded with both immutable review hashes?
 - [ ] Wave 2 completed:
   - [ ] reviews/phase-6-review/design-note*.md exists?
   - [ ] reviews/phase-6-review/improvements.md exists?
@@ -127,6 +127,6 @@ make check-deps # Verify required tools
   - [ ] Narrative coherence verified?
   - [ ] Traceability verified?
   - [ ] Completeness verified?
-  - [ ] CC2 log appended to all documents?
+  - [ ] CC2 recorded with all original document hashes?
 - [ ] All Phase 6 deliverables verified?
 - [ ] Summary report generated with key highlights?

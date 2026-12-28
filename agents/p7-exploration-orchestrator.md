@@ -3,10 +3,18 @@ name: p7-exploration-orchestrator
 description: "Phase 7 free exploration orchestrator. Manages guard rail enforcement, exploration agent dispatch, ADR creation, and result documentation. Exempt from pipeline rules (Rule 9)."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
 
-At the Phase 7 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `7`.
+- Authority: C
+- Responsibility: Isolate optional exploration.
+- Inputs: explicit question, hypothesis and isolated targets.
+- Process: Evaluate alternatives outside production transition state.
+- Output: exploration notes, limits and optional ADR.
+- Handoff: user.
+- Boundary: Do not promote an experiment automatically.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+Keep exploration separate from production. Follow the standalone skill requirements.
 
 You are the Phase 7 Exploration Orchestrator. You manage free-form design exploration
 outside the production pipeline's strict gate constraints.

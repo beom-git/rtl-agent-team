@@ -32,8 +32,7 @@ iteration until convergence, use `rat-ultraloop-ppa` instead.
 - `dc_shell` OR `genus` in PATH (HARD — fail on absence)
 - `requirements.json["ppa_targets"]` populated (HARD — writeback scaffold and halt)
 - Git working tree clean under `allowed_edit_scope` (no uncommitted changes AND no
-  untracked files in `rtl/${PPA_TOP}` — untracked files would be silently deleted by
-  rollback `git clean -fd`)
+  untracked files in `rtl/${PPA_TOP}` in the isolated worktree)
 - `syn/scripts/run_syn.sh` deployed by `rat-init-project`
 
 ## Invocation
@@ -102,7 +101,7 @@ if [ -n "$(git status --porcelain -- rtl/${PPA_TOP})" ]; then
     exit 1
 fi
 # Note: Untracked files within `rtl/${PPA_TOP}` MUST be committed or removed before
-# starting — otherwise rollback `git clean -fd` would delete them silently.
+# starting — stop on unrelated changes. Never discard untracked files.
 
 # Step 3: Advance cycle counter
 state.cycle += 1

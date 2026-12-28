@@ -3,7 +3,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import sys
 
 PLUGIN = Path(__file__).resolve().parents[2]
@@ -11,34 +10,13 @@ sys.path.insert(0, str(PLUGIN / 'scripts'))
 from document_paths import REGISTRY, metadata, phase_folder
 from verify_evidence import atomic_json, POINT_PLAN
 from gates.design_structure import structure_check
+from gates.documents import document_check
+from trace_audit import validate_audit
+from gates.verdicts import report_passes
 from gates.simulation_points import check_p3_criteria, simulation_point_checks
 
 P5_REPORT = 'reviews/phase-5-verify/final-compliance.md'
-VERDICT_FIELD = re.compile(r'(?i) {0,3}(?:[-*]\s+)?\**verdict\**\s*[:=]\s*\**(.*?)\**\s*')
-FENCE = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
-
-
-def p5_report_passes(path):
-    if not path.is_file():
-        return False
-    text = path.read_text(encoding='utf-8')
-    if text.strip().upper() == 'PASS':
-        return True
-    verdicts = []
-    fence = None
-    for line in text.splitlines():
-        marker = FENCE.match(line)
-        if fence:
-            if marker and marker[1].startswith(fence) and not marker[2].strip():
-                fence = None
-            continue
-        if marker:
-            fence = marker[1]
-            continue
-        field = VERDICT_FIELD.fullmatch(line)
-        if field:
-            verdicts.append(field[1].upper())
-    return verdicts == ['PASS']
+P5_AUDIT = 'reviews/phase-5-verify/traceability-audit.md'
 
 
 def settled_items(items):
@@ -123,14 +101,21 @@ def evaluate(root, phase, entry=False):
                 'simulation_runs' in json.loads(judgment_path.read_text()))
         except (OSError, ValueError, TypeError) as exc:
             check('P5 judgment', False, str(exc))
+    observations = []
     if needs_point_evidence:
-        checks.extend(simulation_point_checks(root))
+        checks.extend(simulation_point_checks(root, observations=observations))
     if phase == 6 or (phase == 5 and not entry):
         try:
-            check('P5 compliance', p5_report_passes(root / P5_REPORT), P5_REPORT)
+            check('P5 compliance', report_passes(root / P5_REPORT, allow_bare=True), P5_REPORT)
         except (OSError, ValueError) as exc:
             check('P5 compliance', False, str(exc))
+        try:
+            validate_audit(root, root / P5_AUDIT, observations)
+            check('P5 traceability audit', True, P5_AUDIT)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError) as exc:
+            check('P5 traceability audit', False, str(exc))
     if not entry:
+        checks.append(document_check(root, phase))
         checks.append(structure_check(root, phase, checks))
     return {'schema_version':1,'phase':phase,'scope':'entry' if entry else 'handoff',
             'verdict':'PASS' if all(c['passed'] for c in checks) else 'FAIL','checks':checks}

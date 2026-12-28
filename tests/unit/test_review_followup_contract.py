@@ -19,6 +19,12 @@ def test_review_followup_contract(tmp_path: Path) -> None:
     role.parent.mkdir()
     role.write_text('---\nname: fixture\ndescription: "Test role"\n---\nTest scope.\n')
     assert subprocess.run([sys.executable, str(fixture), "--check"]).returncode == 1
+    original = role.read_text()
+    for invalid in ['', '- Authority: R\n- Authority: W\n', '- Authority: X\n']:
+        role.write_text(original + invalid)
+        assert subprocess.run([sys.executable, str(fixture)]).returncode != 0
+    role.write_text(original + '- Authority: R\n')
+    assert subprocess.run([sys.executable, str(fixture), "--check"]).returncode == 1
     subprocess.run([sys.executable, str(fixture)], check=True)
     subprocess.run([sys.executable, str(fixture), "--check"], check=True)
 

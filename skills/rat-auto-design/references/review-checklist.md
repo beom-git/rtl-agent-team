@@ -8,7 +8,7 @@ Use this index to locate evidence applicable to the design. Each phase owner val
 ## Phase 2: Architecture
 - [ ] `reviews/phase-2-architecture/architecture-review.md` (one review; open items named)
 - [ ] `reviews/phase-2-architecture/feature-coverage.md`
-- [ ] `reviews/phase-2-architecture/architecture-diagram.md` (Mermaid block diagram)
+- [ ] Diagram embedded or linked in ARCH or architecture.md
 
 ## Phase 3: μArch
 - [ ] `reviews/phase-3-uarch/uarch-review.md` (one review; open items named)

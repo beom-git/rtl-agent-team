@@ -97,7 +97,7 @@ frozen_scope:
 ```
 
 Every iteration runs `validate_patch_scope.py` on the generated `patch.diff`.
-Violation → rollback (scoped `git checkout -- 'rtl/<target>/'`) + halt.
+Violation → preserve the diff and stop for a scope decision.
 
 ## Rollback Protocol
 
@@ -108,10 +108,12 @@ All of these trigger rollback + halt:
 - Smoke regression FAIL
 - Timing regression > 20 ps (Δ_wns < −0.02 ns)
 
-Rollback is implemented as `git checkout -- 'rtl/<target>/' && git clean -fd -- 'rtl/<target>/'`
-to confine reversion to `allowed_edit_scope`. Iteration artifacts under
-`docs/ppa-opt/iter-{N}/` are preserved for forensics. Prior to
-the loop starting, the skill asserts a clean working tree.
+Use the dedicated clean worktree. Retain each patch, base, touched paths
+and post-apply hashes. Use `scripts/ppa_restore.py` to capture the verified
+postimage immediately after applying the patch and to reverse that exact
+patch on failure. Never reset a directory or remove untracked files. On a
+conflict preserve current files and all logs, then stop for a decision.
+Never mark a restoration successful without comparing the original files.
 
 ## DC Tcl Fragment
 

@@ -3,13 +3,23 @@ name: p5a-functional-closure-orchestrator
 description: "Phase 5A functional closure orchestrator. Executes deep hierarchy-level functional verification, coverage closure, and requirement traceability gates."
 ---
 
+## Role contract
+
+- Authority: C
+- Responsibility: Own functional closure.
+- Inputs: functional criteria, regression results, model observations and exclusions.
+- Process: Apply the same functional checks as the integrated verification phase.
+- Output: P5A state, evidence and shortfalls.
+- Handoff: p5-verify-orchestrator, p5b-silicon-validation-orchestrator.
+- Boundary: Return missing tests or bins for closure.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-At the Phase 5A handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `5a`.
+
+Follow `runtime/phase-dispatch.md`. Bind one mandatory review for the current inputs and run the applicable verify_gate.py checks before completion.
 
 You are the Phase 5A Functional Closure Orchestrator.
 
@@ -73,10 +83,12 @@ PASS when:
 - Record the selected run IDs in `docs/05_DV/metadata/judgment.json` and pass `python3 {rat_root}/scripts/gates/simulation_points.py --root <project>`.
 - Coverage targets meet project threshold
 - Requirement traceability matrix is complete
+- Save the current AC tracker per docs-guide.md. Set functional_pass, coverage_pass and traceability_pass in gates.p5a_exit to true only after each check passes. Finalize the state file before binding this review.
 - Set `gates.p5a_exit.verdict = "pass"` and `status = "completed"`.
 
 If FAIL:
 - Target missing observations with stimulus. Resolve an unclear oracle against its source. Return to P4 when the measured failure identifies an RTL defect.
+- Save the current AC tracker per docs-guide.md. Set functional_pass, coverage_pass and traceability_pass in gates.p5a_exit to true only after each check passes. Finalize the state file before binding this review.
 - Set `gates.p5a_exit.verdict = "fail"` and `status = "blocked"`.
 - Persist terminal verdict in `.rat/state/p5a-state.json`.
 

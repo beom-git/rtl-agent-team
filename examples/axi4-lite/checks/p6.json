@@ -17,7 +17,8 @@
       "evidence": [
         "reviews/phase-6-review/code-review.md",
         "reviews/phase-6-review/design-review.md",
-        "reviews/phase-6-review/improvements.md"
+        "reviews/phase-6-review/improvements.md",
+        "docs/06_REVIEW/metadata/consistency.json"
       ]
     },
     "hierarchy-consistency": {
@@ -27,5 +28,6 @@
         "reviews/phase-6-review/design-review.md"
       ]
     }
-  }
+  },
+  "findings": []
 }

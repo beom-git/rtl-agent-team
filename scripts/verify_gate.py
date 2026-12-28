@@ -7,6 +7,7 @@ from coverage_approval import exclusion_set
 from gates.p6_cascade import check_p6
 from gates.phase_gate import evaluate
 from gates.design_structure import structure_check
+from gates.documents import check_tracker
 from gates.rtl_verification import verify
 from gates.skill_completion import CRITERIA, PIPELINE, REGISTRY, check_review, load
 from gates.simulation_points import simulation_point_checks
@@ -26,6 +27,8 @@ def coverage(root):
 def phase_checks(root, number, entry=False):
     checks = evaluate(root, number, entry=True)['checks']
     if entry:
+        if number == 6:
+            checks.extend(check_review(root, PIPELINE[4]))
         return checks
     checks.extend(evaluate(root, number)['checks'])
     checks.extend(check_review(root, PIPELINE[number - 1]))
@@ -52,6 +55,11 @@ def skill_checks(root, skill):
     if phase == 5:
         checks.append(coverage(root))
     if skill in ('rtl-p5a-functional-closure', 'rtl-p5b-silicon-validation'):
+        try:
+            check_tracker(root)
+            checks.append({'check': 'P5 AC closure', 'passed': True})
+        except (OSError, ValueError, TypeError, AttributeError, KeyError) as exc:
+            checks.append({'check': 'P5 AC closure', 'passed': False, 'reason': str(exc)})
         checks.extend(simulation_point_checks(root))
         checks.append(structure_check(root, 5, checks))
     if skill == 'rtl-p5b-silicon-validation':

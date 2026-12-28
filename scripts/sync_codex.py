@@ -1,6 +1,7 @@
 """Generate native project discovery files from the canonical RAT roles and skills."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,10 @@ def definitions():
             if kind == 'agent':
                 text = location + 'Follow the role in this session. Return the requested artifacts, evidence and open issues.'
                 data = {'name': name, 'description': description, 'developer_instructions': text}
-                if 'Read-only role.' in body:
+                authority = re.findall(r"^- Authority: ([CRPEW])$", body, re.M)
+                if len(authority) != 1 or len(re.findall(r"^- Authority:", body, re.M)) != 1:
+                    raise ValueError(f"{name}: expected one explicit authority")
+                if authority == ["R"]:
                     data['sandbox_mode'] = 'read-only'
                 yield Path('.codex/agents', name + '.toml'), ''.join(
                     f'{key} = {json.dumps(value, ensure_ascii=False)}\n' for key, value in data.items())

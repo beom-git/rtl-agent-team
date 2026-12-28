@@ -310,12 +310,15 @@ def test_p5_handoff_needs_measured_points_even_with_a_passing_report(tmp_path):
     report = tmp_path / "reviews/phase-5-verify/final-compliance.md"
     report.parent.mkdir(parents=True)
     report.write_text("Verdict: PASS")
+    from tests.unit.test_v2_handoff import setup_trace_audit
+    setup_trace_audit(tmp_path)
     judgment = tmp_path / "docs/05_DV/metadata/judgment.json"
     judgment.parent.mkdir(parents=True)
     summary = {"confidence": "high", "material_ambiguities": [],
                "verification_items": [{"id": "clip.compare", "requirement": "REQ-F-001",
                                        "expected_result": "output clamps to 255"}]}
     judgment.write_text(json.dumps(summary))
+    (judgment.parent.parent / "CHIP_DV_v1.0.md").write_text("Check the clamp against 255.")
     gate = ("gates/phase_gate.py", "--root", tmp_path, "--phase")
     assert cli(*gate, 5).returncode != 0
     plan(tmp_path, point("clip.compare", "scoreboard"))
@@ -326,3 +329,63 @@ def test_p5_handoff_needs_measured_points_even_with_a_passing_report(tmp_path):
     assert cli(*gate, 6, "--entry").returncode == 0
     (tmp_path / "sim/verification-points.json").unlink()
     assert cli(*gate, 6, "--entry").returncode != 0
+
+
+def test_audit_reconstructs_selected_runs_and_point_counts(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO_ROOT / 'scripts'))
+    from gates.phase_gate import evaluate
+    from tests.structure_fixture import put
+    item = point('clip.compare', 'scoreboard', requirement='AC1')
+    plan(tmp_path, item)
+    put(tmp_path, 'docs/03_uARCH/metadata/iron-requirements.json',
+        [dict(id='R1', acceptance_criteria=[dict(ac_id='AC1', test_method='scoreboard')])])
+    put(tmp_path, 'docs/05_DV/metadata/verification-tracker.json',
+        [dict(status='PASS', req_ids=['R1'], ac_ids=['AC1'])])
+    put(tmp_path, 'reviews/phase-5-verify/final-compliance.md', 'Verdict: PASS')
+    keys = [run_record(tmp_path, 'run'+str(n), f'RAT_CHECK_POINT clip.compare {n} 0') for n in (3, 7)]
+    judgment = 'docs/05_DV/metadata/judgment.json'
+    put(tmp_path, judgment, dict(simulation_runs=keys, verification_items=[item]))
+    result = cli('trace_audit.py', '--root', tmp_path)
+    assert result.returncode == 0, result.stderr
+    body = 'Verdict: PASS\n' + result.stdout
+    first = f'| AC1 | clip.compare | {keys[0]} | 3 | 0 |'
+    assert first in body
+
+    def passes(text):
+        put(tmp_path, 'reviews/phase-5-verify/traceability-audit.md', text)
+        return evaluate(tmp_path, 6, entry=True)['verdict'] == 'PASS'
+
+    assert passes(body)
+    for replacement in ['', first + '\n' + first, '<!-- ' + first + ' -->',
+                        '```\n' + first + '\n```', first.replace('clip.compare', 'other'),
+                        first.replace(keys[0], 'other'), first.replace('3 | 0 |', '7 | 0 |'),
+                        first.replace('3 | 0 |', '3 | 1 |')]:
+        assert not passes(body.replace(first, replacement)), replacement
+    put(tmp_path, judgment, dict(simulation_runs=keys, verification_items=[dict(item, expected_result='wrong')]))
+    assert not passes(body)
+
+
+def test_retest_binds_to_runner_and_current_point(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO_ROOT / 'scripts'))
+    from gates.findings import check_retest
+    from gates.skill_completion import evidence_file
+    from tests.structure_fixture import put
+    from verify_evidence import digest
+    plan(tmp_path, point('clip.compare', 'scoreboard'))
+    run = run_record(tmp_path, 'test', 'RAT_CHECK_POINT clip.compare 3 0')
+    log = 'sim/test/runtime.log'
+    claim = dict(id='F1', point_id='clip.compare', failed_run_id='prior',
+                 change_revision='v2', retest='result.json', evidence=[log, 'result.json'])
+    result = dict(finding_id='F1', point_id='clip.compare', revision='v2', run_id=run,
+                  kind='measurement', exit_code=0, log=log, sha256=digest(tmp_path/log),
+                  comparisons=3, mismatches=0, verdict='PASS')
+    put(tmp_path, 'result.json', result)
+    assert check_retest(tmp_path, claim, 'v2', evidence_file) == (run, log)
+    for delta in [dict(run_id='unknown'), dict(point_id='other'), dict(comparisons=7)]:
+        put(tmp_path, 'result.json', dict(result, **delta))
+        with pytest.raises(ValueError):
+            check_retest(tmp_path, claim, 'v2', evidence_file)
+    put(tmp_path, 'result.json', result)
+    plan(tmp_path, point('clip.compare', 'scoreboard', expected_result='changed expectation'))
+    with pytest.raises(ValueError):
+        check_retest(tmp_path, claim, 'v2', evidence_file)

@@ -3,8 +3,16 @@ name: constraint-writer
 description: "SDC/XDC constraint auto-generation from RTL analysis. Defines clocks, false paths, multicycle paths, and I/O timing constraints."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
+
+- Authority: W
+- Responsibility: Implement timing constraints.
+- Inputs: approved clocks, IO timing and justified exceptions.
+- Process: Translate to the selected constraint language and check applied endpoints.
+- Output: SDC or XDC, exception rationale and coverage.
+- Handoff: p5b-silicon-validation-orchestrator, p5s-cdc-orchestrator, synthesis-reviewer.
+- Boundary: Hold undocumented exceptions.
+- Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>
   <Role>

@@ -173,8 +173,7 @@ def verify_design(n):
         stage('rtl')
         stage('sim')
         run('verilator', '--lint-only', '-Wall', '-f', 'rtl/filelist_top.f', log='results/lint.txt')
-        run('yosys', '-Q', '-p', 'read_verilog -sv rtl/axi_lite_top_pkg.sv rtl/axi_lite_regs/axi_lite_regs.sv rtl/axi_lite_top_wrapper.sv; synth -top axi_lite_top_wrapper; '
-            'check -assert; stat', log='results/synth.txt')
+        cli('run_synthesis', '--log', 'results/synth.txt', '--', 'yosys')
         run('gcc', '-std=c11', '-fPIC', '-shared', 'refc/regs.c', '-o', 'build/libregs.so')
         save('sim/axi_unit_results.json', simulate([7], False))
         gate('p4-rtl', '--rtl')
@@ -201,6 +200,8 @@ def verify_design(n):
              simulation_runs=[r['run_id'] for r in report['runs']],
              verification_items=[{k: p[k] for k in ('id', 'requirement', 'expected_result')} for p in points]))
         gate('p5-rtl', '--rtl')
+        audit = Path('reviews/phase-5-verify/traceability-audit.md')
+        audit.write_text(audit.read_text().rstrip() + '\n\n## Selected runs\n\n' + cli('trace_audit'))
 
 
 def main():

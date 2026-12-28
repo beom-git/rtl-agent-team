@@ -1,7 +1,18 @@
 ---
 name: autopilot-orchestrator
-description: "Full RTL design pipeline orchestrator. Manages 6-phase flow with dual-layer phase gates, parallel agent execution, feedback loops, and resumability. Spawns specialist agents for each phase and enforces quality gates between phases."
+description: "Full RTL design pipeline orchestrator. Manages 6-phase flow with dual-layer phase gates, ordered role execution, feedback loops, and resumability. Applies specialist roles for each phase and enforces quality gates between phases."
 ---
+
+## Role contract
+
+- Authority: C
+- Responsibility: Sequence P1–P6 and resume safely.
+- Inputs: request, checkpoint, gate counters and bound reviews.
+- Process: Recheck the earliest invalid phase with pipeline.py. Advance only through its locked transition.
+- Output: phase, evidence, outstanding decisions and next owner.
+- Handoff: user.
+- Boundary: Never reset the repair budget on resume.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Follow runtime/phase-dispatch.md. Run each phase owner from phase-registry.json sequentially. Keep the original request, evidence paths and decisions in the project. Use pipeline.py for every transition.
 

@@ -1,33 +1,9 @@
 # Block-Parallel Interface Policy
 
-## Interface File Naming Convention
-
-All cross-block interfaces live in dedicated directories:
-
-```
-rtl/intf/{src}_{dst}_if.sv    # Per-interface SystemVerilog interface definition
-rtl/pkg/codec_if_pkg.sv       # Shared types, parameters, enums for all interfaces
-```
-
-Interface files use the naming pattern `{source-block}_{destination-block}_if.sv`.
-The package file `codec_if_pkg.sv` defines all shared types referenced by interfaces.
-
-## Cross-Block Interface Inventory (7 Frozen Cross-Block Interfaces)
-
-The following 7 interface files are frozen at Phase 2 exit and shared across blocks:
-
-| File | Source | Destination | Purpose |
-|------|--------|-------------|---------|
-| `rtl/intf/entropy_tq_if.sv` | entropy | tq | Entropy-decoded coefficients to transform/quant |
-| `rtl/intf/me_mc_if.sv` | me | mc | Motion vectors from estimation to compensation |
-| `rtl/intf/mc_recon_if.sv` | mc | recon | Compensated prediction to reconstruction |
-| `rtl/intf/intra_recon_if.sv` | intra | recon | Intra prediction to reconstruction |
-| `rtl/intf/filter_dpb_if.sv` | filter | dpb | Filtered frames to decoded picture buffer |
-| `rtl/intf/dpb_me_if.sv` | dpb | me | Reference frames from DPB to motion estimation |
-| `rtl/intf/dpb_mc_if.sv` | dpb | mc | Reference frames from DPB to motion compensation |
-
-**NOTE**: `recon_filter_if.sv` is filter-internal (not frozen). Defined inside `rtl/filter/` during Phase 4.
-Reconstruction-to-filter is an internal interface within the filter block/worktree, not a cross-block boundary.
+Use the approved P3 module and model contracts. Freeze actual interfaces,
+`rtl/<ip>_top_pkg.sv`, `rtl/<ip>_top_wrapper.sv`, shared source lists and
+model bindings before splitting the approved work. Follow runtime/block-handoff.md.
+Use interface files only where the selected design defines them.
 
 ## Timing Contract Format
 
@@ -47,47 +23,17 @@ Timing contracts are authored during Phase 3 (uArch) and locked before Phase 4.
 Any timing contract change during Phase 4 requires coordinator approval and
 re-verification of both source and destination blocks.
 
-## Phase 2 Interface Freeze Criteria
+## Freeze verification
 
-### Frozen Artifacts
-
-The following directories are frozen at Phase 2 exit:
-
-| Directory | Contents | Freeze Scope |
-|-----------|----------|--------------|
-| `rtl/pkg/` | `codec_if_pkg.sv` — shared types and parameters | Full freeze |
-| `rtl/intf/` | All 7 `*_if.sv` files listed above | Full freeze |
-
-### Hash Verification Method
-
-The freeze hash is stored in `.rat/state/design-freeze.json` (created by the
-`rtl-p4-block-parallel` skill before parallel work begins). This file contains a `frozen_hash`
-computed over `rtl/pkg/`, `rtl/intf/`, and `docs/03_uARCH/`.
-
-At each merge point during Phase 4 block-parallel execution, verify the freeze:
-
-```bash
-# Recompute current hash and compare against design-freeze.json's frozen_hash
-current_hash=$(find rtl/pkg/ rtl/intf/ docs/03_uARCH/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1)
-stored_hash=$(python3 -c "import json; print(json.load(open('.rat/state/design-freeze.json'))['frozen_hash'])")
-[ "$current_hash" = "$stored_hash" ] || echo "FREEZE VIOLATION: hash mismatch"
-```
-
-If hash mismatch, the merge MUST be rejected. The block worker that needs an
-interface change must report to the coordinator, who escalates to the user.
-
-### Freeze Violation Protocol
-
-1. Block worker detects need for interface change
-4. Leader asks user for approval via `ask the user`
-5. If approved: update interface, regenerate freeze manifest, notify ALL blocks
-6. If rejected: worker must adapt implementation to existing interface
+Compare the grant and hashes before and after work and at every merge.
+On any mismatch hold affected blocks, preserve the diff and request a change
+decision. On approval regenerate the baseline and reverify both sides.
 
 ## Handshake Protocols
 
 ### Valid/Ready Protocol
 
-All cross-block interfaces use the valid/ready handshake:
+Where the approved protocol uses valid/ready:
 
 ```
 - Source asserts `valid` when data is available
@@ -102,7 +48,7 @@ All cross-block interfaces use the valid/ready handshake:
 - Destination MAY deassert `ready` at any time to apply backpressure
 - Source MUST respect backpressure — no data loss on ready deassertion
 - Maximum backpressure duration is specified per-interface in the timing contract
-- If backpressure exceeds the specified maximum, the upstream block raises an error flag
+- If backpressure exceeds the specified maximum, report a contract violation and apply the specified response
 
 ### Multi-Beat Transfers
 
@@ -112,5 +58,5 @@ For interfaces carrying multi-beat data (e.g., coefficient blocks, pixel rows):
 - `valid` asserts on first beat, stays high until last beat
 - `last` signal indicates final beat of the transfer
 - `ready` can deassert between beats (stall mid-transfer is allowed)
-- Transfer length is fixed per interface (defined in codec_if_pkg.sv)
+- Transfer length is fixed per interface (as defined by the P3 contract)
 ```

@@ -75,7 +75,7 @@ def check_p3_criteria(root, plan):
             if not isinstance(ac, dict) or ac.get("verifiable") is False:
                 continue
             method = ac.get("test_method")
-            if method not in ("assertion", "cocotb", "coverpoint"):
+            if method not in ("assertion", "cocotb", "coverpoint", "scoreboard"):
                 continue
             ac_id = ac.get("ac_id")
             if not isinstance(ac_id, str) or not ac_id.strip():
@@ -91,8 +91,9 @@ def check_p3_criteria(root, plan):
         raise ValueError(", ".join(gaps))
 
 
-def runtime_evidence(root):
-    selected = json_object(metadata(root, 5, 'judgment.json')).get("simulation_runs")
+def runtime_evidence(root, selected=None):
+    if selected is None:
+        selected = json_object(metadata(root, 5, 'judgment.json')).get("simulation_runs")
     if (not isinstance(selected, list) or not selected
             or not all(isinstance(key, str) and key.strip() for key in selected)
             or len(set(selected)) != len(selected)):
@@ -150,7 +151,7 @@ def runtime_evidence(root):
             compiled = {root / name for name in sources}
             fingerprints = {name: value for name, value in fingerprints.items()
                             if required.get(name, set()) <= compiled}
-        yield log, fingerprints, recorded_seed_sizes(log, expected, record)
+        yield key, log, fingerprints, recorded_seed_sizes(log, expected, record)
     _, _, failures = assess_records(selected_hdl, runs)
     if failures:
         raise ValueError(f"unresolved failing simulations: {failed_case_labels(failures)}")
@@ -224,7 +225,7 @@ def count_seed(stream, size, path, plan, counts):
         raise ValueError(f"{path}: missing RAT_COV_END")
 
 
-def simulation_point_checks(root, plan_only=False):
+def simulation_point_checks(root, plan_only=False, observations=None):
     label = "simulation point plan"
     try:
         root = Path(root).resolve()
@@ -236,11 +237,16 @@ def simulation_point_checks(root, plan_only=False):
             return [{"check": label, "passed": True, "reason": f"{len(plan)} points"}]
         label = "simulation point evidence"
         counts = Counter()
-        for log, recorded, sizes in runtime_evidence(root):
+        for run_id, log, recorded, sizes in runtime_evidence(root):
             current = {name: plan[name] for name in plan if recorded.get(name) == fingerprints[name]}
+            measured = Counter()
             with log.open("rb") as stream:
                 for size in sizes:
-                    count_seed(stream, size, log, current, counts)
+                    count_seed(stream, size, log, current, measured)
+            counts.update(measured)
+            if observations is not None:
+                for name, value in measured.items():
+                    observations.append((plan[name]["requirement"], name, run_id, value))
         checks = []
         for name, point in plan.items():
             minimum = point.get("minimum_hits", 1)

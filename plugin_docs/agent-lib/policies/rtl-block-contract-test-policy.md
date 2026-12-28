@@ -17,8 +17,8 @@ sim/{block}/contract/
 
 Verifies that the block's ports conform to the frozen interface definitions:
 
-- Port names match `rtl/intf/*_if.sv` signal names
-- Port widths match `rtl/pkg/codec_if_pkg.sv` type definitions
+- Port names match the frozen P3 plan and active source list signal names
+- Port widths match `rtl/<ip>_top_pkg.sv` type definitions
 - Valid/ready handshake protocol compliance (no valid drop, data stability)
 - Multi-beat transfer length matches interface specification
 - All required interface signals are connected (no dangling ports)
@@ -61,25 +61,11 @@ When merging a block into the integrated trunk, execute tests in this order:
    ```
    Uses real upstream block (already merged) + stubs for not-yet-merged downstream blocks.
 
-### Upstream-First Merge Sequence
+### Integration order
 
-Blocks merge in dependency order — upstream blocks first:
-
-```
-1. entropy   (no upstream dependency — merges first)
-2. tq        (depends on: entropy)
-3. me        (depends on: dpb for references, but dpb merges later — use dpb_stub)
-4. mc        (depends on: me, dpb — use dpb_stub)
-5. intra     (depends on: none for merge — reconstruction is downstream)
-6. filter    (depends on: reconstruction output)
-```
-
-**Rationale**: Upstream-first ensures that when a block merges, its upstream
-dependencies are already real (not stubs), providing higher-fidelity integration tests.
-
-**Exception**: `me` and `mc` depend on `dpb` for reference frames, but `dpb` is a
-downstream consumer of `filter`. Use `dpb_stub.sv` for `me`/`mc` merge tests, then
-re-run integration tests after `dpb` merges.
+Use the actual P3 dependency graph. Resolve cycles by a documented stub
+contract and recheck each replaced stub against its real implementation.
+Record all affected consumers. See runtime/block-handoff.md.
 
 ## PASS/FAIL Criteria
 

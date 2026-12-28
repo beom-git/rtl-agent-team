@@ -4,6 +4,33 @@ Use English for framework instructions and reusable prompts. Respond in the user
 Answer factual questions directly from relevant sources. For design work select the most
 specific skill below. Preserve the user's selected simulator, scope and constraints.
 
+## Framework development and agent evaluation
+
+When improving this framework, the development target is agent behavior.
+Use IP designs such as UART and AXI4-Lite as test cases. Keep their protocol,
+register map, module choices and parameters local to the case. Derive general
+rules from the responsibility being tested. This scope applies to framework
+evaluation only. For a user IP project, follow that project's specification.
+
+Store development plans, task lists, temporary builds, run logs, evaluation
+responses and one-off reports outside the framework checkout. Commit reusable
+tests, fixtures and documentation needed to reproduce or operate the framework.
+
+Define the expected decision or artifact and its owning role before a run.
+Keep the original input and first failure. Trace the gap to the role, skill,
+handoff, review or gate responsible. Correct that source and add a regression.
+Repeat from the same inputs in a clean project, then check a contrasting case
+for unintended assumptions. Report untested claims explicitly. A repaired
+example or a successful replay alone cannot demonstrate improved agent behavior.
+See `evals/README.md` in the framework source checkout for the evaluation procedure.
+
+## Role boundaries
+
+Read `runtime/role-contract.md` and the assigned role contract before work.
+The declared authority takes precedence over example commands and paths.
+Persist returned proposals and reviews as the caller. Never overwrite the
+reviewer's verdict. Select specialist advice using `runtime/block-handoff.md`.
+
 ## Mandatory execution contract
 
 - The project root owns specs, sources, rat_config.json, docs, reviews and .rat/state.
@@ -130,7 +157,7 @@ Never include .rat state, machine configuration or private reports in packages.
 | "uarch to verify", "implement and verify", "Phase 4-5", "RTL from uarch" | `$rat-p4p5-impl-verify` | Action Skill |
 | "RD eval", "BD-PSNR", "BD-rate", "codec quality", "algorithm quality evaluation" | `$codec-rd-eval` | Action Skill |
 | "decoder conformance", "conformance stream", "conformance test", "decoder verify" | `$codec-conformance-eval` | Action Skill |
-| **--- Coding Conventions (loaded via writer-agent `skills:` frontmatter) ---** | | |
+| **--- Coding Conventions (load the named convention skills in the writer role) ---** | | |
 | `.sv`, `.svh`, `.v`, `.vh` RTL code generation | `systemverilog` (agent-loaded: rtl-coder, testbench-dev, ppa-optimizer-dc) | Convention |
 | `.sv`, `.sva` (SVA, assertion, bind), formal assertion | `systemverilog-assertion` (agent-loaded: sva-extractor, protocol-checker, testbench-dev) | Convention |
 | UVM testbench, agent, sequence generation | `uvm` (agent-loaded: testbench-dev) | Convention |

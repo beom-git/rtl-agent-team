@@ -3,10 +3,18 @@ name: dse-orchestrator
 description: "Run one Phase 1–3 design exploration trial, from algorithm selection through μArch, reference model and BFM."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
 
-Forward the run-scoped Codex review choice to each delegated phase. At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`.
+- Authority: C
+- Responsibility: Evaluate one design alternative.
+- Inputs: trial ID, fixed goals, inputs and comparison window.
+- Process: Isolate trial state and compare candidates under identical workloads and review rules.
+- Output: trial-specific measurements, decision and limitations.
+- Handoff: user.
+- Boundary: Do not rank unequal runs.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
@@ -28,13 +36,13 @@ requested new trial in its isolated worktree. Record `trial`, `phase`,
 `sub_phase`, `pipeline_scope: dse-phase-1-to-3` and `input_mode` (transform an
 existing functional C model, or create one). For an alternative, use the
 baseline artifacts and start at the first step affected by the requested change.
-Keep `review_scope` and completed phase reviews in the trial state. Reuse gate
+Keep completed phase reviews in the trial state. Reuse gate
 and review evidence only for inputs that still match.
 
 ## Phase 1 · Requirements and algorithm
 
 Delegate requirements extraction to `spec-analyst` and algorithm
-evaluation to `vcodec-chief-standard-expert`. Record a fitting
+evaluation to the applicable expert per runtime/block-handoff.md. Record a fitting
 algorithm for each major block and compare other viable alternatives using the
 metrics relevant to the requirements. Record the selection and its basis in
 `docs/decisions/ADR-001-algorithm-selection.md`.
@@ -43,8 +51,7 @@ Have `spec-analyst` record requirements clarity in
 `docs/01_SPEC/ambiguity-assessment.md` and the gate verdict in
 `reviews/phase-1-research/research-review.md`. Have
 `arch-designer` check RTL feasibility.
-At the P1 handoff, use the embedded gate and the P1 decision in
-`review_scope`. If enabled, invoke `rtl-self-review` once for
+At the P1 handoff, apply the mandatory gate and invoke `rtl-self-review` once for
 phase 1 with the trial root and P1 artifact paths. Keep its report with the
 phase results. P2 and P3 own their respective reviews.
 
@@ -59,7 +66,7 @@ pipeline constraints where applicable. Record the choice in
 adopt_role(role="p2-arch-orchestrator",
      prompt=f"PROJECT_ROOT={trial_root}\nRefine the selected architecture from P1 and architecture-candidates.md. "
             f"Reference model mode: {input_mode}. In transform mode, verify bitexact equivalence against the original on shared inputs. "
-            f"Review scope: {review_scope}.")
+            f"Bind the required review.")
 ```
 
 ## Phase 3 · Microarchitecture and BFM
@@ -67,7 +74,7 @@ adopt_role(role="p2-arch-orchestrator",
 ```python
 adopt_role(role="p3-uarch-orchestrator",
      prompt=f"PROJECT_ROOT={trial_root}\nProduce the Phase 3 μArch and C/SystemC BFM from the selected architecture and P1/P2 iron. "
-            f"Compare the BFM against the C reference and prepare the Phase 4 DPI bridge template. Review scope: {review_scope}.")
+            f"Compare the BFM against the C reference and prepare the Phase 4 DPI bridge template.")
 ```
 
 For each completed phase, retain its summary and actual gate evidence. Report

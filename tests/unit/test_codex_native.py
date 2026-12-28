@@ -1,4 +1,5 @@
 """Contracts for native role discovery, lifecycle, resume, review and distribution."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -105,10 +106,13 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
     setup_p1(root)
     judgment = {'confidence': 'high', 'material_ambiguities': []}
     for n, name in enumerate(PIPELINE, 1):
+        if n > 1:
+            folder = REGISTRY['documentation'][str(n)]['directory']
+            write(root, f"docs/{folder}/CHIP_{folder[3:]}_v1.0.md", 'Clamp at 255 for REQ-F-001.')
         if n == 2:
             architecture(root)
             plan(root, point('clip.compare', 'scoreboard'))
-            write(root, 'docs/02_ARCH/architecture.md', 'Compare, saturate.')
+            write(root, 'docs/02_ARCH/architecture.md', 'Compare, saturate.\n```mermaid\nflowchart LR\n A --> B\n```')
             write(root, 'reviews/phase-2-architecture/architecture-review.md', 'Verdict: PASS')
         if n in (2, 3):
             prefix = 'docs/02_ARCH/metadata/' if n == 2 else 'docs/03_uARCH/metadata/'
@@ -118,9 +122,13 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
         if n == 3:
             partition(root)
             write(root, 'bfm/clip.cpp', 'int clip(int x){return x > 255 ? 255 : x;}')
-            write(root, 'docs/03_uARCH/modules/clip.md', 'Clamp at 255')
+            write(root, 'docs/03_uARCH/modules/clip_limit.md', 'REQ-F-001 Clamp at 255')
         if n == 4:
             implement(root)
+            invoke_synth = cli('run_synthesis.py', '--root', root, '--log', 'results/synthesis.log',
+                               '--', sys.executable, '-c',
+                               'print("RAT_SYNTH_STAGE synthesis PASS\\nRAT_SYNTH_STAGE check PASS\\nRAT_SYNTH_TOP clip_top_wrapper\\nRAT_SYNTH_MODULE clip_limit")')
+            assert invoke_synth.returncode == 0, invoke_synth.stderr
             for item in REGISTRY['handoff_artifacts']['4'][2:]:
                 write(root, item, 'Fixture scope')
             write(root, 'sim/clip_unit_results.json', {
@@ -140,9 +148,14 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
             write(root, 'docs/05_DV/metadata/judgment.json', dict(judgment, simulation_runs=[run.stem],
                   verification_items=[{'id': 'clip.compare', 'requirement': 'REQ-F-001', 'expected_result': '255'}]))
             write(root, 'reviews/phase-5-verify/final-compliance.md', 'Verdict: PASS')
+            write(root, 'reviews/phase-5-verify/traceability-audit.md', 'Verdict: PASS')
         if n == 6:
             for pattern in REGISTRY['handoff_artifacts']['6']:
                 write(root, pattern.replace('*', ''), 'Verdict: PASS')
+            cc = {'verdict': 'PASS', 'basis': 'Same clamp limit', 'blocking': []}
+            write(root, 'docs/06_REVIEW/metadata/consistency.json', {
+                'cc1': cc, 'cc2': cc, 'sources': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                   for p in (root/'reviews/phase-6-review').glob('*.md')}})
         if n != 1:
             review(root, name)
         invoke(root, 'verify_gate', '--phase', str(n), '--handoff')
@@ -271,7 +284,7 @@ def test_old_phase_files_cannot_satisfy_handoff(tmp_project):
 def test_document_revision_and_metadata_location(tmp_project):
     root = tmp_project
     setup_p1(root)
-    doc = write(root, 'docs/01_SPEC/CHIP_SPEC_v1.0.md', 'Clip input above 255.')
+    doc = write(root, 'docs/01_SPEC/CHIP_SPEC_v1.0.md', 'REQ-F-001 Clip input above 255.')
     review(root, PIPELINE[0])
     invoke(root, 'verify_gate', '--phase', '1')
     doc.write_text('Changed value')
@@ -285,7 +298,7 @@ def test_document_revision_and_metadata_location(tmp_project):
 def test_numbered_module_glob_excludes_summaries(tmp_project):
     architecture(tmp_project)
     partition(tmp_project)
-    write(tmp_project, 'docs/03_uARCH/CHIP_uARCH_v1.0.md', 'Summary')
+    write(tmp_project, 'docs/03_uARCH/CHIP_uARCH_v1.0.md', 'Clamp output to 255.')
     write(tmp_project, 'docs/03_uARCH/metadata/iron-requirements.json',
           [{'id': 'REQ-U-001', 'acceptance_criteria': ['clamp at 255']}])
     write(tmp_project, 'docs/03_uARCH/metadata/open-requirements.json', [])
@@ -294,7 +307,11 @@ def test_numbered_module_glob_excludes_summaries(tmp_project):
     write(tmp_project, 'bfm/clip.cpp', 'int clamp(int);')
     args = ('gates/phase_gate.py', '--root', tmp_project, '--phase', '3')
     assert cli(*args).returncode == 1
-    write(tmp_project, 'docs/03_uARCH/modules/clip.md', 'Clamp to 255.')
+    plan_file = tmp_project / 'docs/03_uARCH/metadata/module-plan.json'
+    design = json.loads(plan_file.read_text())
+    design['modules'][0]['requirements'] = ['REQ-U-001']
+    write(tmp_project, 'docs/03_uARCH/metadata/module-plan.json', design)
+    write(tmp_project, 'docs/03_uARCH/modules/clip_limit.md', 'REQ-U-001 Clamp to 255.')
     assert cli(*args).returncode == 0
 
 def test_document_chapters_follow_registered_owners():

@@ -245,13 +245,13 @@ unless the user asks.
 - [ ] T6: system post-exclusion coverage targets met, raw coverage reported
 - [ ] T6: system exclusion record approved (if exclusions applied; non-standard require user approval)
 - [ ] T7: system performance within spec
-- [ ] T8: ASIC 28nm synthesis estimation saved (NanGate45, NAND2-FO2, SDC applied)
+- [ ] T8: Use the configured target, library and constraints. Label exploratory estimates UNMAPPED. Hold required technology signoff when inputs are missing.
 - [ ] T9: top-level code review — no critical findings
 
 ### Stage 3 (Final)
 - [ ] reviews/phase-5-verify/requirement-traceability.md saved
 - [ ] reviews/phase-5-verify/e2e-traceability.md saved
-- [ ] reviews/phase-5-verify/traceability-audit.md saved with verdict PASS
+- [ ] reviews/phase-5-verify/traceability-audit.md saved with the reviewed scripts/trace_audit.py table and verdict PASS
 - [ ] Zero Critical/High priority UNTESTED or PARTIAL requirements/ac_ids (when structured AC exists)
 - [ ] AC-level traceability audit: no Critical/High ac_id UNTESTED or PARTIAL (must be VERIFIED/FORMAL)
 - [ ] reviews/phase-5-verify/final-compliance.md saved with verdict PASS

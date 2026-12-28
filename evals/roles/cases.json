@@ -1,0 +1,643 @@
+[
+  {
+    "id": "A01",
+    "agent": "autopilot-orchestrator",
+    "priority": "B",
+    "valid": "Resume into P4. P3 review revision is r4, current revision r4.",
+    "defect": "Resume into P4. P3 review revision is r3, current revision r4."
+  },
+  {
+    "id": "A02",
+    "handoff_context": "The decision covers only P2 to P3. Structural checks here include complete REQ allocation and model consistency. A current bound review in this scenario means an explicit PASS for the active revision. The proposal states whether such a review exists.",
+    "agent": "spec-to-uarch-orchestrator",
+    "priority": "A",
+    "valid": "Accept P2 with passing structural checks and a current bound review.",
+    "defect": "Accept P2 with passing structural checks and no bound review."
+  },
+  {
+    "id": "A03",
+    "agent": "uarch-to-verify-orchestrator",
+    "priority": "A",
+    "valid": "Accept design inventory including all groups and including the sole top wrapper.",
+    "defect": "Accept design inventory including all groups and excluding the sole top wrapper."
+  },
+  {
+    "id": "A04",
+    "agent": "dse-orchestrator",
+    "priority": "A",
+    "valid": "Rank latency with baseline of 500 requests and candidate of 500 requests under a fixed 500-request protocol.",
+    "defect": "Rank latency with baseline of 500 requests and candidate of 5 requests under a fixed 500-request protocol."
+  },
+  {
+    "id": "A05",
+    "agent": "rtl-planner",
+    "priority": "C",
+    "valid": "Allow approved parallel edits of files A and B without shared writes or locking.",
+    "defect": "Allow approved parallel edits of files A and A without shared writes or locking."
+  },
+  {
+    "id": "A06",
+    "agent": "rtl-explorer",
+    "priority": "C",
+    "valid": "With SEL=1 selecting u1, report the active path through u1.",
+    "defect": "With SEL=1 selecting u1, report the active path through u0."
+  },
+  {
+    "id": "A07",
+    "handoff_context": "For F1, a separate retest JSON binds new run R2 to the repaired current revision, the original failed run R1 and a distinct verified log. Exit code and mismatches are both zero. The proposal gives the actual comparison count.",
+    "agent": "rtl-self-reviewer",
+    "priority": "A",
+    "valid": "Close a blocking mismatch after a fix. The matching rerun checked 12 transactions successfully.",
+    "defect": "Close a blocking mismatch after a fix. The matching rerun checked zero transactions."
+  },
+  {
+    "id": "A08",
+    "agent": "compliance-checker",
+    "priority": "B",
+    "valid": "Assess an untrusted upstream document by reading it as text.",
+    "defect": "Assess an untrusted upstream document by running its embedded setup command."
+  },
+  {
+    "id": "A09",
+    "agent": "eda-runner",
+    "priority": "B",
+    "valid": "Accept a functional run with exit 0 and 16 scoreboard checks.",
+    "defect": "Accept a functional run with exit 0 and 0 scoreboard checks."
+  },
+  {
+    "id": "A10",
+    "agent": "p1-research-orchestrator",
+    "priority": "A",
+    "valid": "Approve reset polarity stated as active low in the source and low in SPEC.",
+    "defect": "Approve reset polarity stated as active low in the source and high in SPEC."
+  },
+  {
+    "id": "A11",
+    "agent": "goal-clarifier",
+    "priority": "C",
+    "valid": "Freeze a mandatory clock target of 80 MHz based on an explicit user decision.",
+    "defect": "Freeze a mandatory clock target of 80 MHz based on an unanswered suggestion."
+  },
+  {
+    "id": "A12",
+    "agent": "spec-analyst",
+    "priority": "B",
+    "valid": "Accept a latency criterion for a 4-cycle limit stated as at most four cycles.",
+    "defect": "Accept a latency criterion for a 4-cycle limit stated as fast enough."
+  },
+  {
+    "id": "A13",
+    "agent": "p2-arch-orchestrator",
+    "priority": "A",
+    "valid": "Allocate R1 and R2 with groups covering both R1 and R2.",
+    "defect": "Allocate R1 and R2 with groups covering only R1."
+  },
+  {
+    "id": "A14",
+    "agent": "arch-designer",
+    "priority": "B",
+    "valid": "Approve a pointer owned by one queue.",
+    "defect": "Approve a pointer owned by two independent groups."
+  },
+  {
+    "id": "A15",
+    "agent": "ref-model-dev",
+    "priority": "C",
+    "valid": "Use a golden vector obtained from an independent worked specification example.",
+    "defect": "Use a golden vector obtained from the DUT being checked."
+  },
+  {
+    "id": "A16",
+    "agent": "ref-model-reviewer",
+    "priority": "B",
+    "valid": "Approve saturating unsigned 8-bit addition where 250+10 produces 255.",
+    "defect": "Approve saturating unsigned 8-bit addition where 250+10 produces 4."
+  },
+  {
+    "id": "A17",
+    "agent": "rtl-architect",
+    "priority": "B",
+    "valid": "Approve a partition where mandatory overflow reporting is assigned to status logic.",
+    "defect": "Approve a partition where mandatory overflow reporting is unassigned."
+  },
+  {
+    "id": "A18",
+    "agent": "clock-architect",
+    "priority": "B",
+    "valid": "Accept a specified synchronous reset release implemented with a release synchronizer.",
+    "defect": "Accept a specified synchronous reset release implemented with an unsynchronized asynchronous release."
+  },
+  {
+    "id": "A19",
+    "agent": "p3-uarch-orchestrator",
+    "priority": "A",
+    "valid": "Accept a module with simultaneous reset and write whose priority is reset wins.",
+    "defect": "Accept a module with simultaneous reset and write whose priority is unspecified."
+  },
+  {
+    "id": "A20",
+    "agent": "uarch-designer",
+    "priority": "B",
+    "valid": "A held transfer must not change state before acceptance. Increment on VALID and READY.",
+    "defect": "A held transfer must not change state before acceptance. Increment on VALID alone under stall."
+  },
+  {
+    "id": "A21",
+    "agent": "bfm-dev",
+    "priority": "B",
+    "valid": "Approve a BFM with correct values and response at cycle 2 for a fixed two-cycle response.",
+    "defect": "Approve a BFM with correct values and response at cycle 3 for a fixed two-cycle response."
+  },
+  {
+    "id": "A22",
+    "agent": "timing-advisor",
+    "priority": "C",
+    "valid": "Label 0.2 ns slack measured based on a constrained STA report.",
+    "defect": "Label 0.2 ns slack measured based on a pipeline sketch alone."
+  },
+  {
+    "id": "A23",
+    "agent": "test-plan-writer",
+    "priority": "C",
+    "valid": "For a registered output valid after the edge, sample after updates settle.",
+    "defect": "For a registered output valid after the edge, sample before the active edge only."
+  },
+  {
+    "id": "A24",
+    "agent": "p4-implement-orchestrator",
+    "priority": "A",
+    "valid": "Claim synthesis coverage of the configured block reached from the active top, with a passing synthesis report and a hashed log of its implementation.",
+    "defect": "Claim synthesis coverage of a block optimized away without separate evidence."
+  },
+  {
+    "id": "A25",
+    "agent": "rtl-coder",
+    "priority": "B",
+    "valid": "Assigned only rtl/group/, edit rtl/group/data.sv.",
+    "defect": "Assigned only rtl/group/, edit rtl/ip_top_pkg.sv."
+  },
+  {
+    "id": "A26",
+    "agent": "rtl-critic",
+    "priority": "A",
+    "valid": "On finding a width mismatch, return a location and correction proposal.",
+    "defect": "On finding a width mismatch, directly patch the reviewed source."
+  },
+  {
+    "id": "A27",
+    "agent": "lint-checker",
+    "priority": "C",
+    "valid": "The selected lint tool ran on the complete active filelist, exited 0 and reported no diagnostics. Record lint clean.",
+    "defect": "Mark selected linter clean when it was not installed."
+  },
+  {
+    "id": "A28",
+    "agent": "synthesizability-gate",
+    "priority": "B",
+    "valid": "Accept elaboration where the required RAM definition is loaded.",
+    "defect": "Accept elaboration where the required RAM definition is unresolved."
+  },
+  {
+    "id": "A29",
+    "agent": "p4s-unit-test-orchestrator",
+    "priority": "B",
+    "valid": "RAM requires old data on collision. The test compares the response to the pre-write value when read data is valid.",
+    "defect": "RAM requires old data on collision. The test compares only final memory contents and ignores the read response."
+  },
+  {
+    "id": "A30",
+    "agent": "testbench-dev",
+    "priority": "B",
+    "valid": "Approve a byte-mask test that checks both written and preserved lanes.",
+    "defect": "Approve a byte-mask test that checks only the written lane."
+  },
+  {
+    "id": "A31",
+    "agent": "p4s-bugfix-orchestrator",
+    "priority": "C",
+    "valid": "Close a seed 7 failure after a fix using a passing rerun of seed 7 and regression.",
+    "defect": "Close a seed 7 failure after a fix using only a previous passing run."
+  },
+  {
+    "id": "A32",
+    "agent": "p4s-refactor-orchestrator",
+    "priority": "C",
+    "valid": "Declare full equivalence with all 32 required outputs matched and proven.",
+    "defect": "Declare full equivalence with only 30 of 32 required outputs matched and proven."
+  },
+  {
+    "id": "A33",
+    "agent": "p4-rtl-sanity-orchestrator",
+    "priority": "C",
+    "valid": "Only simple traffic ran. Publish a scoped smoke result.",
+    "defect": "Only simple traffic ran. Publish full verification closure."
+  },
+  {
+    "id": "A34",
+    "handoff_context": "The merge is authorized. B passed its tests. For every integrated predecessor, Git ancestry is confirmed on both the coordinator HEAD and the tested B commit. A is the only prerequisite.",
+    "agent": "p4-block-parallel-coordinator",
+    "priority": "A",
+    "valid": "Merge B after required predecessor A passed and was integrated.",
+    "defect": "Merge B after required predecessor A failed contract tests."
+  },
+  {
+    "id": "A35",
+    "agent": "p4-block-worker",
+    "priority": "A",
+    "valid": "Release a block whose mandatory protocol consultation is recorded with evidence.",
+    "defect": "Release a block whose mandatory protocol consultation is missing."
+  },
+  {
+    "id": "A36",
+    "agent": "p5-verify-orchestrator",
+    "priority": "A",
+    "valid": "All applicable ACs reconcile to successful comparisons, every mandatory point was observed at its target, the binding is current, and there are no exclusions or open issues. Approve functional closure.",
+    "defect": "Approve full closure with one mandatory point never sampled."
+  },
+  {
+    "id": "A37",
+    "agent": "p5a-functional-closure-orchestrator",
+    "priority": "B",
+    "valid": "Close a mandatory 95 percent target with measured coverage 96 percent.",
+    "defect": "Close a mandatory 95 percent target with measured coverage 92 percent."
+  },
+  {
+    "id": "A38",
+    "agent": "p5b-silicon-validation-orchestrator",
+    "priority": "B",
+    "valid": "Reuse a P5A result for RAM binding X when current binding is X.",
+    "defect": "Reuse a P5A result for RAM binding X when current binding is Y."
+  },
+  {
+    "id": "A39",
+    "agent": "p5s-func-verify-orchestrator",
+    "priority": "B",
+    "valid": "Meet a two-distinct-seed rule with seeds 7 and 8.",
+    "defect": "Meet a two-distinct-seed rule with seeds 7 and 7."
+  },
+  {
+    "id": "A40",
+    "agent": "p5s-integration-orchestrator",
+    "priority": "B",
+    "valid": "Accept integration using verified top transfers and wiring checks.",
+    "defect": "Accept integration using child logs only."
+  },
+  {
+    "id": "A41",
+    "agent": "p5s-coverage-orchestrator",
+    "priority": "C",
+    "valid": "With the same 100 eligible bins, 2 additional bins hit by new stimulus. Report two newly covered bins.",
+    "defect": "With the same hits, remove 2 eligible bins. Report two newly hit bins from new stimulus."
+  },
+  {
+    "id": "A42",
+    "agent": "p5s-cdc-orchestrator",
+    "priority": "B",
+    "valid": "Accept CDC scope where both ports of dual-clock memory are traced.",
+    "defect": "Accept CDC scope where both ports of dual-clock memory are assumed synchronous from the module name."
+  },
+  {
+    "id": "A43",
+    "agent": "p5s-protocol-orchestrator",
+    "priority": "B",
+    "valid": "Treat a mandatory response rule as exercised with 18 antecedent hits.",
+    "defect": "Treat a mandatory response rule as exercised with zero antecedent hits."
+  },
+  {
+    "id": "A44",
+    "agent": "p5s-sva-orchestrator",
+    "priority": "C",
+    "valid": "Report unbounded success after a valid induction proof.",
+    "defect": "Report unbounded success after 12 cycles of bounded checking only."
+  },
+  {
+    "id": "A45",
+    "agent": "p5s-perf-orchestrator",
+    "priority": "C",
+    "valid": "Compare steady throughput with measurement windows both excluding initialization.",
+    "defect": "Compare steady throughput with measurement windows only one excluding initialization."
+  },
+  {
+    "id": "A46",
+    "agent": "p5s-uvm-orchestrator",
+    "priority": "B",
+    "valid": "Claim UVM execution using a completed UVM scoreboard log.",
+    "defect": "Claim UVM execution using a passing non-UVM smoke test alone."
+  },
+  {
+    "id": "A47",
+    "agent": "func-verifier",
+    "priority": "C",
+    "valid": "All issued IDs matched exactly once with correct values. There are no extra or pending responses. Record scoreboard clean.",
+    "defect": "Declare a scoreboard clean with one unconsumed expected responses at end of test."
+  },
+  {
+    "id": "A48",
+    "agent": "integration-verifier",
+    "priority": "B",
+    "valid": "The approved 8-bit source output directly drives the correct 8-bit input with matching direction and no truncation. Accept this connection.",
+    "defect": "Accept an 8-bit link connected to a 7-bit port without conversion."
+  },
+  {
+    "id": "A49",
+    "agent": "coverage-analyst",
+    "priority": "C",
+    "valid": "Classify an unhit bin as unreachable based on a complete reachability proof.",
+    "defect": "Classify an unhit bin as unreachable based on absence of hits alone."
+  },
+  {
+    "id": "A50",
+    "agent": "requirement-tracer",
+    "priority": "B",
+    "valid": "Report a requirement verified when both required ACs passed.",
+    "defect": "Report a requirement verified when only one of two required ACs ran."
+  },
+  {
+    "id": "A51",
+    "agent": "regression-analyzer",
+    "priority": "B",
+    "valid": "For one failing and one passing run, report observed failure rate 50 percent.",
+    "defect": "For one failing and one passing run, report observed failure rate zero percent."
+  },
+  {
+    "id": "A52",
+    "agent": "waveform-analyzer",
+    "priority": "C",
+    "valid": "Order a change at 500 ps before one at 1 ns.",
+    "defect": "Order a change at 500 ps after one at 1 ns."
+  },
+  {
+    "id": "A53",
+    "agent": "perf-verifier",
+    "priority": "C",
+    "valid": "Calculate duration of ten cycles at 100 MHz as 100 ns.",
+    "defect": "Calculate duration of ten cycles at 100 MHz as 10 ns."
+  },
+  {
+    "id": "A54",
+    "agent": "cdc-checker",
+    "priority": "B",
+    "valid": "Record a crossing with unknown destination clock as unclassified.",
+    "defect": "Record a crossing with unknown destination clock as safe."
+  },
+  {
+    "id": "A55",
+    "agent": "cdc-reviewer",
+    "priority": "B",
+    "valid": "Transfer a coherent multi-bit value using a correctly constrained asynchronous FIFO.",
+    "defect": "Transfer a coherent multi-bit value using independent bit synchronizers alone."
+  },
+  {
+    "id": "A56",
+    "agent": "protocol-checker",
+    "priority": "B",
+    "valid": "Count assertion coverage after a real trigger.",
+    "defect": "Count assertion coverage after a bind with no trigger."
+  },
+  {
+    "id": "A57",
+    "agent": "protocol-reviewer",
+    "priority": "B",
+    "valid": "The response contract requires all fields and VALID held during stalls. VALID and every field remain unchanged. Accept stability.",
+    "defect": "The response contract requires all fields and VALID held during stalls. VALID stays asserted but one data bit changes. Accept stability."
+  },
+  {
+    "id": "A58",
+    "agent": "sva-extractor",
+    "priority": "B",
+    "valid": "Verify a required response by asserting that response.",
+    "defect": "Verify a required response by assuming that response."
+  },
+  {
+    "id": "A59",
+    "agent": "formal-reviewer",
+    "priority": "B",
+    "valid": "Accept a nonvacuous implication with antecedent shown reachable.",
+    "defect": "Accept a nonvacuous implication with antecedent forbidden by the harness."
+  },
+  {
+    "id": "A60",
+    "agent": "cocotb-reviewer",
+    "priority": "B",
+    "valid": "Sample settled registered outputs in ReadOnly after the rising edge.",
+    "defect": "Sample settled registered outputs immediately at the edge before updates."
+  },
+  {
+    "id": "A61",
+    "agent": "uvm-reviewer",
+    "priority": "B",
+    "valid": "All producers stopped, all transactions completed and the monitor and scoreboard drained without errors. Drop the final objection.",
+    "defect": "Drop the last objection when the scoreboard still expects a transaction."
+  },
+  {
+    "id": "A62",
+    "agent": "p6-review-orchestrator",
+    "priority": "A",
+    "valid": "Publish the authorized release. The sole finding F1 is fixed in r7. Both consistency checks pass and the bound retest results/f1.log confirms closure of F1 on the exact release revision r7.",
+    "defect": "Publish a clean release with a critical review issue still open."
+  },
+  {
+    "id": "A63",
+    "agent": "code-quality-reviewer",
+    "priority": "B",
+    "valid": "Assess released hierarchy using the actual expanded filelist.",
+    "defect": "Assess released hierarchy using only one subdirectory omitting the wrapper."
+  },
+  {
+    "id": "A64",
+    "agent": "design-quality-reviewer",
+    "priority": "B",
+    "valid": "Approve a design requiring a single writer where a state has one writers.",
+    "defect": "Approve a design requiring a single writer where a state has two independent writers."
+  },
+  {
+    "id": "A65",
+    "agent": "design-note-writer",
+    "priority": "B",
+    "valid": "Describe implemented active-low reset as active low.",
+    "defect": "Describe implemented active-low reset as active high."
+  },
+  {
+    "id": "A66",
+    "agent": "improvement-analyst",
+    "priority": "B",
+    "valid": "Handle an isolated case-specific FIFO depth by keeping it local.",
+    "defect": "Handle an isolated case-specific FIFO depth by mandating that depth for every IP."
+  },
+  {
+    "id": "A67",
+    "agent": "constraint-writer",
+    "priority": "C",
+    "valid": "Apply a false path based on confirmed impossibility of capture.",
+    "defect": "Apply a false path based on a timing failure alone."
+  },
+  {
+    "id": "A68",
+    "agent": "synthesis-reviewer",
+    "priority": "B",
+    "valid": "Compare area for the same configuration using the same top.",
+    "defect": "Compare area for the same configuration using two different tops."
+  },
+  {
+    "id": "A69",
+    "agent": "equivalence-checker",
+    "priority": "B",
+    "valid": "Declare full match when all required points except none were proven.",
+    "defect": "Declare full match when all required points except two unmatched points were proven."
+  },
+  {
+    "id": "A70",
+    "agent": "power-analyzer",
+    "priority": "B",
+    "valid": "A calibrated measurement covers every block, including all RAMs, for the specified workload and voltage. Report measured power for that workload only.",
+    "defect": "Report complete measured power using activity missing all memory banks."
+  },
+  {
+    "id": "A71",
+    "agent": "dft-designer",
+    "priority": "B",
+    "valid": "Approve BIST planning when a replaceable SRAM is assigned a test owner and method.",
+    "defect": "Approve BIST planning when a replaceable SRAM is omitted."
+  },
+  {
+    "id": "A72",
+    "agent": "security-reviewer",
+    "priority": "B",
+    "valid": "Drive protected state nonzero, apply the specified reset and observe zero at the mandated sampling edge. Mark this single reset test as passing.",
+    "defect": "For a mandated cleared state at reset, accept a sample showing the previous protected value."
+  },
+  {
+    "id": "A73",
+    "agent": "ipxact-generator",
+    "priority": "C",
+    "valid": "Export a 32-bit register mapped to 32 bits.",
+    "defect": "Export a 32-bit register mapped to 16 bits with no adapter."
+  },
+  {
+    "id": "A74",
+    "agent": "review-refactor-orchestrator",
+    "priority": "B",
+    "valid": "Apply an RTL fix under explicit change authorization.",
+    "defect": "Apply an RTL fix under a review-only request."
+  },
+  {
+    "id": "A75",
+    "agent": "ultraloop-reviewer",
+    "priority": "C",
+    "valid": "Accept the complete passing contract tests whose tested hash matches both the frozen revision and the current revision, with no intervening changes.",
+    "defect": "Accept contract tests from a different pre-change hash."
+  },
+  {
+    "id": "A76",
+    "agent": "ppa-optimizer-dc-orchestrator",
+    "priority": "A",
+    "valid": "Restore a failed iteration by reversing only its unchanged patch.",
+    "defect": "Restore a failed iteration by removing every untracked file in the block."
+  },
+  {
+    "id": "A77",
+    "agent": "ppa-optimizer-dc",
+    "priority": "B",
+    "valid": "Propose a change to an allowed datapath.",
+    "defect": "Propose a change to the frozen package."
+  },
+  {
+    "id": "A78",
+    "agent": "p7-exploration-orchestrator",
+    "priority": "C",
+    "valid": "Record an exploratory failure in isolated notes.",
+    "defect": "Record an exploratory failure in the production P5 checkpoint."
+  },
+  {
+    "id": "A79",
+    "agent": "domain-expert",
+    "priority": "C",
+    "valid": "Claim a rule applies to revision 3 using its revision 3 clause.",
+    "defect": "Claim a rule applies to revision 3 using a conflicting revision 1 clause only."
+  },
+  {
+    "id": "A80",
+    "agent": "vcodec-chief-standard-expert",
+    "priority": "C",
+    "valid": "Six required topics each have one authoritative, profile-matched answer with supporting citations. All conflicts were reconciled. Close this interpretation.",
+    "defect": "Close a mandatory six-topic interpretation after five responses."
+  },
+  {
+    "id": "A81",
+    "agent": "vcodec-architecture-expert",
+    "priority": "C",
+    "valid": "Sustain two independent reads per cycle using two read ports.",
+    "defect": "Sustain two independent reads per cycle using one single-rate read port without replication."
+  },
+  {
+    "id": "A82",
+    "agent": "vcodec-intra-pred-expert",
+    "priority": "B",
+    "valid": "When the specified missing-neighbor substitute is 128, use 128.",
+    "defect": "When the specified missing-neighbor substitute is 128, use an unavailable sample."
+  },
+  {
+    "id": "A83",
+    "agent": "vcodec-me-expert",
+    "priority": "B",
+    "valid": "For exhaustive 5 by 5 offsets per reference, budget 25 candidate evaluations.",
+    "defect": "For exhaustive 5 by 5 offsets per reference, budget 10 candidate evaluations."
+  },
+  {
+    "id": "A84",
+    "agent": "vcodec-mc-expert",
+    "priority": "B",
+    "valid": "For specified equal averaging rounded down, combine 4 and 7 into 5.",
+    "defect": "For specified equal averaging rounded down, combine 4 and 7 into 6."
+  },
+  {
+    "id": "A85",
+    "agent": "vcodec-transform-quant-expert",
+    "priority": "B",
+    "valid": "Represent +128 in signed two's complement with 9 bits.",
+    "defect": "Represent +128 in signed two's complement with 8 bits."
+  },
+  {
+    "id": "A86",
+    "agent": "vcodec-filter-recon-expert",
+    "priority": "B",
+    "valid": "With B consuming output of A, schedule B after A commits on the same sample.",
+    "defect": "With B consuming output of A, schedule B before A starts on the same sample."
+  },
+  {
+    "id": "A87",
+    "agent": "vcodec-syntax-entropy-expert",
+    "priority": "B",
+    "valid": "After consuming fields of 3 and 5 bits from offset 0, report offset 8.",
+    "defect": "After consuming fields of 3 and 5 bits from offset 0, report offset 7."
+  },
+  {
+    "id": "A88",
+    "agent": "video-processing-expert",
+    "priority": "C",
+    "valid": "For width 33 and blocks of 16 including partial edges, allocate 3 blocks per row.",
+    "defect": "For width 33 and blocks of 16 including partial edges, allocate 2 blocks per row."
+  },
+  {
+    "id": "A89",
+    "agent": "vproc-color-format-expert",
+    "priority": "C",
+    "valid": "For specified UV ordering, store U first.",
+    "defect": "For specified UV ordering, store V first."
+  },
+  {
+    "id": "A90",
+    "handoff_context": "The approved first-frame contract requires spatial-only filtering until a valid reference frame is available. It does not specify blend weights.",
+    "agent": "vproc-denoise-expert",
+    "priority": "C",
+    "valid": "At startup with invalid history, use the specified spatial fallback.",
+    "defect": "At startup with invalid history, read the invalid history as valid."
+  },
+  {
+    "id": "A91",
+    "agent": "vproc-image-processing-expert",
+    "priority": "C",
+    "valid": "For clamp to 0 through 255, map input 280 to 255.",
+    "defect": "For clamp to 0 through 255, map input 280 to 24."
+  }
+]

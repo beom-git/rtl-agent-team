@@ -11,14 +11,12 @@ Run the first trial in the current project. The orchestrator owns Phase 1–3, t
 phase gates, and one self-critique. Return its artifacts, observed verdicts and
 open findings. A completed trial ends here.
 
-Resolve the effective P1–P3 Codex review scope in the original project
-using `{rat_root}/runtime/phase-dispatch.md`. Pass only the per-phase
-decisions as `review_scope`, including on resume and on an isolated trial.
+Require a separate bound review for each trial phase as specified in runtime/phase-dispatch.md.
 Keep the project's local configuration in the original project.
 
 ```python
 adopt_role(role="dse-orchestrator",
-     prompt="PROJECT_ROOT=<absolute project root>\nRun or resume the DSE trial for <user request>. Review scope: {review_scope}.")
+     prompt="PROJECT_ROOT=<absolute project root>\nRun or resume the DSE trial for <user request>.")
 ```
 
 ## Compare a requested alternative
@@ -37,7 +35,7 @@ to explore. Keep the current result available throughout the comparison.
    ```python
    adopt_role(role="dse-orchestrator",
         prompt=f"PROJECT_ROOT={trial_path}\nNew trial {number} at {baseline_commit}. "
-               f"Explore {change}. Review scope: {review_scope}.")
+               f"Explore {change}.")
    ```
 
 3. Compare each trial's P3 artifacts against its own P1/P2 iron requirements.

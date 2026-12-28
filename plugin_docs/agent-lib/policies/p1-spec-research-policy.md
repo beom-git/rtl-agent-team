@@ -100,7 +100,7 @@ The extractor MUST NOT grade its own completeness: an extraction blind spot also
 the self-counted denominator (5-of-10 modes self-reports 5/5). The completeness verdict
 comes from an independent census + mechanical diff:
 
-1. **Independent feature census** (clean context): spawn spec-analyst in FEATURE CENSUS
+1. **Independent feature census** (source inputs only): apply spec-analyst in FEATURE CENSUS
    MODE. Read the original spec, goal, relevant domain sources and any supplied
    behavioral refC and tests. Cite observable model behavior by file and symbol or
    test. Keep a spec/model disagreement open with both locations. Use no generated
@@ -112,7 +112,7 @@ comes from an independent census + mechanical diff:
                      "source": { "document": "...", "section": "..." } } ] }
    ```
 
-2. **Mechanical diff** (different agent): spawn rtl-architect to map every FEAT-* to
+2. **Mechanical diff** (separate role): apply rtl-architect to map every FEAT-* to
    REQ/OPEN IDs in iron ∪ open requirements. Per-feature status:
    - `EXTRACTED` — mapped to at least one REQ/OPEN id
    - `EXCLUDED_BY_SCOPE` — user-approved exclusion, ADR reference recorded

@@ -14,6 +14,13 @@ import pytest
 from tests.conftest import REPO_ROOT
 
 
+def setup_trace_audit(root):
+    from tests.structure_fixture import put
+    put(root, 'reviews/phase-5-verify/traceability-audit.md', 'Verdict: PASS')
+    put(root, 'docs/03_uARCH/metadata/iron-requirements.json',
+        [dict(id='REQ-U-1', acceptance_criteria=['verified'])])
+
+
 def script(name, *args, root=None):
     return subprocess.run([sys.executable,str(REPO_ROOT/'scripts'/name),*map(str,args)],
                           cwd=root or REPO_ROOT,text=True,capture_output=True,timeout=15)
@@ -31,6 +38,7 @@ def test_bundled_and_split_handoffs_require_current_point_evidence(tmp_path, age
     report = tmp_path / "reviews/phase-5-verify/final-compliance.md"
     report.parent.mkdir(parents=True)
     report.write_text("Verdict: PASS")
+    setup_trace_audit(tmp_path)
     assert subprocess.run(argv, capture_output=True, timeout=10).returncode == no_plan_status
 
     docs = tmp_path / "docs/05_DV/metadata"
@@ -51,6 +59,7 @@ def p1(root, judgment):
     for name,data in {'iron-requirements.json':{'requirements':[{'id':'REQ-F-001','acceptance_criteria':'sum includes carry'}]},
                       'open-requirements.json':[], 'io_definition.json':{},'judgment.json':judgment}.items():
         (docs / 'metadata' / name).write_text(json.dumps(data))
+    (docs/'CHIP_SPEC_v1.0.md').write_text("REQ-F-001: output includes carry.")
     (docs/'feature-coverage.md').write_text('REQ-F-001: covered')
     review=root/'reviews/phase-1-research';review.mkdir(parents=True)
     (review/'research-review.md').write_text('Verdict: PASS')
@@ -94,6 +103,7 @@ def test_phase_six_requires_a_single_explicit_compliance_verdict(tmp_path, body,
     path = tmp_path / 'reviews/phase-5-verify/final-compliance.md'
     path.parent.mkdir(parents=True)
     path.write_text(body)
+    setup_trace_audit(tmp_path)
     result = script('gates/phase_gate.py', '--root', tmp_path, '--phase', 6, '--entry')
     assert result.returncode == expected, result.stdout + result.stderr
     assert json.loads(result.stdout)['scope'] == 'entry'

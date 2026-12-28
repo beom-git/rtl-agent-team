@@ -174,3 +174,12 @@ def test_installer_does_not_follow_workspace_escape(installation, tmp_path):
     with pytest.raises(subprocess.CalledProcessError):
         install()
     assert list(outside.iterdir()) == []
+
+
+def test_specification_only_project_does_not_install_demo_rtl(installation):
+    _, workspace, install = installation
+    (workspace / 'specs/original').mkdir(parents=True, exist_ok=True)
+    (workspace / 'specs/original/input.md').write_text('Combinational saturating adder.')
+    install()
+    assert not (workspace / 'rtl/demo_top_wrapper.sv').exists()
+    assert not (workspace / 'models/rams/demo_ram_1rw.sv').exists()

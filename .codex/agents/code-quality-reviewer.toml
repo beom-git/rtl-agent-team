@@ -1,3 +1,4 @@
 name = "code-quality-reviewer"
 description = "Per-module objective code quality assessment with measurable metrics and threshold-based PASS/FAIL. Produces reviews/phase-6-review/code-review.md. Focuses on maintainability and pattern consistency — not spec compliance (rtl-critic) or functional correctness (Phase 5)."
 developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/code-quality-reviewer.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."
+sandbox_mode = "read-only"

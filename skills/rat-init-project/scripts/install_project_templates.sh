@@ -233,6 +233,11 @@ install_script_if_missing() {
 install_starter_if_empty() {
   [[ "$UPDATE_MODE" -eq 0 && ! -f "$MANIFEST" ]] || return 0
 
+  # A specification-only design is a real project. Do not seed its RTL
+  # inventory with the demonstration design.
+  if [[ -d "$WORKSPACE/specs/original" ]] && [[ -n "$(find "$WORKSPACE/specs/original" -type f -print -quit)" ]]; then
+    return 0
+  fi
   local bundle="$SCRIPT_DIR/../templates/starter"
   local pending="$WORKSPACE/.rat/starter-installing"
   local src relative existing staged i

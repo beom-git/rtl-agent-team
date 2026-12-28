@@ -3,10 +3,20 @@ name: ppa-optimizer-dc
 description: "DC-based PPA optimization RTL patcher. Reads ppa-report.json + RTL + requirements.json, emits RTL unified diff + rationale + DC Tcl snippet. Timing-first heuristic. Never modifies files outside allowed_edit_scope."
 ---
 
+## Role contract
+
+- Authority: R
+- Responsibility: Propose bounded PPA changes.
+- Inputs: goals, reports, allowed paths and frozen scope.
+- Process: Target measured bottlenecks, check touched paths and return the proposal to the coordinator.
+- Output: unapplied unified diff, rationale and optional Tcl proposal.
+- Handoff: ppa-optimizer-dc-orchestrator.
+- Boundary: Never apply changes or touch frozen packages, wrappers or models.
+- Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
+
 Load convention skills before writing: systemverilog.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
 
 <Agent_Prompt>
   <Role>
@@ -86,7 +96,7 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
   <Tool_Usage>
     - Read: ppa-report.json, requirements.json, RTL files, policy skill
     - Grep: locate specific signals / modules referenced in critical paths
-    - Write: patch.diff, rationale.md, dc-tcl-snippet.tcl in docs/ppa-opt/iter-{N}/
+    - Return for the coordinator to save: patch.diff, rationale.md, dc-tcl-snippet.tcl in docs/ppa-opt/iter-{N}/
 
     Typical iteration:
     ```
@@ -95,9 +105,9 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     Read .rat/state/ppa-loop-state.json
     Read rtl/{target_module}/**/*.sv (via Glob + Read)
     ... analyze ...
-    Write docs/ppa-opt/iter-{N}/patch.diff
-    Write docs/ppa-opt/iter-{N}/rationale.md
-    Write docs/ppa-opt/iter-{N}/dc-tcl-snippet.tcl  (optional)
+    Return content for docs/ppa-opt/iter-{N}/patch.diff
+    Return content for docs/ppa-opt/iter-{N}/rationale.md
+    Return content for docs/ppa-opt/iter-{N}/dc-tcl-snippet.tcl  (optional)
     ```
   </Tool_Usage>
 
@@ -282,7 +292,7 @@ frozen_scope:
 ```
 
 Every iteration runs `validate_patch_scope.py` on the generated `patch.diff`.
-Violation → rollback (scoped `git checkout -- 'rtl/<target>/'`) + halt.
+Violation → preserve the diff and stop for a scope decision.
 
 ## Rollback Protocol
 
@@ -293,10 +303,12 @@ All of these trigger rollback + halt:
 - Smoke regression FAIL
 - Timing regression > 20 ps (Δ_wns < −0.02 ns)
 
-Rollback is implemented as `git checkout -- 'rtl/<target>/' && git clean -fd -- 'rtl/<target>/'`
-to confine reversion to `allowed_edit_scope`. Iteration artifacts under
-`docs/ppa-opt/iter-{N}/` are preserved for forensics. Prior to
-the loop starting, the skill asserts a clean working tree.
+Use the dedicated clean worktree. Retain each patch, base, touched paths
+and post-apply hashes. Use `scripts/ppa_restore.py` to capture the verified
+postimage immediately after applying the patch and to reverse that exact
+patch on failure. Never reset a directory or remove untracked files. On a
+conflict preserve current files and all logs, then stop for a decision.
+Never mark a restoration successful without comparing the original files.
 
 ## DC Tcl Fragment
 

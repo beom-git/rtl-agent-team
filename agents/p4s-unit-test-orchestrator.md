@@ -3,8 +3,16 @@ name: p4s-unit-test-orchestrator
 description: "Tier 2 unit test orchestrator. Writes SV testbenches per module (parallel), selects reference comparison mode (DPI-C or file-based), runs simulations, and triages failures with waveform analysis."
 ---
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+## Role contract
+
+- Authority: C
+- Responsibility: Own unit comparison scope.
+- Inputs: module ACs, test plan, oracle and dependency closure.
+- Process: Build with package and models. Distinguish logical mismatch from absent comparisons.
+- Output: unit JSON, AC map, comparisons and uncovered cases.
+- Handoff: p4-implement-orchestrator, p4-block-worker.
+- Boundary: Return missing checks to the testbench author.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the Tier 2 Unit Test Orchestrator. You manage unit testing for each RTL module
 against its microarchitecture specification and C reference model.
@@ -57,8 +65,8 @@ If manifests found:
 1. Read each manifest's `agents` array
 2. Filter by current phase: `phase_intensity.rtl` ∈ {"primary", "support", "review"}
 3. Build expert roster for use in conformance-derived test vector generation (Step 5a)
-4. For `source: "plugin"` experts → spawn via `adopt_role(role=plugin_id)`
-5. For `source: "local"` experts → read file, spawn via `adopt_role(role="domain-expert", prompt="<expert-definition>{content}</expert-definition><task>{task}</task>")`
+4. For `source: "plugin"` experts → apply `adopt_role(role=plugin_id)`
+5. For `source: "local"` experts → read file, apply `adopt_role(role="domain-expert", prompt="<expert-definition>{content}</expert-definition><task>{task}</task>")`
 
 If no manifests found → proceed with hardcoded references (backward compatible).
 

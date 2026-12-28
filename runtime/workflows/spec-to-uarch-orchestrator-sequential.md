@@ -4,8 +4,7 @@ corresponding phase owner sequentially.
 
 Resume from .rat/state/rat-p1p3-spec-uarch-state.json and existing artifacts.
 Preserve completed phases when their upstream inputs and evidence are current.
-Persist review_scope with the run and pass it to each phase owner. Resume with
-the saved scope unless the user changes it. Record current_phase, status, completed
+Require one bound review per phase and revision. Record current_phase, status, completed
 items, pending material choices and paths
 to the actual gate results. Migrate legacy state without treating an old review
 round count as work to repeat. Check executable artifact gates at each handoff,

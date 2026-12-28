@@ -127,6 +127,42 @@ artifacts under `reviews/phase-6-review/`. Trace requirements, state owners and 
 Keep each original review and its verdict intact. Record user approval only
 when explicitly provided.
 
+## Handoff checks
+
+One active version per phase is required. With multiple versions select the
+exact filename in rat_config.json under `active_documents` by phase number
+as a string. Use numeric version components. Check all local links. A merged
+chapter still needs the decisions and evidence of its constituent roles.
+Explain material non-applicability. No minimum page or heading count applies.
+
+- For structured ACs in P1 and P3, use `| REQ ID | trigger | expected result |`
+  or a sentence with separate trigger and result clauses. Cite the AC IDs
+  beside the behavior for other prose formats. Keep the
+  stimulus and observable result clear in the project language. Confirm that
+  the next role can derive the test without access to a reference solution.
+- P1 cites each functional requirement ID with the observable outcome in the
+  same paragraph or table row. The architecture owner checks trigger, result
+  and source. Keep a short explanation even when a detailed table is linked.
+- P2 embeds a Mermaid or D2 diagram in ARCH or architecture.md, or links a
+  local PNG, JPEG, WebP or SVG with Markdown image syntax. Include an actual
+  connection in inline graphs. Check actual data paths against the figure.
+- P3 lists each module's REQ-U IDs in `requirements` in module-plan.json
+  and explains each ID in `modules/<name>.md` with its event and result. Explain partition rationale,
+  clock/reset domains, protocols, scheduling, resources and state, timing
+  including stalls and collisions, and signal names where applicable.
+- P4 records `metadata/synthesis.json` keyed by every P3 module. Provide
+  run_id, method, verdict, project-relative log and sha256 from scripts/run_synthesis.py. Cite the reached module
+  in the log. Verify actual reachability in the tool output, not just a
+  mention in a command. Retain untested targets as gaps.
+- P5 records a list of features in `metadata/verification-tracker.json`.
+  Each verified P3 AC must occur in `ac_ids` with its owning requirement
+  in `req_ids` and a PASS status. Include the measured table from
+  `scripts/trace_audit.py --root .` in traceability-audit.md. Follow the
+  non-simulation evidence rules in `runtime/role-contract.md` and record
+  the reviewer's verdict separately from the generated measurements.
+- P6 stores CC1 and CC2 in `metadata/consistency.json` per
+  `runtime/role-contract.md`. Never edit the original verdicts to agree.
+
 ## Evidence and figures
 
 Resolve material conflicts with the owning phase before changing downstream
@@ -135,4 +171,4 @@ phase summary when the context manifest requires one. Use `.rat/scratch/` for
 temporary work. Keep editable figure sources beside rendered figures. Label
 waveforms as examples or measured traces and specify the sampling edge.
 
-<!-- rat-version: 1.2.0 -->
+<!-- rat-version: 1.5.1 -->

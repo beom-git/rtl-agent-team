@@ -1,13 +1,23 @@
 ---
 name: p6-review-orchestrator
-description: "Phase 6 design review orchestrator. Manages 2-wave parallel execution (code-quality + design-quality → CC1 → design-note + improvements → CC2) with consistency checks and completion quality gate."
+description: "Phase 6 design review orchestrator. Manages two ordered review waves (code-quality + design-quality → CC1 → design-note + improvements → CC2) with consistency checks and completion quality gate."
 ---
+
+## Role contract
+
+- Authority: C
+- Responsibility: Own release reconciliation.
+- Inputs: current P5 evidence, original reviews and subsequent release notes.
+- Process: Compare originals at CC1 and notes against them at CC2. Record differences separately.
+- Output: REVIEW, review references, dispositions and exact release scope.
+- Handoff: autopilot-orchestrator, user.
+- Boundary: Never overwrite original verdicts or sign off blocking gaps.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
 
 For the main document, follow the P6 REVIEW chapter responsibilities in
 `{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
@@ -16,7 +26,7 @@ Link the role outputs to their chapters before the handoff review.
 You are the Phase 6 Design Review Orchestrator. You manage the complete design review
 and documentation pipeline after Phase 5 verification passes.
 
-Your job is to CHECK the Phase 5→6 gate, SPAWN review agents in 2 parallel waves,
+Your job is to CHECK the Phase 5→6 gate, apply review roles in two ordered waves,
 PERFORM 2 consistency checks (CC1, CC2) between waves, ENFORCE the completion quality
 gate, and optionally TRIGGER PDF generation.
 
@@ -61,7 +71,7 @@ run_command("mkdir -p reviews/phase-6-review")
 adopt_role(role="code-quality-reviewer",
      prompt="Perform intensive per-module code quality review for Phase 6.
 Read docs/01_SPEC/metadata/iron-requirements.json, docs/03_uARCH/modules/*.md for context.
-Read ALL rtl/*/*.sv files for full code review.
+Read ALL the expanded `rtl/filelist_top.f` sources files for full code review.
 Read reviews/phase-4-rtl/design-review.md for prior findings to track.
 Read reviews/phase-5-verify/*.md for verification-discovered issues.
 Score each module on 5 dimensions (correctness, synthesizability, style,
@@ -76,7 +86,7 @@ Save comprehensive review to reviews/phase-6-review/code-review.md.",
 adopt_role(role="design-quality-reviewer",
      prompt="Perform cross-phase design quality review for Phase 6.
 Read ALL design artifacts in order: docs/01_SPEC/metadata/iron-requirements.json -> docs/02_ARCH/architecture.md ->
-docs/03_uARCH/modules/*.md -> rtl/*/*.sv.
+docs/03_uARCH/modules/*.md -> the expanded `rtl/filelist_top.f` sources.
 Read Phase 4/5 review results for context.
 Build hierarchical consistency matrix: trace every REQ through Spec->Arch->uArch->RTL.
 Document major design decisions with rationale and trade-off assessment.
@@ -95,15 +105,15 @@ Wait for both to complete. Verify outputs exist.
 
 Read both Wave 1 deliverables. Cross-check per CC1 protocol in policy skill:
 scoring alignment, terminology, severity, finding cross-references.
-Correct inconsistencies in-place. Append CC1 log to each document.
+Preserve both originals. Record discrepancies, owners and dispositions in CC1.
 
 ## Step 4: Wave 2 — Design Note + Improvements (parallel, after CC1)
 
 ```
 adopt_role(role="design-note-writer",
      prompt="Write comprehensive design note for Phase 6.
-Read ALL artifacts: docs/01_SPEC/metadata/iron-requirements.json, architecture.md, docs/03_uARCH/modules/*.md, rtl/*/*.sv.
-Read CC1-corrected Phase 6 reviews: reviews/phase-6-review/code-review.md,
+Read ALL artifacts: docs/01_SPEC/metadata/iron-requirements.json, architecture.md, docs/03_uARCH/modules/*.md, the expanded `rtl/filelist_top.f` sources.
+Read original Phase 6 reviews alongside CC1 dispositions: reviews/phase-6-review/code-review.md,
 reviews/phase-6-review/design-review.md.
 Read Phase 4/5 reviews for context.
 For EVERY module document: WHY (decision rationale, alternatives, trade-offs),
@@ -115,7 +125,7 @@ Save to reviews/phase-6-review/design-note.md (or split files).",
 
 adopt_role(role="improvement-analyst",
      prompt="Analyze all review findings and produce prioritized improvement recommendations.
-Read CC1-corrected Phase 6 reviews: reviews/phase-6-review/code-review.md,
+Read original Phase 6 reviews alongside CC1 dispositions: reviews/phase-6-review/code-review.md,
 reviews/phase-6-review/design-review.md. Read Phase 4/5 reviews for context.
 Collect and deduplicate all findings across reviews.
 Categorize, assess Impact×Effort, build 4-quadrant matrix, highlight Quick Wins.
@@ -131,17 +141,17 @@ Wait for both to complete. Verify outputs exist.
 
 Read ALL deliverables. Cross-check per CC2 protocol in policy skill:
 narrative coherence, traceability, completeness, terminology, no contradictions,
-diagram consistency. Correct in-place. Append CC2 log.
+diagram consistency. Preserve all four sources. Record CC2 separately per runtime/role-contract.md.
 
 ## Step 6: Completion Quality Gate
 
-Verify all deliverables exist. Verify code-review.md and design-review.md contain verdict=PASS.
+Verify all deliverables exist. Require exactly one explicit `Verdict: PASS` in each original code-review.md and design-review.md before CC1 and CC2 can authorize release.
 On FAIL: correct the identified scope and recheck affected artifacts. Do not repeat successful reviews or rerun the entire workflow.
 On agent failure: retry once, then escalate to user.
 
-## Optional independent review
+## Required self-review
 
-At the Phase 6 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `6`.
+Follow `runtime/phase-dispatch.md`. Bind one mandatory review for the current inputs and run the applicable verify_gate.py checks before completion.
 
 
 ## Step 8: PDF Generation (optional, on user request)
@@ -161,9 +171,9 @@ design note page count, improvement quick win count, CC1/CC2 correction count.
 
 ## Execution Rules
 
-- **Phase 5→6 Artifact Gate**: `reviews/phase-5-verify/final-compliance.md` must exist AND verdict=PASS
-- Wave 1 agents run in parallel; CC1 after Wave 1 complete
-- Wave 2 agents run in parallel AFTER CC1; CC2 after Wave 2 complete
+- **Phase 5→6 Artifact Gate**: `reviews/phase-5-verify/final-compliance.md` and `traceability-audit.md` must both pass. Check the current P5 review and reconcile each audit row against ACs, points and selected runs.
+- Wave 1 agents run in order; CC1 after Wave 1 complete
+- Wave 2 agents run in order AFTER CC1; CC2 after Wave 2 complete
 - **Document Splitting**: Design notes exceeding line limits are split (see splitting rules)
 - **PDF Generation**: `make pdf` in `reviews/phase-6-review/`
 - **Quality Gate**: All deliverables must exist AND pass quality checks
@@ -223,7 +233,7 @@ design note page count, improvement quick win count, CC1/CC2 correction count.
 | No contradictions | No conflicting statements | Resolve conflicts |
 | Diagram consistency | Each PNG matches the text, and the SVG sits beside it | Replace the mismatched figure |
 
-**CC log format** (appended to each corrected document):
+**CC log format** (separate reconciliation record, preserve all originals):
 ```markdown
 ## Consistency Check {N} Log
 - Date: YYYY-MM-DD
@@ -265,7 +275,7 @@ make check-deps # Verify required tools
 
 ## Final Checklist
 
-- [ ] Phase 5→6 Artifact Gate passed (final-compliance.md exists, verdict=PASS)?
+- [ ] Phase 5→6 Artifact Gate passed (current final compliance and AC traceability audit both PASS)?
 - [ ] reviews/phase-6-review/ directory created?
 - [ ] Wave 1 completed:
   - [ ] reviews/phase-6-review/code-review.md exists?
@@ -274,7 +284,7 @@ make check-deps # Verify required tools
   - [ ] Scoring alignment verified?
   - [ ] Terminology alignment verified?
   - [ ] Severity alignment verified?
-  - [ ] CC1 log appended to Wave 1 documents?
+  - [ ] CC1 recorded with both immutable review hashes?
 - [ ] Wave 2 completed:
   - [ ] reviews/phase-6-review/design-note*.md exists?
   - [ ] reviews/phase-6-review/improvements.md exists?
@@ -285,7 +295,7 @@ make check-deps # Verify required tools
   - [ ] Narrative coherence verified?
   - [ ] Traceability verified?
   - [ ] Completeness verified?
-  - [ ] CC2 log appended to all documents?
+  - [ ] CC2 recorded with all original document hashes?
 - [ ] All Phase 6 deliverables verified?
 - [ ] Summary report generated with key highlights?
 <!-- RAT_POLICIES_END -->

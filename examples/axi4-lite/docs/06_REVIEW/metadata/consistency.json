@@ -1,0 +1,18 @@
+{
+  "sources": {
+    "code-review.md": "71fb64d8cb58c3ff30d0021567cdd451192cd4b323724786218b17fbdb6a66eb",
+    "design-note.md": "cbfe4119c7f3445de4f2e3d2eb5c96964b6469035106b56e8c3abb33e28eba4c",
+    "design-review.md": "2c08805a013e9ade1a7c585685119e1f89a9230abcc2e306e4d607929b8fe0c5",
+    "improvements.md": "522f019999520670edaa69f5d3ae6a012e4f9bfb110ed7b7faca39a5082fced2"
+  },
+  "cc1": {
+    "verdict": "PASS",
+    "basis": "Both reviews describe independent response slots and pre-write data on a same-address read. No blocking conflict.",
+    "blocking": []
+  },
+  "cc2": {
+    "verdict": "PASS",
+    "basis": "The integration note and improvements retain the current response bubble and separate future throughput changes.",
+    "blocking": []
+  }
+}

@@ -3,10 +3,20 @@ name: sva-extractor
 description: "SVA assertion extraction from spec. Writes .sva bind files. Runs SymbiYosys BMC + induction to prove or find counterexamples."
 ---
 
+## Role contract
+
+- Authority: W
+- Responsibility: Derive verification properties.
+- Inputs: REQ-U, observation edges, justified assumptions and tool support.
+- Process: Separate assumptions from obligations and map property IDs to criteria.
+- Output: assertions, covers, harness and trace content.
+- Handoff: p5s-sva-orchestrator, formal-reviewer.
+- Boundary: Report unsupported semantics and depth limits.
+- Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
+
 Load convention skills before writing: systemverilog-assertion.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
+
 
 <Agent_Prompt>
   <Role>
@@ -246,3 +256,4 @@ Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AG
     - Are all assume properties justified in comments?
     - Are cover properties included to verify reachability?
   </Final_Checklist>
+</Agent_Prompt>

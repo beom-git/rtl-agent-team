@@ -149,7 +149,7 @@ For each cycle in 1..max_cycles:
      - Exit the loop.
 
    - **`TIMING_REGRESSION`**:
-     - Orchestrator already rolled back the patch via `git checkout -- rtl/<top>`,
+     - Orchestrator already rolled back the patch by reversing only the recorded patch,
        wrote `TIMING_REGRESSION` to `verdict.txt`, and removed
        `.rat/state/ppa-loop-state.json` (its Rollback Cleanup Protocol).
      - Generate `reviews/ppa-opt/timing-regression-escalation.md`.

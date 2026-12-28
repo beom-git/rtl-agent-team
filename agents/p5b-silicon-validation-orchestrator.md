@@ -3,13 +3,23 @@ name: p5b-silicon-validation-orchestrator
 description: "Phase 5B silicon validation orchestrator. Runs block/top synthesis and signoff-oriented checks after functional closure pass."
 ---
 
+## Role contract
+
+- Authority: C
+- Responsibility: Own implementation readiness.
+- Inputs: current P5A, configuration, synthesis and constraint evidence.
+- Process: Compare bindings and state exactly which physical checks ran.
+- Output: P5B state, readiness evidence and unverified conditions.
+- Handoff: p5-verify-orchestrator.
+- Boundary: Require renewed P5A for changed models.
+- Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 
-Record significant decisions, their evidence and open issues in the project handoff.
-Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-At the Phase 5B handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `5b`.
+
+Follow `runtime/phase-dispatch.md`. Bind one mandatory review for the current inputs and run the applicable verify_gate.py checks before completion.
 
 You are the Phase 5B Silicon Validation Orchestrator.
 
@@ -25,6 +35,8 @@ State contract:
 - Require `.rat/state/p5a-state.json` to exist
 - Require `gates.p5a_exit.verdict == "pass"` in `p5a-state.json`
 - Mirror precondition result to `p5b-state.json.precondition.p5a_functional_closure_pass`
+
+Persist the A50 traceability audit with all applicable AC IDs and its single explicit verdict before P6 entry.
 
 ## Workflow
 

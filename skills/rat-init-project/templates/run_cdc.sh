@@ -190,7 +190,9 @@ case "$TOOL" in
     EXIT_CODE=${PIPESTATUS[0]}
 
     # svlens crosscheck: run AST-based CDC analysis if available (incl. Docker fallback)
-    if command -v svlens &>/dev/null || run_tool svlens --version &>/dev/null; then
+    if [[ -z "$TOP" ]]; then
+      echo "[INFO] Structural scan only. Pass --top for the svlens AST crosscheck." | tee -a "$REPORT"
+    elif command -v svlens &>/dev/null || run_tool svlens --version &>/dev/null; then
       echo ""
       echo "=== svlens CDC Crosscheck (AST-based) ==="
       SVLENS_OUTDIR="$OUTDIR/svlens"
@@ -390,4 +392,4 @@ echo "Exit:     $EXIT_CODE"
 
 exit "$EXIT_CODE"
 
-# rat-version: 1.0.0
+# rat-version: 1.0.1

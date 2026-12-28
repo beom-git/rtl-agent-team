@@ -147,7 +147,7 @@ When no structured AC: existing req_ids gate applies unchanged.
   integration gate (Wave 10), Stream B artifacts.
 - Transition: Full-impl orchestrator should detect existing lint-clean modules
   from rapid-impl and skip Waves 1-3 for those modules. Detection via:
-  `rtl/*/*.sv` exists + lint passes.
+  the expanded `rtl/filelist_top.f` sources exists + lint passes.
 
 ## Phase 4 Sub-Skills Integration
 
@@ -173,7 +173,7 @@ When no structured AC: existing req_ids gate applies unchanged.
 ALL of the following must be true before Phase 5:
 
 **RTL Files:**
-- [ ] rtl/*/*.sv exists for every block in docs/03_uARCH/
+- [ ] the expanded `rtl/filelist_top.f` sources exists for every block in docs/03_uARCH/
 - [ ] rtl/filelist_{group}.f contains the functional sources of each P2 group
 - [ ] rtl/filelist_top.f lists the IP package, optional models/filelist_models.f, group lists and wrapper once in order
 
@@ -182,7 +182,7 @@ ALL of the following must be true before Phase 5:
 - [ ] No module blocked after 3 lint fix rounds
 
 **Synthesizability (HARD — Wave 3.5):**
-- [ ] reviews/phase-4-rtl/{module}-synthesizability.md exists for every module with verdict PASS
+- [ ] docs/04_RTL/metadata/synthesis.json covers every P3 module with a current run_id, method, verdict PASS and hashed log from scripts/run_synthesis.py. Require the active top, actual synthesis, a successful structural check and the final hierarchy.
 - [ ] Wave 10 Stream-B synth smoke (stream-b-synth-estimate.md) reports zero CRITICAL
       (inferred latches / unmappable constructs) — gate-blocking, not advisory
 

@@ -1,3 +1,4 @@
 name = "regression-analyzer"
 description = "Regression analysis specialist. Tracks multi-seed pass/fail trends, detects flaky tests, analyzes coverage convergence, and identifies seed-bug correlations. Produces regression reports in reviews/."
 developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/regression-analyzer.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."
+sandbox_mode = "read-only"

@@ -156,7 +156,7 @@ A REQ-A-* is iron when confidence is high: one architecture choice fits the evid
 - [ ] docs/02_ARCH/hw-candidate-review.md exists with per-block selection + HW rationale
 - [ ] P1 algorithm candidates reviewed from HW perspective
 - [ ] architecture.md exists with all blocks and data paths
-- [ ] architecture.md includes D2 block diagram
+- [ ] ARCH or architecture.md includes a D2/Mermaid diagram or a linked architecture image
 - [ ] Every REQ (REQ-F-*, REQ-P-*, REQ-A-*) mapped to at least one architecture block
 - [ ] One architecture review completed, or the open items were reported to the user
 - [ ] Memory access patterns reviewed for all large blocks
@@ -168,7 +168,7 @@ A REQ-A-* is iron when confidence is high: one architecture choice fits the evid
 - [ ] C model executed and verified — architecture produces correct results
 - [ ] reviews/phase-2-architecture/feature-coverage.md saved
 - [ ] reviews/phase-2-architecture/architecture-review.md saved (consolidated)
-- [ ] reviews/phase-2-architecture/architecture-diagram.md saved (D2)
+- [ ] The phase owner verified the diagram against the actual interfaces
 - [ ] docs/decisions/ADR-*.md generated (3-5 key architectural decisions)
 - [ ] `docs/02_ARCH/wonder-log.md` names the unvalidated assumptions
 - [ ] All High-risk assumptions in wonder-log resolved or explicitly accepted

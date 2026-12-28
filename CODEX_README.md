@@ -136,6 +136,28 @@ copying it. Use the paths in `phase-registry.json` for all gate inputs.
 
 Follow the [phase records and source layout](skills/rat-init-project/templates/guides/rtl-guide.md)
 and [technology replacement rules](skills/rat-init-project/templates/guides/models-guide.md).
-The starter uses one demo_buffer, a 16 x 8 fixed RAM wrapper and a parameterized
+An empty starter uses one demo_buffer, a 16 x 8 fixed RAM wrapper and a parameterized
 1rw model. Run `make sim_example` from a freshly initialized project.
 For a register-only IP see [AXI4-Lite](examples/axi4-lite/README.md).
+
+## 역할별 실행과 인계
+
+`specs/original/`에 원사양을 먼저 넣은 프로젝트는 데모 RTL과 RAM을 복사하지 않는다.
+실제 설계에 맞게 P1부터 진행한다. [역할 계약](runtime/role-contract.md)에 따라
+담당자와 허용 경로를 정한다. R은 검토·자문 결과를 반환하고 C가 이를 저장한다.
+P는 문서, W는 지정 산출물, E는 도구 실행과 증거 수집을 맡는다.
+
+각 역할 실행 전후에 프로젝트 바깥의 같은 스냅샷으로 허용 범위를 확인한다.
+아래는 읽기 전용 검토 예다. 두 명령 사이에서 `rtl-critic` 검토를 수행한다.
+
+```bash
+audit_dir="$(mktemp -d)"
+python3 "$RAT_ROOT/scripts/role_scope.py" begin --root . --agent rtl-critic --snapshot "$audit_dir/before.json"
+# Review the assigned RTL. The caller persists the review after the check.
+python3 "$RAT_ROOT/scripts/role_scope.py" check --root . --agent rtl-critic --snapshot "$audit_dir/before.json"
+```
+
+스냅샷은 작업 이후의 차이를 검사한다. 쓰기 차단이 필요하면 읽기 전용 환경을 사용한다.
+기본은 순차 실행이다. 승인된 병렬 실행에는 [블록 인계 절차](runtime/block-handoff.md)를 따른다.
+검토 지적이 없을 때도 `findings`에 빈 배열을 기록한다. 원래 지적 ID와 근거를 유지하고
+수정 후 재시험, 반증 또는 승인된 예외를 결속한다. P6 원본 리뷰와 두 일관성 판정은 분리한다.

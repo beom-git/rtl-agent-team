@@ -14,13 +14,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    manifest = json.loads((ROOT / 'plugin_docs/agent-lib/policy-manifest.json').read_text())
+    manifest = json.loads((ROOT / 'plugin_docs/agent-lib/policy-manifest.json').read_text(encoding='utf-8'))
     changed = []
     for name, policies in manifest.items():
         path = ROOT / 'agents' / (name + '.md')
-        original = path.read_text()
+        original = path.read_text(encoding='utf-8')
         content = re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END) + r'\s*', '', original, flags=re.S).rstrip()
-        block = '\n\n'.join((ROOT / 'plugin_docs/agent-lib/policies' / (policy + '.md')).read_text().strip() for policy in policies)
+        block = '\n\n'.join((ROOT / 'plugin_docs/agent-lib/policies' / (policy + '.md')).read_text(encoding='utf-8').strip() for policy in policies)
         updated = content + '\n\n' + BEGIN + '\n' + block + '\n' + END + '\n'
         if updated != original:
             changed.append(str(path.relative_to(ROOT)))

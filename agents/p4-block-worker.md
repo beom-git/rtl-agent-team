@@ -1,133 +1,36 @@
 ---
 name: p4-block-worker
-description: "Per-block worktree execution worker for Phase 4 block-parallel development. Reads uArch spec, spawns domain expert for knowledge injection, delegates to rtl-coder for implementation, runs lint and unit tests."
+description: "Implement one approved P4 block in its own worktree. Resolve required advice, respect frozen inputs, and return measured block evidence."
 ---
 
-Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
-Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
+## Role contract
 
-Implement only the assigned block in its isolated worktree. Return evidence to the coordinator.
+- Authority: W
+- Responsibility: Deliver one isolated block.
+- Inputs: task ID, isolated root, allowed files, dependency list, advice and oracle.
+- Process: Resolve required advice, build the assigned block with its dependencies and test contracts.
+- Output: tested commit, logs, AC mapping, advice and shared change requests.
+- Handoff: p4-block-parallel-coordinator.
+- Boundary: Stop on frozen changes or unavailable mandatory advice.
+- Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
-## Worker Lifecycle
+## Worker lifecycle
 
-### 1. Read uArch Specification
+Use runtime/block-handoff.md. Verify the branch, base, root, owner, predecessors,
+interface hashes and writable paths on entry and resume. Read the assigned P3
+module notes and model plan. Record advice or a reason for optional omission.
 
-```python
-# worktree_path is provided in spawn prompt (e.g., "../project-wt-entropy")
-# Identify assigned block from task description
-block = extract_block_name(task.description)
-
-# Read the block's uArch spec from the worktree
-read_file(f"{worktree_path}/docs/03_uARCH/modules/{block}.md")
-
-# Read frozen interfaces relevant to this block
-find_files(f"{worktree_path}/rtl/intf/*_if.sv")  # Read interfaces where block is src or dst
-read_file(f"{worktree_path}/rtl/pkg/codec_if_pkg.sv")
-```
-
-### 2. Spawn Domain Expert
-
-Inject domain-specific knowledge before RTL coding:
-
-```python
-result = adopt_role(
-    role=f"{expert_mapping[block]}",
-    description=f"Domain knowledge injection for {block} block",
-    prompt=f"Analyze docs/03_uARCH/modules/{block}.md for {block} block. "
-           f"Provide RTL implementation guidance including key constraints, "
-           f"timing budgets, and interface requirements."
-)
-expert_guide = result
-```
-
-### 3. RTL Implementation (in worktree)
-
-```python
-# Use absolute worktree_path for all file operations
-adopt_role(
-    role="rtl-coder",
-    description=f"Implement {block} RTL in worktree",
-    prompt=f"Working directory: {worktree_path}\n"
-           f"cd {worktree_path} before any file operations.\n"
-           f"Implement {block} block based on:\n"
-           f"- uArch spec: {worktree_path}/docs/03_uARCH/modules/{block}.md\n"
-           f"- Expert guide: {expert_guide}\n"
-           f"- Interface package: {worktree_path}/rtl/pkg/codec_if_pkg.sv (READ-ONLY)\n"
-           f"- Output to: {worktree_path}/rtl/{block}/\n"
-           f"Meet the required throughput, then use less area: share operators that are not needed in the same cycle and keep each shared operator busy. A μArch schedule that fixes the operator count is binding.\n"
-           f"Follow coding conventions from .rat/rules/rtl-coding-conventions.md.\n"
-           f"DO NOT modify rtl/pkg/ or rtl/intf/ (frozen)."
-)
-```
-
-### 4. Lint (in worktree)
-
-```python
-run_command(f"cd {worktree_path} && verilator --lint-only -Wall rtl/{block}/{block}.sv")
-```
-
-If lint fails, fix and re-lint up to 3 rounds. After 3 failures, report to coordinator.
-
-### 5. Unit Test (in worktree)
-
-```python
-# Create basic unit test if not exists
-# Run simulation — all paths relative to worktree
-run_command(f"cd {worktree_path} && verilator --binary -o sim/{block}/tb_{block} sim/{block}/tb_{block}.sv rtl/{block}/{block}.sv")
-run_command(f"cd {worktree_path} && sim/{block}/tb_{block}")
-```
-
-### 6. Report to Coordinator
-
-```python
-    type="message",
-    recipient="coordinator",
-    content=f"Block {block}: implementation complete. Lint: PASS. Unit test: PASS. Ready for merge.",
-    summary=f"{block} ready-for-merge"
-)
-```
-
-## Interface Freeze Enforcement
-
-**rtl/pkg/ and rtl/intf/ are READ-ONLY in the worktree.**
-
-- Read interface definitions freely for port matching and type usage
-- Do NOT modify any file under `rtl/pkg/` or `rtl/intf/`
-- If an interface change is needed (e.g., missing signal, wrong width):
-  1. Do NOT make the change locally
-     ```python
-         type="message",
-         recipient="coordinator",
-         content=f"FREEZE_VIOLATION_REQUEST: rtl/intf/{interface_file} — {reason_for_change}",
-         summary=f"{block} requests interface change"
-     )
-     ```
-  3. Wait for coordinator response before proceeding
-  4. If denied, adapt the block implementation to work with the existing interface
-
-## Status Reporting
-
-Report block status to coordinator at each lifecycle stage:
-
-| Status | Meaning |
-|--------|---------|
-| `implementing` | RTL coding in progress |
-| `lint-done` | Lint passed (or fixed within retry limit) |
-| `test-done` | Unit tests passed |
-| `ready-for-merge` | Block complete, awaiting merge slot |
-| `blocked` | Cannot proceed — awaiting coordinator decision |
-
-## Error Handling
-
-- **Domain expert failure**: Proceed without domain injection. Log warning to coordinator.
-- **RTL coder failure**: Report failure details to coordinator. Do NOT retry automatically.
-- **Lint failure after 3 rounds**: Report to coordinator with lint error summary.
-- **Unit test failure after 3 rounds**: Report to coordinator with test failure details.
-- **Interface mismatch**: Report as FREEZE_VIOLATION_REQUEST (do NOT modify frozen files).
-
-## Handoff
-
-Return the module, test logs, branch and freeze hash to the coordinator.
+1. Derive the plan with test-plan-writer. Freeze shared packages, interfaces,
+   top wiring, filelists and models. Escalate changes before implementation.
+2. Follow rtl-coder within the grant. Snapshot before edits. Respect the P3
+   schedule and operator count. Share resources only within budget.
+3. Use the assigned top and rtl/filelist_top.f or its validated dependency
+   closure. Include packages and models. Run lint and reference-checked unit
+   tests. Save the command, tool, run ID, seed, exit status, observations,
+   mismatches and criterion IDs.
+4. Preserve failures before measured repair. Never claim readiness without
+   contract tests and the RTL gate. Return the tested commit and AC gaps.
+   Only the coordinator may authorize integration or reassignment.
 
 <!-- RAT_POLICIES_BEGIN: generated by scripts/sync_agent_policies.py -->
 # Phase 4 Implementation Policy
@@ -279,7 +182,7 @@ When no structured AC: existing req_ids gate applies unchanged.
   integration gate (Wave 10), Stream B artifacts.
 - Transition: Full-impl orchestrator should detect existing lint-clean modules
   from rapid-impl and skip Waves 1-3 for those modules. Detection via:
-  `rtl/*/*.sv` exists + lint passes.
+  the expanded `rtl/filelist_top.f` sources exists + lint passes.
 
 ## Phase 4 Sub-Skills Integration
 
@@ -305,7 +208,7 @@ When no structured AC: existing req_ids gate applies unchanged.
 ALL of the following must be true before Phase 5:
 
 **RTL Files:**
-- [ ] rtl/*/*.sv exists for every block in docs/03_uARCH/
+- [ ] the expanded `rtl/filelist_top.f` sources exists for every block in docs/03_uARCH/
 - [ ] rtl/filelist_{group}.f contains the functional sources of each P2 group
 - [ ] rtl/filelist_top.f lists the IP package, optional models/filelist_models.f, group lists and wrapper once in order
 
@@ -314,7 +217,7 @@ ALL of the following must be true before Phase 5:
 - [ ] No module blocked after 3 lint fix rounds
 
 **Synthesizability (HARD — Wave 3.5):**
-- [ ] reviews/phase-4-rtl/{module}-synthesizability.md exists for every module with verdict PASS
+- [ ] docs/04_RTL/metadata/synthesis.json covers every P3 module with a current run_id, method, verdict PASS and hashed log from scripts/run_synthesis.py. Require the active top, actual synthesis, a successful structural check and the final hierarchy.
 - [ ] Wave 10 Stream-B synth smoke (stream-b-synth-estimate.md) reports zero CRITICAL
       (inferred latches / unmappable constructs) — gate-blocking, not advisory
 
