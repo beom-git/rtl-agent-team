@@ -1,7 +1,7 @@
 # EDA Tool Setup Guide
 
 This guide covers how to configure EDA tools for use with the RTL Agent Team plugin.
-`/rtl-agent-team:rat-setup` uses the user's target host, existing configuration and
+`$rat-setup` uses the user's target host, existing configuration and
 measured capability gaps to prepare local or remote tools. For commercial EDA,
 the LLM discovers the site and writes `rat_config.json`; users need not transcribe
 paths or author JSON. Installation follows the user's authorized scope.
@@ -14,7 +14,7 @@ paths or author JSON. Installation follows the user's authorized scope.
 
 | Path | Tools | Setup | Configuration |
 |------|-------|-------|---------------|
-| **Auto-install** | Verilator, Verible, slang, svlens, cocotb, Yosys, SystemC, ... | `/rtl-agent-team:rat-setup` handles everything | Automatic |
+| **Auto-install** | Verilator, Verible, slang, svlens, cocotb, Yosys, SystemC, ... | `$rat-setup` handles everything | Automatic |
 | **Commercial** | VCS, DC, Xcelium, Genus, SpyGlass, Questa, Formality, VC-CDC, Questa CDC, ... | LLM discovers the named site and verifies selected tools | Named site profile → project `rat_config.json` |
 | **Docker fallback** | All open-source tools bundled | Build from the standalone plugin clone root | Transparent via `lib/tool-runner.sh` |
 
@@ -22,7 +22,7 @@ paths or author JSON. Installation follows the user's authorized scope.
 
 ## Open-Source Tools
 
-Run `/rtl-agent-team:rat-setup` and follow the interactive wizard. It detects missing tools,
+Run `$rat-setup` and follow the interactive wizard. It detects missing tools,
 offers installation choices (`local` / `global` / `docker` / `skip`), and verifies
 the result. No manual configuration needed.
 
@@ -43,7 +43,7 @@ or a passed silicon check.
 
 ### LLM-assisted SSH setup
 
-Tell `/rtl-agent-team:rat-setup` the intended SSH execution host. The LLM reuses an
+Tell `$rat-setup` the intended SSH execution host. The LLM reuses an
 existing named profile or discovers the host, selects a
 remote Python >=3.9, checks the chosen tools, prepares project configuration and
 runs the smallest relevant real operation. Unknown site environment commands or
@@ -51,9 +51,7 @@ technology choices remain open; known values are not asked again.
 
 ![Figure 3-1. rat-setup records an SSH site in a private profile and the project's rat_config.json; each run sends the project's inputs to the execution host and brings declared outputs back into an experiment folder by default.](figures/eda-ssh-execution.png)
 
-Profiles live in Claude Code's plugin data folder,
-`~/.claude/plugins/data/rtl-agent-team-<marketplace>/sites/` (`$RAT_DATA_DIR` in Bash).
-Uninstalling the plugin deletes that folder unless you pass `--keep-data`.
+Profiles live under `$RAT_DATA_DIR/sites/` (default `~/.local/share/rtl-agent-team/sites/`).
 Your private `env-config.json` can select a profile by name with `default_site`.
 The bundled runner uses it even before `rat-init-project`. An existing project's
 `rat_config.json` takes precedence. Credentials and jump hosts remain in SSH
@@ -286,7 +284,7 @@ editing `rat_config.json`, use **either** of these two paths:
 
 **Option A — Re-run `rat-init-project` (recommended, simplest)**:
 ```
-/rtl-agent-team:rat-init-project
+$rat-init-project
 ```
 The skill is idempotent and will re-run the generator while preserving user-owned
 fields. Usable explicit `path` overrides remain unchanged; stale or unusable paths
@@ -294,11 +292,10 @@ are refreshed when the tool is found in the current environment.
 
 **Option B — Invoke the plugin's generator directly**:
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/rat-init-project/scripts/generate_config.sh" . "$(basename "$(pwd)")"
+bash "${RAT_ROOT}/skills/rat-init-project/scripts/generate_config.sh" . "$(basename "$(pwd)")"
 ```
 Use this when you want to refresh `rat_config.json` without going through the
-full `rat-init-project` flow. `CLAUDE_PLUGIN_ROOT` is set by the Claude Code
-runtime when the plugin is active.
+full `rat-init-project` flow. Set `RAT_ROOT` to the framework directory first.
 
 Both paths will:
 1. Read and evaluate your trusted `env_source` values (preserved across re-runs)
@@ -497,7 +494,7 @@ Override `path` to point to the desired version:
 ### Multiple versions of the same tool
 
 Only one version per tool key is supported. If you need to switch versions,
-update `env_source` and re-run the generator (either `/rtl-agent-team:rat-init-project`
+update `env_source` and re-run the generator (either `$rat-init-project`
 or the plugin path shown in "After editing `rat_config.json`" above).
 
 ### Preferences not matching expectations
@@ -519,7 +516,7 @@ and other project settings) are preserved. Tool `detected` and `path` fields are
 refreshed: a usable explicit path override is retained, while a stale or unusable
 path is replaced when detection finds the tool. Project `config.mk` is regenerated
 from the refreshed configuration. These managed updates apply whether invoked via
-`/rtl-agent-team:rat-init-project` or the plugin generator directly.
+`$rat-init-project` or the plugin generator directly.
 
 ## v1.0.0 execution and updates
 

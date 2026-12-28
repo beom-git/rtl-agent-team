@@ -1,0 +1,82 @@
+{
+  "verdict": "PASS",
+  "summary": "RTL, C scoreboard, synthesis and measured unit coverage agree.",
+  "checks": {
+    "rtl-written": {
+      "verdict": "PASS",
+      "basis": "One slave with independently retained halves.",
+      "evidence": [
+        "rtl/axi_lite_regs.sv",
+        "rtl/filelist_top.f"
+      ]
+    },
+    "lint-pass": {
+      "verdict": "PASS",
+      "basis": "No lint diagnostics.",
+      "evidence": [
+        "results/lint.txt"
+      ],
+      "command": "verilator --lint-only -Wall rtl/axi_lite_regs.sv",
+      "exit_code": 0
+    },
+    "synthesizability-pass": {
+      "verdict": "PASS",
+      "basis": "Generic synthesis and structural check completed. Register lowering is expected.",
+      "evidence": [
+        "results/synth.txt"
+      ]
+    },
+    "unit-test-pass": {
+      "verdict": "PASS",
+      "basis": "All point checks and readbacks passed.",
+      "evidence": [
+        "sim/axi_unit_results.json",
+        "sim/tb_axi_lite_regs.cpp"
+      ]
+    },
+    "ref-mismatches-zero": {
+      "verdict": "PASS",
+      "basis": "Every observed value and response matches C.",
+      "evidence": [
+        "sim/axi_unit_results.json",
+        "refc/regs.c"
+      ]
+    },
+    "coverage-met": {
+      "verdict": "PASS",
+      "basis": "All applicable instrumented metrics exceed the configured thresholds without exclusions.",
+      "evidence": [
+        "sim/axi_unit_results.json"
+      ]
+    },
+    "req-ids-traced": {
+      "verdict": "PASS",
+      "basis": "Each feature cites its upstream requirement chain.",
+      "evidence": [
+        "sim/axi_unit_results.json"
+      ]
+    },
+    "func-coverage-exists": {
+      "verdict": "PASS",
+      "basis": "All 16 masks and 12 outcome groups were exercised.",
+      "evidence": [
+        "sim/axi_unit_results.json"
+      ]
+    },
+    "codec-conformance": {
+      "verdict": "PASS",
+      "basis": "Register bank without codec functions.",
+      "evidence": [
+        "specs/design.md"
+      ]
+    },
+    "ac-coverage-advisory": {
+      "verdict": "PASS",
+      "basis": "All P3 acceptance IDs map to outcomes.",
+      "evidence": [
+        "sim/axi_unit_results.json",
+        "sim/verification-points.json"
+      ]
+    }
+  }
+}

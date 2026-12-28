@@ -10,7 +10,7 @@ docker build -t rtl-eda-tools \
   --build-arg SLANG_VERSION=v11.0 \
   --build-arg SVLENS_VERSION=v0.3.6 \
   --build-arg SYSTEMC_VERSION=3.0.2 \
-  "${CLAUDE_PLUGIN_ROOT}/docker/"
+  "$RAT_ROOT/docker/"
 ```
 
 ## Run

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "templates": {
-    "hooks/lib/python-util.sh": {
-      "version": "1.0.0",
-      "sha256": "462aa2738cad007802b9fd4049d1bd6f6fbfbba1a993d6cf05267faeb0ac93d4"
-    },
     "scripts/eda_runner.py": {
-      "version": "1.0.1",
-      "sha256": "0ba640045f4d4c231115e61e8c24076c0062bbe896d65558e64d11fa03bbdced"
+      "version": "1.0.2",
+      "sha256": "5d667df60c4921dd0f000bd161d80a2a6997e5ec9b4c864d482d429769542b1a"
     },
     "scripts/eda_setup.py": {
+      "version": "1.0.1",
+      "sha256": "5758e30ab1ccdee33362e0aad70443f01d6b233a54090fd9df0f6fb3cd722bdb"
+    },
+    "scripts/lib/python-util.sh": {
       "version": "1.0.0",
-      "sha256": "25ffcdf66bbc32ddf0ff510f04abc47cffcb558bd200de0abad647d09a6b50d8"
+      "sha256": "462aa2738cad007802b9fd4049d1bd6f6fbfbba1a993d6cf05267faeb0ac93d4"
     },
     "scripts/merge_coverpoint_logs.py": {
       "version": "1.0.0",
@@ -22,24 +22,20 @@
       "sha256": "da1c0f19631ca9409175c351e81f3082d1d37bc36b052db620fdd05972260a8c"
     },
     "scripts/run_sim.sh": {
-      "version": "1.0.1",
-      "sha256": "d911255f84f97f64c2f8a6cf2466441a153ba4675303bfece30a6e73ffe67a9e"
+      "version": "1.0.3",
+      "sha256": "a64d56deaeda26494144391e8da845556699aa08717a3852f0188865fadef6c1"
     },
     "scripts/verify_evidence.py": {
-      "version": "1.0.2",
-      "sha256": "051818782b7c9e728377c1486c51c21d43f63ef42c364e3782fb99446235d809"
-    },
-    "skills/rat-init-project/templates/Makefile": {
-      "version": "1.0.2",
-      "sha256": "a5aaeab7ffad8eb81e4246222b0b61f6c5f4821a0594fc5bbc5c0145e957824f"
+      "version": "1.0.5",
+      "sha256": "14ca74f92470490ce0b3e55f3c36d18c07311e65bcd7168a9f453591f825aec1"
     },
     "skills/rat-init-project/templates/experiment.gitignore": {
       "version": "1.0.0",
       "sha256": "7941d027715520ecdd0280d782db493a440a9cd72a779d0e15830ba4126ad7cb"
     },
     "skills/rat-init-project/templates/guides/docs-guide.md": {
-      "version": "1.0.0",
-      "sha256": "a1a968fe6272199e2e89ee8eabbdeb01c5bd96a20110e196481cd05ab13dd915"
+      "version": "1.0.1",
+      "sha256": "1daac2ce17c3301950cfd2169ea559a628d81c3324dacda3b7ef67108a8dfa21"
     },
     "skills/rat-init-project/templates/guides/refc-guide.md": {
       "version": "1.0.0",
@@ -50,28 +46,32 @@
       "sha256": "784088c0197c22dfc6527c12d6e44f89f49221c1c0fe3fdf33516a371ad7a7cc"
     },
     "skills/rat-init-project/templates/guides/rtl-guide.md": {
-      "version": "1.0.0",
-      "sha256": "51497d074b36a07a11d4e42933c4d09491f590dc08c5d54e3e8b6f6c55e245d4"
+      "version": "1.0.1",
+      "sha256": "3918b82f7205322518f58a054d6117e2d51c5ea362b945c55869959030fc7c21"
     },
     "skills/rat-init-project/templates/guides/sim-guide.md": {
       "version": "1.0.0",
       "sha256": "5cfb28deb07e5fc9f87d4e163d66329610444549fa32018393f76a0cc6d0d202"
     },
     "skills/rat-init-project/templates/guides/syn-guide.md": {
-      "version": "1.0.0",
-      "sha256": "6c688ad0f89699d9db422ccbe67cff22c186a6d3be495bd5290c8d0ccd262fdc"
+      "version": "1.0.1",
+      "sha256": "933e3d1604da34637144549d4b37a5bbb1ebd73f09aad8b4774e791d0e70971d"
     },
     "skills/rat-init-project/templates/lib/tool-runner.sh": {
-      "version": "1.0.1",
-      "sha256": "635972542c3fdebb601f6b9caa7a09f18fa4579981b8f79a5499d36f5dc8bc4a"
+      "version": "1.0.2",
+      "sha256": "72863d1b51c3daf23e58399cc0806f138f6e697105778614146720228fbb7dc2"
+    },
+    "skills/rat-init-project/templates/Makefile": {
+      "version": "1.0.2",
+      "sha256": "a5aaeab7ffad8eb81e4246222b0b61f6c5f4821a0594fc5bbc5c0145e957824f"
     },
     "skills/rat-init-project/templates/rules/rtl-coding-conventions.md": {
       "version": "1.0.1",
       "sha256": "688ad7153c55699cd3ffb8179d2c8f376cc05715e8c0396ae7eb127bf1a3ac88"
     },
     "skills/rat-init-project/templates/rules/rtl-verification-gate.md": {
-      "version": "1.0.0",
-      "sha256": "67da490dbf26b98e9d2f1130f214ec8b64803d6c1c8a4e0326995ffe0a776330"
+      "version": "1.0.2",
+      "sha256": "85886729ccd00a59910c3b55430a55228e0210427c6623446d02eb20f3c7841a"
     },
     "skills/rat-init-project/templates/run_cdc.sh": {
       "version": "1.0.0",

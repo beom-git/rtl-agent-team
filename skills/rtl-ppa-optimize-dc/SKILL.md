@@ -1,12 +1,9 @@
 ---
 name: rtl-ppa-optimize-dc
 description: "One-shot DC synthesis PPA optimization iteration with equivalence+smoke validation; needs Phase 5 PASS and dc_shell/genus. Triggers: 'PPA optimize', 'DC PPA'."
-user-invocable: true
-argument-hint: "[top-module-name]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob, Skill
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Execute ONE iteration of the DC-based PPA optimization loop against a verified
@@ -42,7 +39,7 @@ iteration until convergence, use `rat-ultraloop-ppa` instead.
 ## Invocation
 
 ```
-/rtl-agent-team:rtl-ppa-optimize-dc [top_module]
+$rtl-ppa-optimize-dc [top_module]
 ```
 
 When `top_module` is omitted, reads from `requirements.json["top_module"]`.
@@ -52,7 +49,7 @@ When `top_module` is omitted, reads from `requirements.json["top_module"]`.
 ```
 # Step 1: Bootstrap ppa-loop-state.json if absent
 if not exists(".rat/state/ppa-loop-state.json"):
-    Write(".rat/state/ppa-loop-state.json", initial_state(
+    write_file(".rat/state/ppa-loop-state.json", initial_state(
         target_module=ARGUMENTS or requirements.top_module,
         max_cycles=requirements.ppa_targets.convergence.max_cycles or 4
     ))
@@ -109,10 +106,10 @@ fi
 
 # Step 3: Advance cycle counter
 state.cycle += 1
-Write(".rat/state/ppa-loop-state.json", state)
+write_file(".rat/state/ppa-loop-state.json", state)
 
 # Step 4: Dispatch orchestrator (it writes Rule 5 marker unconditionally on convergence)
-Task(subagent_type="rtl-agent-team:ppa-optimizer-dc-orchestrator",
+adopt_role(role="ppa-optimizer-dc-orchestrator",
      description=f"PPA iteration {state.cycle}",
      prompt="Execute one PPA optimization iteration. Read .rat/state/ppa-loop-state.json for scope and history.")
 ```
@@ -124,8 +121,7 @@ synthesis / parsing / patching / equivalence / convergence.
 
 The skill reports the verdict returned by the orchestrator. If verdict is
 `CONVERGED_STREAK` or `CONVERGED_TARGETS`:
-- Write `.rat/state/rtl-verify-done` (Rule 5 satisfaction marker — orchestrator
-  also writes this idempotently; both writes are safe)
+- Verify changed RTL with scripts/verify_gate.py --rtl and keep the measured logs.
 - Recommend running `rtl-p5-verify` for full regression confirmation
 
 ### Terminal-verdict state cleanup (MANDATORY)
@@ -138,14 +134,6 @@ hard-halt (equivalence FAIL, smoke FAIL) — remove the loop-mode state file:
 rm -f .rat/state/ppa-loop-state.json
 ```
 
-Rationale: `.rat/state/ppa-loop-state.json` carries `mode="ppa-loop"`, which
-`hooks/rtl-edit-tracker.sh` reads (`_rat_in_ppa_scope`) to SKIP RTL
-verify-gate staleness tracking for edits inside `allowed_edit_scope`. If the
-file is left behind after a one-shot run, every future RTL edit within that
-scope would silently bypass the RTL verification gate. The removal is
-idempotent with the orchestrator's own rollback cleanup and with
-`rat-ultraloop-ppa`.
-
 Do NOT remove the state file on `CONTINUE` — that is the sole non-terminal
 verdict, and the loop is expected to resume (the user re-invokes this skill or
 switches to `rat-ultraloop-ppa`).
@@ -153,7 +141,7 @@ switches to `rat-ultraloop-ppa`).
 NOTE: The one-shot skill does NOT emit `ppa-opt-done`. To declare true
 convergence (and trigger Phase 6 cascade re-review), use `rat-ultraloop-ppa`
 which runs a mandatory final full Phase 5 regression before writing
-`ppa-opt-done`. That regression is launched via `/rtl-agent-team:rtl-p5-verify`
+`ppa-opt-done`. That regression is launched via `$rtl-p5-verify`
 with a free-text argument (e.g. `final regression (source: ppa-opt)`);
 `rtl-p5-verify` forwards its argument to the P5 orchestrator verbatim — it does
 NOT parse `--mode`/`--source` flags.

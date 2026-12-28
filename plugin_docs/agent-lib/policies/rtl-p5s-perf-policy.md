@@ -2,7 +2,7 @@
 
 ## Performance Monitor Naming Conventions
 
-Performance monitor instrumentation and testbenches MUST follow project conventions (CLAUDE.md):
+Performance monitor instrumentation and testbenches MUST follow project conventions (AGENTS.md):
 - Signal references: `i_` prefix for inputs, `o_` prefix for outputs (e.g., `i_valid`, `o_stall`)
 - Clock: `clk` (single domain) or `{domain}_clk` (multiple domains, e.g., `sys_clk`) — NOT `clk_i`
 - Reset: `rst_n` (single domain) or `{domain}_rst_n` (multiple domains, e.g., `sys_rst_n`) — NOT `rst_ni`

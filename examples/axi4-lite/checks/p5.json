@@ -1,0 +1,37 @@
+{
+  "verdict": "PASS",
+  "summary": "The slave satisfies all 12 observable requirements in the measured scope.",
+  "checks": {
+    "verification-pass": {
+      "verdict": "PASS",
+      "basis": "Five seeds and the bounded protocol checks passed.",
+      "evidence": [
+        "sim/regression.json",
+        "formal/protocol.sv",
+        "results/formal.txt"
+      ]
+    },
+    "coverage-met": {
+      "verdict": "PASS",
+      "basis": "No coverage waiver. Only invariant response bits missed toggles.",
+      "evidence": [
+        "sim/regression.json"
+      ]
+    },
+    "artifacts-written": {
+      "verdict": "PASS",
+      "basis": "The compliance report states scope and limitations.",
+      "evidence": [
+        "reviews/phase-5-verify/final-compliance.md"
+      ]
+    },
+    "ac-coverage-check": {
+      "verdict": "PASS",
+      "basis": "Each P3 acceptance criterion has a checked observable outcome.",
+      "evidence": [
+        "docs/phase-5-verify/verification-tracker.json",
+        "sim/verification-points.json"
+      ]
+    }
+  }
+}

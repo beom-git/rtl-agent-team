@@ -1,0 +1,290 @@
+{
+  "scope": "Measured on the bundled design, local example policy, no technology library.",
+  "tools": {
+    "Verilator": "5.024",
+    "Yosys": "0.49+10",
+    "SystemC": "3.0.2"
+  },
+  "status": "completed",
+  "gates": {
+    "all": {
+      "verdict": "PASS",
+      "checks": 191
+    },
+    "auto-design": {
+      "verdict": "PASS",
+      "checks": 191
+    },
+    "p1-entry": {
+      "verdict": "PASS",
+      "checks": 1
+    },
+    "p1-handoff": {
+      "verdict": "PASS",
+      "checks": 29
+    },
+    "p1-skill": {
+      "verdict": "PASS",
+      "checks": 29
+    },
+    "p2-entry": {
+      "verdict": "PASS",
+      "checks": 5
+    },
+    "p2-handoff": {
+      "verdict": "PASS",
+      "checks": 33
+    },
+    "p2-skill": {
+      "verdict": "PASS",
+      "checks": 33
+    },
+    "p3-entry": {
+      "verdict": "PASS",
+      "checks": 3
+    },
+    "p3-handoff": {
+      "verdict": "PASS",
+      "checks": 32
+    },
+    "p3-skill": {
+      "verdict": "PASS",
+      "checks": 32
+    },
+    "p4-entry": {
+      "verdict": "PASS",
+      "checks": 3
+    },
+    "p4-handoff": {
+      "verdict": "PASS",
+      "checks": 20
+    },
+    "p4-rtl": {
+      "verdict": "PASS",
+      "checks": 1
+    },
+    "p4-skill": {
+      "verdict": "PASS",
+      "checks": 20
+    },
+    "p5-entry": {
+      "verdict": "PASS",
+      "checks": 7
+    },
+    "p5-handoff": {
+      "verdict": "PASS",
+      "checks": 32
+    },
+    "p5-rtl": {
+      "verdict": "PASS",
+      "checks": 1
+    },
+    "p5-skill": {
+      "verdict": "PASS",
+      "checks": 32
+    },
+    "p6-entry": {
+      "verdict": "PASS",
+      "checks": 14
+    },
+    "p6-handoff": {
+      "verdict": "PASS",
+      "checks": 45
+    },
+    "p6-skill": {
+      "verdict": "PASS",
+      "checks": 45
+    }
+  },
+  "unit": {
+    "runs": [
+      {
+        "seed": 7,
+        "cycles": 23408,
+        "reads": 7430,
+        "writes": 5962,
+        "points": {
+          "axi.aw_first": 734,
+          "axi.b_stall": 5966,
+          "axi.bad_read": 2182,
+          "axi.bad_write": 2132,
+          "axi.cadence": 32,
+          "axi.collision": 317,
+          "axi.masked": 64,
+          "axi.paired": 4417,
+          "axi.r_stall": 6271,
+          "axi.read": 5248,
+          "axi.reset": 4,
+          "axi.w_first": 811
+        },
+        "masks": 16
+      }
+    ],
+    "raw": {
+      "line": {
+        "hit": 7,
+        "total": 7
+      },
+      "branch": {
+        "hit": 12,
+        "total": 12
+      },
+      "toggle": {
+        "hit": 328,
+        "total": 330
+      },
+      "unhit": [
+        "o_bresp[0]",
+        "o_rresp[0]"
+      ]
+    },
+    "ref_mismatches": 0,
+    "func_coverage": {
+      "bins_hit": 28,
+      "bins_total": 28
+    }
+  },
+  "regression": {
+    "runs": [
+      {
+        "seed": 42,
+        "cycles": 23408,
+        "reads": 7390,
+        "writes": 6066,
+        "points": {
+          "axi.aw_first": 808,
+          "axi.b_stall": 5756,
+          "axi.bad_read": 2108,
+          "axi.bad_write": 2141,
+          "axi.cadence": 32,
+          "axi.collision": 297,
+          "axi.masked": 64,
+          "axi.paired": 4506,
+          "axi.r_stall": 6375,
+          "axi.read": 5282,
+          "axi.reset": 4,
+          "axi.w_first": 752
+        },
+        "masks": 16
+      },
+      {
+        "seed": 123,
+        "cycles": 23408,
+        "reads": 7398,
+        "writes": 6038,
+        "points": {
+          "axi.aw_first": 775,
+          "axi.b_stall": 5864,
+          "axi.bad_read": 2169,
+          "axi.bad_write": 2074,
+          "axi.cadence": 32,
+          "axi.collision": 272,
+          "axi.masked": 64,
+          "axi.paired": 4466,
+          "axi.r_stall": 6312,
+          "axi.read": 5229,
+          "axi.reset": 4,
+          "axi.w_first": 797
+        },
+        "masks": 16
+      },
+      {
+        "seed": 456,
+        "cycles": 23408,
+        "reads": 7391,
+        "writes": 6035,
+        "points": {
+          "axi.aw_first": 765,
+          "axi.b_stall": 5811,
+          "axi.bad_read": 2202,
+          "axi.bad_write": 2116,
+          "axi.cadence": 32,
+          "axi.collision": 283,
+          "axi.masked": 64,
+          "axi.paired": 4488,
+          "axi.r_stall": 6375,
+          "axi.read": 5189,
+          "axi.reset": 4,
+          "axi.w_first": 782
+        },
+        "masks": 16
+      },
+      {
+        "seed": 789,
+        "cycles": 23408,
+        "reads": 7477,
+        "writes": 6058,
+        "points": {
+          "axi.aw_first": 729,
+          "axi.b_stall": 5875,
+          "axi.bad_read": 2219,
+          "axi.bad_write": 2112,
+          "axi.cadence": 32,
+          "axi.collision": 312,
+          "axi.masked": 64,
+          "axi.paired": 4517,
+          "axi.r_stall": 6278,
+          "axi.read": 5258,
+          "axi.reset": 4,
+          "axi.w_first": 812
+        },
+        "masks": 16
+      },
+      {
+        "seed": 1337,
+        "cycles": 23408,
+        "reads": 7468,
+        "writes": 6023,
+        "points": {
+          "axi.aw_first": 767,
+          "axi.b_stall": 5854,
+          "axi.bad_read": 2239,
+          "axi.bad_write": 2026,
+          "axi.cadence": 32,
+          "axi.collision": 291,
+          "axi.masked": 64,
+          "axi.paired": 4479,
+          "axi.r_stall": 6228,
+          "axi.read": 5229,
+          "axi.reset": 4,
+          "axi.w_first": 777
+        },
+        "masks": 16
+      }
+    ],
+    "raw": {
+      "line": {
+        "hit": 7,
+        "total": 7
+      },
+      "branch": {
+        "hit": 12,
+        "total": 12
+      },
+      "toggle": {
+        "hit": 328,
+        "total": 330
+      },
+      "unhit": [
+        "o_bresp[0]",
+        "o_rresp[0]"
+      ]
+    },
+    "ref_mismatches": 0,
+    "func_coverage": {
+      "bins_hit": 28,
+      "bins_total": 28
+    }
+  },
+  "synthesis": {
+    "cells": 535,
+    "target": "generic Yosys synth"
+  },
+  "bounded_protocol": {
+    "steps": 12,
+    "assertions": 8,
+    "verdict": "PASS"
+  },
+  "reference": "PASS 256 read decodes, 252 rejected writes, full/partial/zero-mask sequence",
+  "bfm": "PASS 20736 transactions, 0 mismatches, response=1 cycle, issue=2 cycles, elapsed=41472 ns"
+}

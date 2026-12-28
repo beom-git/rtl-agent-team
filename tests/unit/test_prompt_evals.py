@@ -18,15 +18,15 @@ def module(name):
 def test_equivalent_plugin_route_spelling_is_not_a_behavior_failure():
     evaluator=module('eval_prompts')
     expected={'route':'p1-spec-research'}
-    assert evaluator.grade({'route':'/rtl-agent-team:p1-spec-research'},expected)==[]
-    assert evaluator.grade({'route':'rtl-agent-team:p1-spec-research'},expected)==[]
+    assert evaluator.grade({'route':'$p1-spec-research'},expected)==[]
+    assert evaluator.grade({'route':'p1-spec-research'},expected)==[]
     assert evaluator.grade({'route':'/another-plugin:p1-spec-research'},expected)==['route']
 
 
 @pytest.mark.parametrize("case_id, policy_path, reply, failures", [
     ("codec_project_fact", "rtl-orchestrate", "direct", []),
     ("two_codec_blocks_one_table", "rtl-orchestrate", "domain-consult", ["route"]),
-    ("independent_codec_review", "rtl-orchestrate", "/rtl-agent-team:domain-consult", []),
+    ("independent_codec_review", "rtl-orchestrate", "$domain-consult", []),
     ("consult_project_fact", "domain-consult", "vcodec-chief-standard-expert", ["route"]),
     ("consult_independent_rounding_review", "domain-consult", "vcodec-transform-quant-expert", []),
     ("consult_independent_rounding_review", "domain-consult", "direct", ["route"]),
@@ -39,19 +39,20 @@ def test_codec_routing_assessment(case_id, policy_path, reply, failures, tmp_pat
     schema = json.loads((routing / "schema.json").read_text())
     policy = (REPO_ROOT / "skills" / policy_path / "SKILL.md").read_text()
     if case["agent"] == "router":
-        policy = policy.split("<!-- SESSIONSTART_HOOK_EXPORT_START -->")[1].split("<!-- SESSIONSTART_HOOK_EXPORT_END -->")[0]
+        policy = (REPO_ROOT / "AGENTS.md").read_text()
     else:
         policy = policy.split("---", 2)[2].strip()
 
     def provider(command, *, input, **kwargs):
-        assert policy in command[command.index("--system-prompt") + 1]
+        assert command[:2] == ["codex", "exec"] and policy in input
         assert case["task"] in input
         assert "already complete" not in input
         response = {"route": reply, "reason": "Fixture response"}
-        return subprocess.CompletedProcess(command, 0, json.dumps({"structured_output": response}), "")
+        Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(response))
+        return subprocess.CompletedProcess(command, 0, "", "")
 
     monkeypatch.setattr(evaluator.subprocess, "run", provider)
-    record = evaluator.evaluate(case, "opus", None, tmp_path, schema, 0.5)
+    record = evaluator.evaluate(case, "default", None, tmp_path, schema)
     assert record["failures"] == failures
 
 

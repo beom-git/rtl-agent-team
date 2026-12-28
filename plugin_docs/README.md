@@ -1,14 +1,17 @@
-# Plugin Documentation Lifecycle
+# Codex documentation and archive
 
-`plugin_docs/` contains current operational guides and dated design records. Use these guides for current workflows:
+Current instructions for the Codex port are maintained here.
 
-- [Quick start and local checkout](../README.md#quick-start)
-- [Contributing and deployment](../CONTRIBUTING.md)
+- [Quick start](../CODEX_README.md)
+- [Project policy and routing](../AGENTS.md)
+- [Phase gates and self-review](../runtime/phase-dispatch.md)
+- [Role execution](../runtime/model-selection.md)
 - [EDA tool setup and private site profiles](eda-setup-guide.md)
-- [Hook development and RTL Stop behavior](hook-development-guide.md)
-- [Host-native model selection](../runtime/model-selection.md)
-- [Phase-scoped Codex cross-review](../runtime/phase-dispatch.md)
+- [Contributing and packaging](../CONTRIBUTING.md)
 - [Running tests](../tests/README.md) and [model evaluations](../evals/README.md)
+
+Other documents in this directory preserve design history for previous releases.
+Treat their platform setup, hooks, and model commands as historical only.
 
 A dated document's status header controls how it should be used:
 

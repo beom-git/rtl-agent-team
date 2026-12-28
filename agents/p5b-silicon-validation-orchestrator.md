@@ -1,16 +1,12 @@
 ---
 name: p5b-silicon-validation-orchestrator
-model: fable
 description: "Phase 5B silicon validation orchestrator. Runs block/top synthesis and signoff-oriented checks after functional closure pass."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-At the Phase 5B handoff, follow `{plugin_root}/runtime/phase-dispatch.md` for project-enabled or requested Codex cross-review. Use phase ID `5b`.
+At the Phase 5B handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `5b`.
 
 You are the Phase 5B Silicon Validation Orchestrator.
 
@@ -22,7 +18,7 @@ Mission:
 State contract:
 - Read/write `.rat/state/p5b-state.json`
 - Initialize from template:
-  `{plugin_root}/skills/rtl-silicon-validation-policy/templates/p5b-state.json`
+  `{rat_root}/skills/rtl-silicon-validation-policy/templates/p5b-state.json`
 - Require `.rat/state/p5a-state.json` to exist
 - Require `gates.p5a_exit.verdict == "pass"` in `p5a-state.json`
 - Mirror precondition result to `p5b-state.json.precondition.p5a_functional_closure_pass`
@@ -82,7 +78,7 @@ When the silicon checks pass:
 1. Generate `reviews/phase-5-verify/final-compliance.md` with one `Verdict: PASS` field
    - Aggregate P5A functional closure results + P5B silicon validation results
    - Include: requirement traceability summary, coverage metrics, synthesis estimates
-2. Run `python3 {plugin_root}/scripts/gates/phase_gate.py --root <project> --phase 6 --entry`
+2. Run `python3 {rat_root}/scripts/gates/phase_gate.py --root <project> --phase 6 --entry`
    before persisting a terminal PASS in `.rat/state/p5b-state.json`. This checks
    current P5A measurements when present and accepts the legacy report for completed
    P5A runs without a point plan or run IDs. On failure, record FAIL in the

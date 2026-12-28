@@ -7,100 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from tests.conftest import HOOKS_DIR, REPO_ROOT, SKILLS_DIR, run_hook, run_script
-
-
-def test_compliance_gate_util_no_0null_on_null_or_zero_fields(tmp_path: Path) -> None:
-    state_dir = tmp_path / ".rat" / "state"
-    state_dir.mkdir(parents=True)
-    skill_state = state_dir / "skill-active.json"
-    skill_state.write_text(json.dumps({
-        "skill": "p2-arch-design",
-        "pending": "compliance-pass|arch-doc#1&a",
-        "strategy": "upstream_challenge",
-        "compliance_authority": None,
-        "max_primary": None,
-        "max_fallback": None,
-        "dynamic_prompt": "old",
-    }))
-    (state_dir / "compliance-report.json").write_text(json.dumps({
-        "summary": {"verdict": "PASS"},
-    }))
-    sh_cmd = (
-        f'. "{HOOKS_DIR / "lib" / "json-util.sh"}"\n'
-        f'. "{HOOKS_DIR / "lib" / "flock-util.sh"}"\n'
-        f'. "{HOOKS_DIR / "lib" / "compliance-gate-util.sh"}"\n'
-        "jsonu_detect_parser\n"
-        f'compliance_preprocess "{skill_state}" "{state_dir}" "compliance-pass|arch-doc#1&a"\n'
-    )
-    res = subprocess.run(["sh", "-c", sh_cmd], capture_output=True, text=True)
-    assert res.returncode == 0, res.stderr
-    data = json.loads(skill_state.read_text())
-    assert data["compliance_authority"] == 0
-    assert data["max_primary"] == 0
-    assert data["max_fallback"] == 0
-    assert data["strategy"] == "primary"
-    assert data["pending"] == "arch-doc#1&a"
-
-
-def test_rtl_eda_context_quotes_special_chars_in_env_file(tmp_path: Path) -> None:
-    data_dir = tmp_path / "dir with space $(uname) 'q'"
-    data_dir.mkdir()
-    (data_dir / "env-config.json").write_text('{"schema_version": 1}\n')
-    env_file = tmp_path / "claude_env.sh"
-    env_file.write_text("")
-    hook = HOOKS_DIR / "rtl-eda-context.sh"
-    res = run_hook(
-        hook,
-        {"cwd": str(tmp_path), "hook_event_name": "SessionStart"},
-        env={"CLAUDE_PLUGIN_DATA": str(data_dir), "CLAUDE_ENV_FILE": str(env_file)},
-    )
-    assert "hookSpecificOutput" in res
-    check = subprocess.run(
-        ["sh", "-c", f'. "{env_file}" && printf "%s" "$RAT_DATA_DIR"'],
-        capture_output=True,
-        text=True,
-    )
-    assert check.returncode == 0, check.stderr
-    assert check.stdout == str(data_dir)
-
-
-def test_verify_stop_gate_renotifies_in_notify_mode(tmp_path: Path) -> None:
-    state = tmp_path / ".rat" / "state"
-    state.mkdir(parents=True)
-    (tmp_path / "rtl").mkdir()
-    (tmp_path / "rtl" / "a.sv").write_text("module a; endmodule\n")
-    (tmp_path / "rtl" / "b.sv").write_text("module b; endmodule\n")
-    (tmp_path / "rat_config.json").write_text(json.dumps({"verification": {"stop_gate": "notify"}}))
-    (state / "rtl-modified-files.txt").write_text("rtl/a.sv\n")
-
-    hook = HOOKS_DIR / "rtl-verify-stop-gate.sh"
-    first = run_hook(hook, {"cwd": str(tmp_path), "prompt_id": "p1", "stop_hook_active": False})
-    assert "systemMessage" in first
-
-    # Same file in continuation chain stays silent
-    second = run_hook(hook, {"cwd": str(tmp_path), "prompt_id": "p1", "stop_hook_active": True})
-    assert second == {"continue": True}
-
-    # New RTL edit in same continuation chain re-notifies
-    (state / "rtl-modified-files.txt").write_text("rtl/a.sv\nrtl/b.sv\n")
-    third = run_hook(hook, {"cwd": str(tmp_path), "prompt_id": "p1", "stop_hook_active": True})
-    assert "systemMessage" in third
-
-
-def test_stray_symlink_in_state_does_not_disable_stop_gate(tmp_path: Path) -> None:
-    state = tmp_path / ".rat" / "state"
-    state.mkdir(parents=True)
-    (tmp_path / "rtl").mkdir()
-    (tmp_path / "rtl" / "a.sv").write_text("module a; endmodule\n")
-    (state / "rtl-modified-files.txt").write_text("rtl/a.sv\n")
-    target = tmp_path / "stray_target.txt"
-    target.write_text("hi")
-    (state / "stray-link").symlink_to(target)
-
-    hook = HOOKS_DIR / "rtl-verify-stop-gate.sh"
-    res = run_hook(hook, {"cwd": str(tmp_path)})
-    assert res.get("decision") == "block"
+from tests.conftest import REPO_ROOT, SKILLS_DIR, run_script
 
 
 def test_validate_patch_scope_blocks_rename_traversal_and_unparseable(tmp_path: Path) -> None:
@@ -315,7 +222,7 @@ def test_rat_doctor_handles_invalid_default_site_and_backend(tmp_path: Path) -> 
     res = subprocess.run(
         [sys.executable, str(REPO_ROOT / "scripts" / "rat_doctor.py"), "--root", str(tmp_path), "--json"],
         capture_output=True, text=True,
-        env={**os.environ, "CLAUDE_PLUGIN_DATA": str(data_dir)},
+        env={**os.environ, "RAT_DATA_DIR": str(data_dir)},
     )
     assert res.returncode == 0, res.stderr
     report = json.loads(res.stdout)

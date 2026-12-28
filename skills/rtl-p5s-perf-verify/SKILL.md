@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-perf-verify
 description: "P5 performance verification: RTL throughput/latency/stalls vs BFM baseline. Triggers 'measure throughput', 'performance regression', 'latency vs BFM'."
-user-invocable: true
-argument-hint: "[module-name]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Measure RTL performance (throughput, latency, stall cycles) against BFM-predicted baselines and flag deviations exceeding 10%. Outputs: `sim/{module}/{module}_perf.json` (raw measured vs expected metrics) and `reviews/phase-5-verify/{module}-performance-report.md` (PASS/FAIL verdict with deviation analysis).
@@ -33,7 +30,7 @@ RTL that is functionally correct may still fail performance targets due to unexp
 - `rtl/**/*.sv` files must exist.
 - `bfm/perf_baseline.json` must exist.
 
-If prerequisites are missing: WARNING — recommend running `/rtl-agent-team:rtl-p5s-func-verify` and `/rtl-agent-team:bfm-develop` first. Orchestrator adapts scope with available artifacts.
+If prerequisites are missing: WARNING — recommend running `$rtl-p5s-func-verify` and `$bfm-develop` first. Orchestrator adapts scope with available artifacts.
 
 <Assets>
 | Path | Role |
@@ -53,7 +50,6 @@ If prerequisites are missing: WARNING — recommend running `/rtl-agent-team:rtl
 <Execution>
 1. Read `references/perf-verify-conventions.md` for the JSON schema, 10% deviation threshold, and report structure.
 2. Spawn `p5s-perf-orchestrator` (see Tool_Usage) to execute performance simulation using `templates/perf-monitor-template.sv` as the measurement harness scaffold.
-3. The orchestrator reads `bfm/perf_baseline.json`, runs the simulation, and writes `sim/{module}/{module}_perf.json` with measured vs expected values and per-metric PASS/FAIL verdicts. For deterministic comparison it can run `python3 {plugin_root}/skills/rtl-p5s-perf-verify/scripts/parse_perf_report.py --log sim/{module}/{module}_perf_run.log --baseline bfm/perf_baseline.json -o sim/{module}/{module}_perf.json` (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`; see `examples/README.md` for flags).
 4. The orchestrator writes `reviews/phase-5-verify/{module}-performance-report.md` with the metrics table, deviation analysis for any failing metric, and a recommendation.
 5. Report the overall PASS/FAIL verdict and the report path to the user.
 
@@ -63,8 +59,8 @@ Apply steps 1-5 to every requested module — do not stop after the first.
 <Tool_Usage>
 Performance orchestration:
 ```
-Task(subagent_type="rtl-agent-team:p5s-perf-orchestrator",
-     prompt="Execute performance verification. User input: $ARGUMENTS")
+adopt_role(role="p5s-perf-orchestrator",
+     prompt="Execute performance verification. User input: <user request>")
 ```
 
 Do not perform simulation work directly — the orchestrator manages performance simulation, BFM baseline comparison, throughput/latency/stall measurement, and deviation flagging.
@@ -86,7 +82,7 @@ Do not perform simulation work directly — the orchestrator manages performance
 <example index="3">
 <scenario>`bfm/perf_baseline.json` is absent before BFM development is complete.</scenario>
 <reference>examples/</reference>
-<expected_output>WARNING emitted: `bfm/perf_baseline.json` not found — recommend running `/rtl-agent-team:bfm-develop` first. Skill does not proceed to simulation.</expected_output>
+<expected_output>WARNING emitted: `bfm/perf_baseline.json` not found — recommend running `$bfm-develop` first. Skill does not proceed to simulation.</expected_output>
 </example>
 </Examples>
 

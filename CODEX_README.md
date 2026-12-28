@@ -1,0 +1,109 @@
+# RTL Agent Team · Codex Quick Start
+
+Linux 또는 WSL에서 Codex로 SystemVerilog 설계와 검증을 진행한다. 이 패키지는 Python과
+Bash로 실행한다. Codex는 설계와 판단을 담당하고 Python CLI는 단계 전환과 검증 결과를 관리한다.
+실제 시뮬레이션, 합성, CDC와 Formal에는 해당 EDA 도구와 필요한 라이선스가 있어야 한다.
+
+## 1. 환경 확인
+
+저장소 또는 압축을 푼 배포본의 루트에서 실행한다. Python 3.9 이상, Bash, Git, GNU Make가
+필요하다. 자동 smoke 검사에는 Verilator 5와 C++20 지원 컴파일러가 필요하다.
+Icarus Verilog와 vvp만 있다면 Verilator 버전 확인과 smoke.py, result.json 확인을 건너뛴다.
+Windows에서는 WSL 내부의 Linux 경로를 권장한다. Verilator lint 예제에는 공백 없는 경로를 사용한다.
+
+```bash
+export RAT_ROOT="$(pwd -P)"
+python3 --version
+git --version
+make --version
+verilator --version
+python3 scripts/sync_codex.py --check
+python3 scripts/template_catalog.py
+```
+
+GCC 14 환경에서 컴파일러가 coroutine 표준을 자동 선택하지 못하면
+`export CXXFLAGS=-std=c++20`을 사용한다. 링크 오류 `cannot find -latomic`이 발생하면
+`gcc -print-file-name=libatomic.so`로 라이브러리 위치를 확인한다. Rocky 8에서 시스템
+GCC의 libatomic.so가 `/usr/lib/gcc/x86_64-redhat-linux/8`에 설치된 경우에만
+`export LIBRARY_PATH=/usr/lib/gcc/x86_64-redhat-linux/8`을 적용한다.
+
+## 2. 예제 실행과 프로젝트 설치
+
+다음 명령은 매번 새 경로를 만들어 실행한다. 첫 검사는 독립된 SRAM 예제를 설치하고
+lint, self-checking simulation, 현재 소스와 로그 증거를 확인한다.
+
+```bash
+work="$(mktemp -d /tmp/rat-codex.XXXXXX)"
+python3 "$RAT_ROOT/codex/.agents/skills/rat-codex/scripts/smoke.py" "$RAT_ROOT" "$work/smoke"
+cat "$work/smoke/result.json"
+mkdir "$work/project"
+git -C "$work/project" init -q
+python3 "$RAT_ROOT/scripts/init_project.py" --root "$work/project" --dry-run
+python3 "$RAT_ROOT/scripts/init_project.py" --root "$work/project"
+cd "$work/project"
+export RAT_ROOT="$PWD/.rat/framework"
+make sim_example PREF_SIM=verilator
+python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --rtl
+```
+
+Icarus를 쓰려면 위 `make` 명령에서 `PREF_SIM=iverilog`를 지정한다. 예제 성공은 SRAM 예제에만 적용된다.
+기존 설계에는 `--root`에 실제 프로젝트 경로를 지정한다. 초기화는 기존 RTL, 사용자 지침과 설정을
+보존하고 관리 영역을 추가한다. `--update`는 변경하지 않은 관리 사본을 갱신하며 충돌 파일의
+후보는 `.rat/template-updates/`에 남긴다. 적용 전 비교한다. 프로젝트 밖의 새 프레임워크
+버전을 사용해 업데이트한다. `.rat/`에는 실행 기록과 로컬 프레임워크가 있어 외부 배포에서 제외한다.
+
+## 3. Codex로 설계 시작
+
+프로젝트 루트에서 새 Codex 세션을 연다. CLI라면 `codex`를 실행한다. 프로젝트를 신뢰하는 경우에만
+프로젝트 설정을 허용한다. 기존 `AGENTS.override.md`가 있으면 루트 지침이 가려질 수 있으므로 확인한다.
+Codex가 `AGENTS.md`와 `.agents/skills/`를 읽는다. 세션에서 다음 요청을 한 줄씩 사용한다.
+설치된 프레임워크의 경로는 `.rat/framework`다. 새 터미널마다 `RAT_ROOT`를 다시 지정한다.
+
+```text
+$rat-setup 로컬 환경에서 사용 가능한 시뮬레이터와 lint 도구를 확인해 줘.
+$rat-doctor 프로젝트 설정과 누락된 도구를 진단해 줘.
+$rat-auto-design specs/design.md를 기준으로 P1부터 P6까지 진행해 줘.
+```
+
+`specs/design.md`는 사용자가 제공하는 실제 설계 사양 경로다. 새 설계는 예제와 분리하고
+파일리스트와 top을 실제 DUT에 맞춘다. P1~P3만 실행하려면 `$rat-p1p3-spec-uarch`,
+승인된 μArch에서 P4~P5를 진행하려면 `$rat-p4p5-impl-verify`를 사용한다.
+P4 병렬화가 필요한 경우 `$rtl-p4-block-parallel`로 독립 블록과 Git worktree 범위를 명시한다.
+설계 자료와 동작 근거가 부족하면 해당 범위를 미완료로 남긴다.
+
+## 4. 단계별 판정과 재개
+
+새 셸에서는 RTL 프로젝트 루트에서 `export RAT_ROOT="$PWD/.rat/framework"`를 다시 설정한다.
+다음은 P1의 예다. 각 명령의 결과를 확인하면서 진행한다.
+
+```bash
+python3 "$RAT_ROOT/scripts/pipeline.py" start --root .
+python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --phase 1 --entry
+python3 "$RAT_ROOT/scripts/self_review.py" --root . --skill p1-spec-research
+```
+
+마지막 명령은 검토 양식을 출력한다. Codex는 실제 산출물을 검토하고 별도 파일에 각 항목의
+`verdict`, `basis`, `evidence`를 기록한다. `evidence`는 프로젝트 기준 상대 파일 경로 목록이다.
+검토 파일 자체를 증거로 쓰지 않는다. 판정 기준은 [단계별 실행 규칙](runtime/phase-dispatch.md)과
+[시뮬레이션 검증점](runtime/verification-points.md)에 있다. 검토 내용이 `review-p1.json`에 있으면 다음을 실행한다.
+
+```bash
+python3 "$RAT_ROOT/scripts/self_review.py" --root . --skill p1-spec-research --input review-p1.json
+python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --phase 1 --handoff
+python3 "$RAT_ROOT/scripts/pipeline.py" advance --root . --phase 1
+python3 "$RAT_ROOT/scripts/pipeline.py" status --root .
+```
+
+종료 코드 0은 통과, 1은 검증 실패, 2는 잘못된 입력이나 설정, 3은 증거 또는 사용자 결정 대기다.
+실패 시 원인을 고치고 영향받은 검사만 다시 실행한다. `advance`는 잠금 상태에서 근거를 다시 확인한다.
+이전 입력이나 로그가 바뀌면 `status`가 가장 이른 무효 단계부터 재개하도록 상태를 갱신한다.
+단계 전환과 결정 이력은 `.rat/state/codex-pipeline.json`의 `history`에서 확인한다.
+전체 검사는 `python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --all`로 실행한다.
+CLI는 Codex 세션 종료 자체를 제어하지 않는다. Gate를 통과한 단계만 완료로 기록한다.
+
+## 5. 배포와 개인 설정
+
+원본 저장소에서 `python3 scripts/package_portable_skills.py ../rtl-agent-team-codex`를 실행한다.
+대상은 존재하지 않는 디렉터리여야 한다. 외부 도구는 대상 환경에 설치해야 한다.
+개인 설정은 `RAT_DATA_DIR` 또는 기본 `~/.local/share/rtl-agent-team`에 둔다.
+SSH 접속 정보, 라이선스, 사이트 설정, 실제 보고서는 저장소에 넣지 않는다.

@@ -1,0 +1,6 @@
+{
+  "max_reads_per_cycle": 0.5,
+  "max_writes_per_cycle": 0.5,
+  "aggregate_bytes_per_cycle": 4,
+  "assumptions": "Aligned full strobes, continuous traffic, no response stalls."
+}

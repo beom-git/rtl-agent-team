@@ -1,20 +1,11 @@
 ---
 name: rtl-p5-verify
-description: "Phase 5 legacy bundled verification, sequential or team. Triggers 'verify', 'Phase 5', 'verify team'. New flows: prefer split P5A/P5B."
-user-invocable: true
-argument-hint: "[--module=name | --stage=N | --resume | team]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob, AskUserQuestion, TeamCreate, TeamDelete, Agent, SendMessage, TaskCreate, TaskList, TaskUpdate
+description: "Phase 5 legacy bundled verification sequentially. Triggers 'verify', 'Phase 5', 'verify team'. New flows: prefer split P5A/P5B."
 ---
 
 Run bundled P5 module, integration and final compliance checks. For a new split flow,
 use `rtl-p5a-functional-closure` followed by `rtl-p5b-silicon-validation`.
 For functional regression alone, use `rtl-p5s-func-verify`.
-
-## Mode
-
-Team mode when `$ARGUMENTS` contains the word `team`, or the user asked for a team, parallel workers, or `rtl-p5-verify-team`. Otherwise sequential.
-Use the host's delegation and model selection from `{plugin_root}/runtime/model-selection.md`.
-Forward the request and its cross-review choice per `{plugin_root}/runtime/phase-dispatch.md`.
 
 ## Prerequisites
 
@@ -24,19 +15,13 @@ Phase 4 completion required:
   - `reviews/phase-4-rtl/lint-report.md` (full `rtl-p4-implement` path)
   - `.rat/state/p4-state.json` with `gates.p4_exit.verdict` = `pass` (rapid `rtl-p4-rapid-impl` path)
 
-If prerequisites are missing: WARNING — recommend running `/rtl-agent-team:rtl-p4-rapid-impl`
-or `/rtl-agent-team:rtl-p4-implement`. Proceed with available artifacts — orchestrator will adapt scope.
+If prerequisites are missing: WARNING — recommend running `$rtl-p4-rapid-impl`
+or `$rtl-p4-implement`. Proceed with available artifacts — orchestrator will adapt scope.
 
 ## Sequential
 
-Task(subagent_type="rtl-agent-team:p5-verify-orchestrator",
-     prompt="Execute Phase 5 verification. User input: $ARGUMENTS")
-
-## Team mode
-
-Read `{plugin_root}/runtime/workflows/team-leader.md` from the plugin installation.
-Use team `p5-verify`, phase `p5`, and coordinator `rtl-agent-team:p5-verify-orchestrator`.
-Pass `$ARGUMENTS` through. On Claude Code, the leader session for the spawn manifest is `${CLAUDE_SESSION_ID}`.
+adopt_role(role="p5-verify-orchestrator",
+     prompt="Execute Phase 5 verification. User input: <user request>")
 
 ## Compliance Notes
 

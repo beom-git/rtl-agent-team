@@ -1,10 +1,9 @@
 ---
 name: rtl-p4s-refactor
 description: "P4 RTL refactor with no behavioral change: naming/style cleanup, module split/merge, equivalence verified. Trigger: 'refactor RTL'."
-user-invocable: true
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Refactor existing RTL for improved readability, maintainability, or lint compliance
@@ -37,8 +36,8 @@ orchestrator's skills: field).
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p4s-refactor-orchestrator",
-     prompt="Execute RTL refactoring cycle. Target: $ARGUMENTS")
+adopt_role(role="p4s-refactor-orchestrator",
+     prompt="Execute RTL refactoring cycle. Target: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages the full analyze → refactor → lint → equivalence cycle.

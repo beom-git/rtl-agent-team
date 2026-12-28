@@ -108,7 +108,7 @@ When the one directed pass still misses a target:
 5. **Approval**: Default approver is coverage-analyst (automated) for standard exclusion categories
    (UVM/TB infrastructure, parameter guards, toggle on wide buses). Non-standard exclusions
    (unimplemented features, any bin where spec applicability is ambiguous) require user approval
-   via AskUserQuestion before finalizing
+   via ask the user before finalizing
 6. **Adjusted targets**: Report both raw and excluded coverage numbers
 
 ### Exclusion Categories
@@ -118,8 +118,8 @@ When the one directed pass still misses a target:
 | UVM/TB infrastructure | uvm_pkg, tb_*, axi4s_if | Always exclude | Auto (coverage-analyst) |
 | Parameter guards | `if (BPC > 16)` | Exclude (dead by design) | Auto (coverage-analyst) |
 | Toggle on wide buses | 128-bit output upper bits | Exclude if functionally verified | Auto (coverage-analyst) |
-| Unimplemented features | 4:2:2 chroma paths (out-of-scope) | Exclude only if explicitly out-of-scope or parameter-disabled; escalate if required by spec | **User** (AskUserQuestion) |
-| Ambiguous spec applicability | Any bin where it is unclear whether the spec requires coverage | Escalate — exclude only with explicit confirmation | **User** (AskUserQuestion) |
+| Unimplemented features | 4:2:2 chroma paths (out-of-scope) | Exclude only if explicitly out-of-scope or parameter-disabled; escalate if required by spec | **User** (ask the user) |
+| Ambiguous spec applicability | Any bin where it is unclear whether the spec requires coverage | Escalate — exclude only with explicit confirmation | **User** (ask the user) |
 
 ## Coverage Data Processing and Gap Prioritization
 
@@ -214,6 +214,6 @@ This is approximate — directed tests are always more efficient for specific un
 Write structured exclusions to `reviews/phase-5-verify/coverage-exclusions.json`
 (`exclusions` array; each non-standard entry has `requires_user_approval: true`).
 After an explicit user confirmation, record that answer with
-`{plugin_root}/scripts/coverage_approval.py approve --root <project> --decision <answer>`.
+`{rat_root}/scripts/coverage_approval.py approve --root <project> --decision <answer>`.
 Approval is bound to the current exclusion fingerprint; an added or changed entry
 requires a new user decision. A bare marker cannot approve exclusions.

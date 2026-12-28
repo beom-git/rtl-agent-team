@@ -1,5 +1,5 @@
 {
-  "_comment": "Skill completion criteria for the skill-completion-gate Stop hook. Maps skill short-name to a pipe-delimited list of criteria the agent must satisfy before session exit is allowed. Skills not listed here have no completion enforcement.",
+  "_comment": "Pipe-separated required checks. scripts/gates/skill_completion.py evaluates each against project evidence.",
   "rat-auto-design": "phase-gate-passed|artifacts-written",
   "rat-p1p3-spec-uarch": "phase-gate-passed|artifacts-written",
   "rat-p4p5-impl-verify": "phase-gate-passed|artifacts-written",
@@ -25,7 +25,7 @@
   "rtl-p5s-uvm-verify": "uvm-regression-pass|coverage-met",
   "rat-dse": "exploration-complete|pareto-reported|artifacts-written",
   "rtl-review-refactor": "review-complete|refactor-verified",
-  "codex-cross-review": "cross-review-report-written|verdict-recorded",
+  "rtl-self-review": "self-review-report-written|verdict-recorded",
   "rtl-p4-block-parallel": "rtl-written|lint-pass|unit-test-pass|contract-test-pass|all-blocks-merged|ac-coverage-advisory",
   "rat-ultraloop": "target-skill-executed|design-freeze-intact|cycle-summary-written",
   "rtl-ppa-optimize-dc": "ppa-iteration-complete|ppa-report-written|verdict-recorded",

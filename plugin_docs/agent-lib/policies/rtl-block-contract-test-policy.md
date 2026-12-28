@@ -103,8 +103,7 @@ Attempt 3: Run contract tests → FAIL
 
 After 3 consecutive failures:
 1. Coordinator marks the block as `MERGE_BLOCKED`
-2. Coordinator sends `SendMessage` to leader: `MERGE_BLOCKED: {block} — {failure_summary}`
-3. Leader escalates to user via `AskUserQuestion`
+3. Leader escalates to user via `ask the user`
 4. Remaining blocks continue merging independently (skip blocked block's downstream)
 
 ### Cross-Block Regression

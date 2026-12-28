@@ -2,7 +2,7 @@
 
 ## CDC Coding Conventions
 
-CDC analysis MUST recognize the project clock/reset naming conventions (CLAUDE.md):
+CDC analysis MUST recognize the project clock/reset naming conventions (AGENTS.md):
 - Clocks: `clk` (single domain) or `{domain}_clk` (multiple domains, e.g., `sys_clk`, `axi_clk`, `pixel_clk`)
   - NOT `clk_i`, `clk_sys` — these are non-conformant
 - Resets: `rst_n` (single domain) or `{domain}_rst_n` (multiple domains, e.g., `sys_rst_n`, `axi_rst_n`)
@@ -58,5 +58,5 @@ and signal names in its declaration. Independent clock domains form a CDC bounda
 
 For signoff, report the checks actually completed by the configured commercial CDC engine and the target STA tool.
 
-See `{plugin_root}/skills/rtl-p5s-cdc-verify/references/cdc-patterns.md` for SDC constraint templates, violation checklist,
+See `{rat_root}/skills/rtl-p5s-cdc-verify/references/cdc-patterns.md` for SDC constraint templates, violation checklist,
 and detailed synchronizer implementation guidance.

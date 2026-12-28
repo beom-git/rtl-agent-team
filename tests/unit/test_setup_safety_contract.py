@@ -196,7 +196,7 @@ def test_tool_runner_missing_image_errors_use_only_plugin_build_context() -> Non
     project_relative_context = re.search(r"(?:^|\s)docker/(?:[\"']|$)", errors)
 
     # Then: both point to the installed plugin's Dockerfile, never the project directory.
-    assert errors.count("${CLAUDE_PLUGIN_ROOT}/docker/") == 2
+    assert errors.count("${RAT_ROOT}/docker/") == 2
     assert project_relative_context is None
 
 
@@ -245,14 +245,14 @@ def test_local_and_global_install_blocks_resolve_their_own_versions() -> None:
         assert parsed.returncode == 0, parsed.stderr
 
 
-def test_local_install_resolves_plugin_root_without_claude_environment() -> None:
+def test_local_install_resolves_plugin_root_without_framework_environment() -> None:
     # Given: the standalone local install block and an unset Claude plugin root.
     local_section = read_contract(INSTALL_COMMANDS).split("## Mode: `local`", 1)[1].split(
         "## Mode: `global`", 1
     )[0]
     local_install = re.findall(r"```bash\n(.*?)\n```", local_section, re.DOTALL)[0]
     resolver = re.search(
-        r'^CLAUDE_PLUGIN_ROOT=.*\nSLANG_SERVER_INSTALLER=.*\n'
+        r'^RAT_ROOT=.*\nSLANG_SERVER_INSTALLER=.*\n'
         r'\[\[ -f \"\$SLANG_SERVER_INSTALLER\" \]\].*$',
         local_install,
         re.MULTILINE,
@@ -260,7 +260,7 @@ def test_local_install_resolves_plugin_root_without_claude_environment() -> None
     assert resolver is not None
     assert resolver.start() < local_install.index('cd "$HOME/tools/verilator-src"')
     env = os.environ.copy()
-    env.pop("CLAUDE_PLUGIN_ROOT", None)
+    env.pop("RAT_ROOT", None)
 
     # When: only the plugin-root resolver runs from the repository checkout.
     result = subprocess.run(
@@ -307,7 +307,7 @@ def test_slang_server_installer_owns_only_binary_and_source() -> None:
     plugin_artifacts = (
         "setup_claude_plugin",
         "systemverilog-lsp",
-        "/.claude/plugins/",
+        "/.codex/plugins/",
         '"1.1.2"',
     )
 
@@ -397,14 +397,14 @@ def test_contributing_stages_named_paths_and_separates_local_plugin_testing() ->
     assert "git add -A" not in content
     assert "git diff --cached --check" in content
     assert "git diff --cached" in content
-    assert 'claude --plugin-dir "$(pwd)"' in local_section
+    assert 'python3 scripts/sync_codex.py --check' in local_section
     assert "git push" not in local_section
     assert "marketplace update" not in local_section
-    deployment = content.split("### Local testing vs. marketplace deployment", 1)[
+    deployment = content.split("### Portable package and review", 1)[
         1
     ].split("\n---", 1)[0]
     staging_prose, staging_commands = deployment.split(
-        "**Commands to run when deploying**", 1
+        "**Review commands**", 1
     )
     for placeholder in (
         "agents/{agent-name}.md",

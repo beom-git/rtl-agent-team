@@ -6,7 +6,7 @@ helper; do not ask the user to transcribe tool paths or author JSON. Keep SSH
 credentials, jump hosts and connection options in the user's SSH configuration.
 Never disable host-key checking or copy credentials into a profile.
 
-Use the current project as PROJECT_ROOT and the installed plugin as PLUGIN_ROOT.
+Use the current project as PROJECT_ROOT and the installed framework as RAT_ROOT.
 SITE_PROFILE is a named JSON file under the user's private plugin-data `sites/`
 directory, outside the plugin repository. Store raw probe/qualification reports
 in that private data directory too. Never copy real hostnames, connection settings
@@ -14,7 +14,7 @@ or environment reports into plugin source, docs, examples, tests or evals.
 SSH_HOST comes from the user, not this reference.
 
 ```bash
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/eda_setup.py" discover --host "$SSH_HOST" --output "$SITE_PROFILE"
+"$RAT_PYTHON" "$RAT_ROOT/scripts/eda_setup.py" discover --host "$SSH_HOST" --output "$SITE_PROFILE"
 ```
 
 Pass `--env-script "$SETUP_SCRIPT" --env-shell tcsh` for a shared tcsh script on
@@ -39,7 +39,7 @@ Choose the requested tools from the evidence and existing preferences. To
 diagnose an individual tool, use its documented/site-verified arguments:
 
 ```bash
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/eda_setup.py" probe --profile "$SITE_PROFILE" --tool simulators.xrun --record --output "$PROBE_RESULT" -- -version
+"$RAT_PYTHON" "$RAT_ROOT/scripts/eda_setup.py" probe --profile "$SITE_PROFILE" --tool simulators.xrun --record --output "$PROBE_RESULT" -- -version
 ```
 
 This Xcelium example is conditional on selecting Xcelium. Other tools use their
@@ -51,10 +51,10 @@ remains command evidence with `license_checked: false`.
 Prepare and apply the configuration within the user's authorized setup request:
 
 ```bash
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/eda_setup.py" configure --profile "$SITE_PROFILE" --root "$PROJECT_ROOT" --dry-run
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/eda_setup.py" configure --profile "$SITE_PROFILE" --root "$PROJECT_ROOT"
-bash "$PLUGIN_ROOT/skills/rat-init-project/scripts/generate_config.sh" "$PROJECT_ROOT"
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/eda_runner.py" capabilities --root "$PROJECT_ROOT" --phase "$RAT_PHASE" --probe-remote
+"$RAT_PYTHON" "$RAT_ROOT/scripts/eda_setup.py" configure --profile "$SITE_PROFILE" --root "$PROJECT_ROOT" --dry-run
+"$RAT_PYTHON" "$RAT_ROOT/scripts/eda_setup.py" configure --profile "$SITE_PROFILE" --root "$PROJECT_ROOT"
+bash "$RAT_ROOT/skills/rat-init-project/scripts/generate_config.sh" "$PROJECT_ROOT"
+"$RAT_PYTHON" "$RAT_ROOT/scripts/eda_runner.py" capabilities --root "$PROJECT_ROOT" --phase "$RAT_PHASE" --probe-remote
 ```
 
 Use `--prefer simulator=xrun` (or another discovered suitable tool) for an intended

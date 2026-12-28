@@ -46,7 +46,7 @@ One review, coordinated by rtl-architect. A further pass runs only when the user
 2. Comparison matrix columns: gate count, critical path depth, SRAM requirements,
    external memory BW, throughput at target freq, memory latency impact, implementation risk
 3. Selected candidate per area with REQ-NNN justification
-4. User decision record when more than one candidate still fits (AskUserQuestion response). A single fitting choice is recorded without a question.
+4. User decision record when more than one candidate still fits (ask the user response). A single fitting choice is recorded without a question.
 
 ## Bandwidth Analysis Workflow
 
@@ -145,7 +145,7 @@ If compliance VIOLATION persists after Primary stage and is technically infeasib
 2. Compliance-checker validates the infeasibility claim
 3. If validated: produce upstream challenge report with PPA estimates
    - Required fields: frequency_mhz, area_gate_count, pixel_rate_mpps, achievable_fps
-4. Present challenge to user via AskUserQuestion with comparison table
+4. Present challenge to user via ask the user with comparison table
 
 ## Confidence (Phase 2)
 

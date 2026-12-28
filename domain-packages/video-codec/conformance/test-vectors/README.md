@@ -31,4 +31,4 @@ test-vectors/
 ## Usage with rtl-conformance-test Skill
 
 The `rtl-conformance-test` skill expects test vectors in this directory.
-Run: `/rtl-agent-team:rtl-conformance-test` to decode and compare against golden outputs.
+Run: `$rtl-conformance-test` to decode and compare against golden outputs.

@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-coverage-analyze
 description: "P5 coverage closure: prioritizes coverage gaps and generates directed tests. Triggers 'coverage gaps', 'coverage below target', 'uncovered branches'."
-user-invocable: true
-argument-hint: "[module-name]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Analyze simulation coverage data to identify uncovered lines, branches, and FSM states. Prioritize gaps by reachability and architectural significance, generate directed tests to close high-value gaps, and produce a convergence report. Outputs: `reviews/phase-5-verify/{module}-coverage-report.md` (gap list + PASS/FAIL verdict) and `sim/coverage/test_coverage_fill.py` (directed tests targeting identified gaps).
@@ -32,7 +29,7 @@ Raw coverage reports are verbose and hard to prioritize. `coverage-analyst` iden
 
 - Use code coverage from the selected functional regression or the `functional_coverage_report` linked by its passing UVM seeds' regression report.
 
-If prerequisite is missing: WARNING — recommend running `/rtl-agent-team:rtl-p5s-func-verify` first. Proceed with available artifacts; orchestrator adapts scope.
+If prerequisite is missing: WARNING — recommend running `$rtl-p5s-func-verify` first. Proceed with available artifacts; orchestrator adapts scope.
 
 <Assets>
 | Path | Role |
@@ -64,8 +61,8 @@ Apply steps 1-6 to every requested module — do not stop after the first.
 <Tool_Usage>
 Coverage gap analysis orchestration:
 ```
-Task(subagent_type="rtl-agent-team:p5s-coverage-orchestrator",
-     prompt="Execute coverage gap analysis. User input: $ARGUMENTS")
+adopt_role(role="p5s-coverage-orchestrator",
+     prompt="Execute coverage gap analysis. User input: <user request>")
 ```
 
 Do not perform analysis work directly — the orchestrator runs one coverage pass, writes the directed tests, and reports the bins that remain.
@@ -87,7 +84,7 @@ Do not perform analysis work directly — the orchestrator runs one coverage pas
 <example index="3">
 <scenario>Coverage data file is absent — `sim/coverage/coverage.xml` does not exist.</scenario>
 <reference>examples/</reference>
-<expected_output>WARNING emitted: `sim/coverage/coverage.xml` not found — recommend running `/rtl-agent-team:rtl-p5s-func-verify` first. Skill does not proceed to gap analysis.</expected_output>
+<expected_output>WARNING emitted: `sim/coverage/coverage.xml` not found — recommend running `$rtl-p5s-func-verify` first. Skill does not proceed to gap analysis.</expected_output>
 </example>
 </Examples>
 

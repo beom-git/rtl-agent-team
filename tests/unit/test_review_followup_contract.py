@@ -9,49 +9,18 @@ from tests.conftest import REPO_ROOT
 
 
 def test_review_followup_contract(tmp_path: Path) -> None:
-    sync_script = REPO_ROOT / "scripts" / "sync_step0.sh"
-    clean = subprocess.run(
-        ["bash", str(sync_script), "--dry-run"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert clean.returncode == 0, clean.stdout + clean.stderr
-    consumers = sum(
-        bool(re.search(r"^#{2,3} Step 0: Context Bootstrap", p.read_text(), re.MULTILINE))
-        for p in (REPO_ROOT / "agents").glob("*.md")
-    )
-    assert consumers > 0
-    assert (
-        f"consumer files scanned: {consumers}, changed: 0, "
-        f"unchanged: {consumers}, skipped: 0."
-    ) in clean.stdout
-
-    fixture_root = tmp_path / "sync-fixture"
-    (fixture_root / "scripts").mkdir(parents=True)
-    (fixture_root / "agents").mkdir(parents=True)
-    (fixture_root / "plugin_docs" / "agent-lib").mkdir(parents=True)
-    shutil.copy2(sync_script, fixture_root / "scripts" / "sync_step0.sh")
-    shutil.copy2(
-        REPO_ROOT / "plugin_docs" / "agent-lib" / "step0-template.md",
-        fixture_root / "plugin_docs" / "agent-lib" / "step0-template.md",
-    )
-    (fixture_root / "agents" / "broken.md").write_text(
-        "## Step 0: Context Bootstrap\n\nmissing canonical sentinel\n"
-    )
-    skipped = subprocess.run(
-        ["bash", str(fixture_root / "scripts" / "sync_step0.sh"), "--dry-run"],
-        cwd=fixture_root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert skipped.returncode != 0
-    assert (
-        "consumer files scanned: 1, changed: 0, unchanged: 0, skipped: 1"
-        in skipped.stdout
-    )
+    import sys
+    sync_script = REPO_ROOT / "scripts/sync_codex.py"
+    subprocess.run([sys.executable, str(sync_script), "--check"], check=True)
+    fixture = tmp_path / "scripts/sync_codex.py"
+    fixture.parent.mkdir()
+    shutil.copy2(sync_script, fixture)
+    role = tmp_path / "agents/fixture.md"
+    role.parent.mkdir()
+    role.write_text('---\nname: fixture\ndescription: "Test role"\n---\nTest scope.\n')
+    assert subprocess.run([sys.executable, str(fixture), "--check"]).returncode == 1
+    subprocess.run([sys.executable, str(fixture)], check=True)
+    subprocess.run([sys.executable, str(fixture), "--check"], check=True)
 
     readme = (REPO_ROOT / "README.md").read_text()
     readme_kr = (REPO_ROOT / "README_kr.md").read_text()

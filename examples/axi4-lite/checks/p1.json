@@ -1,0 +1,50 @@
+{
+  "verdict": "PASS",
+  "summary": "Twelve observable clauses define an implementable example.",
+  "checks": {
+    "spec-analysis-complete": {
+      "verdict": "PASS",
+      "basis": "The contract fixes map, throughput and response sequencing.",
+      "evidence": [
+        "specs/design.md"
+      ]
+    },
+    "review-rounds-done": {
+      "verdict": "PASS",
+      "basis": "Reviewed the interface and checked timing for contradictions.",
+      "evidence": [
+        "reviews/phase-1-research/research-review.md"
+      ]
+    },
+    "artifacts-written": {
+      "verdict": "PASS",
+      "basis": "I/O and timing list all five channels and a single clock.",
+      "evidence": [
+        "docs/phase-1-research/io_definition.json",
+        "docs/phase-1-research/timing_constraints.json"
+      ]
+    },
+    "iron-open-classified": {
+      "verdict": "PASS",
+      "basis": "Eleven functional requirements and one performance target. No deferred decisions.",
+      "evidence": [
+        "docs/phase-1-research/iron-requirements.json",
+        "docs/phase-1-research/open-requirements.json"
+      ]
+    },
+    "ambiguity-pass": {
+      "verdict": "PASS",
+      "basis": "Read-before-write and local error handling are explicit.",
+      "evidence": [
+        "reviews/phase-1-research/research-review.md"
+      ]
+    },
+    "feature-coverage-audited": {
+      "verdict": "PASS",
+      "basis": "Each feature maps to one monitored obligation.",
+      "evidence": [
+        "docs/phase-1-research/feature-coverage.md"
+      ]
+    }
+  }
+}

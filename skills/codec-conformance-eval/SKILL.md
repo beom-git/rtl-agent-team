@@ -1,7 +1,6 @@
 ---
 name: codec-conformance-eval
 description: "Evaluate C ref-model decoder against JVET/JCTVC conformance bitstreams (bitexact/MD5) — 'decoder conformance'; C-level, not RTL (rtl-conformance-test)."
-user-invocable: true
 ---
 
 <Purpose>
@@ -16,8 +15,8 @@ This skill automates the full decoder conformance evaluation pipeline:
 
 **Scope: Decoder conformance evaluation at the algorithm/C model level.**
 - This skill tests the **C reference model decoder** against official conformance streams
-- For **RTL-level** conformance testing, use `/rtl-agent-team:rtl-conformance-test` (Phase 5)
-- For **encoder RD evaluation**, use `/rtl-agent-team:codec-rd-eval`
+- For **RTL-level** conformance testing, use `$rtl-conformance-test` (Phase 5)
+- For **encoder RD evaluation**, use `$codec-rd-eval`
 
 **Phase-agnostic**: Commonly used during Phase 1-2 (Research/Architecture) to validate
 decoder algorithm correctness before committing to hardware implementation. Can also be
@@ -51,10 +50,10 @@ used at any Phase where decoder conformance verification is needed.
 </Use_When>
 
 <Do_Not_Use_When>
-- No ref C model decoder exists yet (build ref model first via `/rtl-agent-team:ref-model`)
-- Testing RTL decoder implementation (use `/rtl-agent-team:rtl-conformance-test`, Phase 5)
-- Comparing encoder quality (use `/rtl-agent-team:codec-rd-eval`)
-- Comparing RTL vs C model output (use `/rtl-agent-team:rtl-model-consistency`)
+- No ref C model decoder exists yet (build ref model first via `$ref-model`)
+- Testing RTL decoder implementation (use `$rtl-conformance-test`, Phase 5)
+- Comparing encoder quality (use `$codec-rd-eval`)
+- Comparing RTL vs C model output (use `$rtl-model-consistency`)
 </Do_Not_Use_When>
 
 <Why_This_Exists>
@@ -92,7 +91,6 @@ comparing outputs, and tracking which profile features are covered.
 - SSIM/VMAF are computed ONLY when explicitly requested via quality_metrics config
 - timeout_per_job is in seconds (default: 300s = 5 min per decoding job)
 - Dependencies: gcc (C11), Python 3.9+, hjson, numpy (optional, for PSNR computation). Optional: ffmpeg (required for SSIM/VMAF computation when quality_metrics includes "ssim" or "vmaf"), boto3 (required only for aws-batch execution mode)
-- Self-test: `python3 {plugin_root}/skills/codec-conformance-eval/scripts/compare_output.py --test` runs built-in unit tests (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`)
 </Execution_Policy>
 
 <Steps>
@@ -106,8 +104,8 @@ comparing outputs, and tracking which profile features are covered.
      - Optional: `python3 -c "import numpy; print('numpy OK')"` (needed for PSNR comparison mode)
 
 2. **Decoder build** (build_decoder.sh)
-   - `bash {plugin_root}/skills/codec-conformance-eval/scripts/build_decoder.sh <decoder_src> <decoder_binary> [extra_cflags...]`
-   - Build flags: `gcc -std=c11 -O2 -Wall -Wextra -lm` (C11 standard per CLAUDE.md)
+   - `bash {rat_root}/skills/codec-conformance-eval/scripts/build_decoder.sh <decoder_src> <decoder_binary> [extra_cflags...]`
+   - Build flags: `gcc -std=c11 -O2 -Wall -Wextra -lm` (C11 standard per AGENTS.md)
    - Optional extra_cflags: e.g., `-DDECODER_ONLY`, `-DMAX_DPB_SIZE=16`
    - On build failure: capture stderr, report to user, STOP
 
@@ -116,13 +114,13 @@ comparing outputs, and tracking which profile features are covered.
    - Auto-discover conformance bitstreams from configured source paths
    - Filter by target profile/level (if specified)
    - Execute in configured mode:
-     - **local**: `python3 {plugin_root}/skills/codec-conformance-eval/scripts/run_conformance.py <config.hjson> --mode local`
-     - **aws-batch**: `python3 {plugin_root}/skills/codec-conformance-eval/scripts/run_conformance.py <config.hjson> --mode aws-batch`
+     - **local**: `python3 {rat_root}/skills/codec-conformance-eval/scripts/run_conformance.py <config.hjson> --mode local`
+     - **aws-batch**: `python3 {rat_root}/skills/codec-conformance-eval/scripts/run_conformance.py <config.hjson> --mode aws-batch`
    - Each job produces: decoded YUV (or MD5) + decode_time + status
    - Results saved to: `.rat/scratch/conformance-eval/results.json`
 
 4. **Output comparison** (compare_output.py)
-   - `python3 {plugin_root}/skills/codec-conformance-eval/scripts/compare_output.py <results.json> <config.hjson>`
+   - `python3 {rat_root}/skills/codec-conformance-eval/scripts/compare_output.py <results.json> <config.hjson>`
    - Comparison modes:
      a) MD5 checksum (default, fastest)
      b) Bitexact byte comparison (reports first mismatch offset)
@@ -149,32 +147,32 @@ comparing outputs, and tracking which profile features are covered.
 # ============================================================
 # Step 1: Prerequisite validation
 # ============================================================
-Glob("refc/*.c")                       # Verify decoder source exists
-Read("<conformance-config.hjson>")     # Read conformance configuration
-Bash("python3 -c 'import hjson; print(\"OK\")'")  # Check dependencies
-Bash("ls conformance/")               # Verify conformance bitstream dirs exist
-Bash("ls conformance/golden-outputs/") # Verify golden output references exist
+find_files("refc/*.c")                       # Verify decoder source exists
+read_file("<conformance-config.hjson>")     # Read conformance configuration
+run_command("python3 -c 'import hjson; print(\"OK\")'")  # Check dependencies
+run_command("ls conformance/")               # Verify conformance bitstream dirs exist
+run_command("ls conformance/golden-outputs/") # Verify golden output references exist
 
 # ============================================================
 # Step 2: Decoder build
 # ============================================================
-Bash("bash {plugin_root}/skills/codec-conformance-eval/scripts/build_decoder.sh refc .rat/scratch/conformance-eval/decoder")
+run_command("bash {rat_root}/skills/codec-conformance-eval/scripts/build_decoder.sh refc .rat/scratch/conformance-eval/decoder")
 
 # ============================================================
 # Step 3: Conformance test execution (parallel)
 # ============================================================
-Bash("python3 {plugin_root}/skills/codec-conformance-eval/scripts/run_conformance.py <config.hjson> --mode local",
+run_command("python3 {rat_root}/skills/codec-conformance-eval/scripts/run_conformance.py <config.hjson> --mode local",
      timeout=600000)
 
 # ============================================================
 # Step 4: Output comparison
 # ============================================================
-Bash("python3 {plugin_root}/skills/codec-conformance-eval/scripts/compare_output.py .rat/scratch/conformance-eval/results.json <config.hjson> --output .rat/scratch/conformance-eval/conformance-metrics.json")
+run_command("python3 {rat_root}/skills/codec-conformance-eval/scripts/compare_output.py .rat/scratch/conformance-eval/results.json <config.hjson> --output .rat/scratch/conformance-eval/conformance-metrics.json")
 
 # ============================================================
 # Step 5: Report generation
 # ============================================================
-Read(".rat/scratch/conformance-eval/conformance-metrics.json")
+read_file(".rat/scratch/conformance-eval/conformance-metrics.json")
 # Write report to configured output path
 ```
 </Tool_Usage>
@@ -183,7 +181,7 @@ Read(".rat/scratch/conformance-eval/conformance-metrics.json")
 **Example 1: H.264 Baseline decoder conformance**
 ```
 User: "Run H.264 Baseline profile decoder conformance test"
-→ Invoke /rtl-agent-team:codec-conformance-eval
+→ Invoke $codec-conformance-eval
 → Step 1: Verify refc/ exists, generate conformance-config.hjson (target: h264/Baseline)
 → Step 2: Build decoder
 → Step 3: Filter Baseline profile from JVET + JCTVC conformance streams, parallel decoding
@@ -206,7 +204,7 @@ User: "Run H.265 Main profile conformance with SSIM"
 ```
 User: "Run decoder conformance test"
 → Step 1: No decoder code found in refc/
-→ "No ref C model decoder source found. Run /rtl-agent-team:ref-model first to generate the reference model."
+→ "No ref C model decoder source found. Run $ref-model first to generate the reference model."
 ```
 </Examples>
 
@@ -232,7 +230,7 @@ Before reporting completion, verify ALL of the following:
 - [ ] Raw data preserved at .rat/scratch/conformance-eval/
 - [ ] If SSIM/VMAF requested: optional metrics included
 - [ ] Failed streams have detailed failure info (byte offset or pixel divergence)
-- [ ] **Block-level verification** (decoder designs): If applicable, per-block I/O comparison confirms bitexact match at each processing block boundary (see `{plugin_root}/domain-packages/video-codec/knowledge/block-level-conformance.md`)
+- [ ] **Block-level verification** (decoder designs): If applicable, per-block I/O comparison confirms bitexact match at each processing block boundary (see `{rat_root}/domain-packages/video-codec/knowledge/block-level-conformance.md`)
 
 If ANY item is unchecked → DO NOT report completion. Fix the issue first.
 </Final_Checklist>

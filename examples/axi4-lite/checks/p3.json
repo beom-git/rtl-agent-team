@@ -1,0 +1,50 @@
+{
+  "verdict": "PASS",
+  "summary": "Single clock, independent occupancy and a bit-exact transaction model.",
+  "checks": {
+    "uarch-review-complete": {
+      "verdict": "PASS",
+      "basis": "Reviewed simultaneous access and slot transitions.",
+      "evidence": [
+        "reviews/phase-3-uarch/uarch-review.md"
+      ]
+    },
+    "artifacts-written": {
+      "verdict": "PASS",
+      "basis": "TLM response time and data were compared to the contract and C model.",
+      "evidence": [
+        "results/bfm.txt",
+        "bfm/transactions.cpp",
+        "docs/phase-3-uarch/axi_lite_regs.md"
+      ]
+    },
+    "open-resolved": {
+      "verdict": "PASS",
+      "basis": "No deferred questions remain.",
+      "evidence": [
+        "docs/phase-3-uarch/open-requirements.json"
+      ]
+    },
+    "zero-remaining-opens": {
+      "verdict": "PASS",
+      "basis": "The decoder and slot behavior cover the complete map.",
+      "evidence": [
+        "docs/phase-3-uarch/iron-requirements.json"
+      ]
+    },
+    "compliance-pass": {
+      "verdict": "PASS",
+      "basis": "One observable check per criterion.",
+      "evidence": [
+        "sim/verification-points.json"
+      ]
+    },
+    "ambiguity-pass": {
+      "verdict": "PASS",
+      "basis": "Cycle timing and data comparisons have distinct oracles.",
+      "evidence": [
+        "reviews/phase-3-uarch/uarch-review.md"
+      ]
+    }
+  }
+}

@@ -11,7 +11,7 @@
 - Block sanity integration PASS
 
 ## State Template Note
-- `{plugin_root}/skills/rtl-p4-rapid-impl-policy/templates/p4-state.json` initializes `modules` as an empty map.
+- `{rat_root}/skills/rtl-p4-rapid-impl-policy/templates/p4-state.json` initializes `modules` as an empty map.
 - The orchestrator populates concrete module keys at runtime from discovered targets.
 
 ## Rapid-Mode Gate Scope

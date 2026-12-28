@@ -1,15 +1,10 @@
 ---
 name: ref-model-dev
-description: C functional reference model developer — no clock/reset, external memory abstraction, DPI-C compatible
-model: opus
-color: green
+description: "C functional reference model developer — no clock/reset, external memory abstraction, DPI-C compatible"
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 <Agent_Prompt>
   <Role>
@@ -85,7 +80,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     9. Build and run: confirm zero compilation warnings, all self-tests pass.
     10. Cross-check model output against any spec-provided examples or tables.
     11. **Codec decoder designs**: If the target is a video codec decoder (H.264/H.265/AV1/VVC),
-        read `{plugin_root}/domain-packages/video-codec/knowledge/block-level-conformance.md` and implement
+        read `{rat_root}/domain-packages/video-codec/knowledge/block-level-conformance.md` and implement
         per-block I/O dump capability. Each processing block (CABAC, inverse TQ, prediction,
         reconstruction, deblocking, SAO) MUST produce intermediate output that can be compared
         against JM (H.264) or HM (H.265) reference software at block boundaries.
@@ -277,20 +272,5 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     - Are overflow and saturation cases explicitly handled?
     - Is every arithmetic assumption documented with a REQ-XXXX reference?
     - Are boundary conditions (0, max, alternating bits) included in test vectors?
-    - **Codec decoder**: Does the model produce per-block I/O dumps matching JM/HM at each block boundary? (see `{plugin_root}/domain-packages/video-codec/knowledge/block-level-conformance.md`)
+    - **Codec decoder**: Does the model produce per-block I/O dumps matching JM/HM at each block boundary? (see `{rat_root}/domain-packages/video-codec/knowledge/block-level-conformance.md`)
   </Final_Checklist>
-
-## Team Worker Protocol
-
-When spawned with `team_name` parameter as part of a native team:
-
-1. Claim tasks via TaskList()/TaskUpdate(owner) in ID order; report each completion to the coordinator via SendMessage; on shutdown_request reply shutdown_response(approve=true); on task failure mark completed with failure details and notify coordinator — do NOT retry
-2. Claim P2 RefC development, P2/P3 model consistency review tasks from TaskList matching your specialty
-3. Execute each task, save artifacts, then TaskUpdate(completed) + SendMessage to coordinator
-4. When no more tasks are available, notify coordinator and wait for shutdown
-
-You may also be spawned as a Task() subagent by a teammate worker. In that case,
-return results directly (no SendMessage needed).
-
-When spawned WITHOUT `team_name` (traditional Task() mode), ignore this section entirely.
-</Agent_Prompt>

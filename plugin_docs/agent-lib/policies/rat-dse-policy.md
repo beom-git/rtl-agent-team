@@ -32,7 +32,7 @@ and consolidate review evidence before cleaning trial-local scratch.
 | P2 → P3 | `architecture.md`, architecture candidates and selection ADR, `refc/*.c` and P2 `iron-requirements.json` (REQ-A with `resolved_from`). Each OPEN-1 item has a reasoned resolution. The architecture review passes, `reviews/phase-2-architecture/feature-coverage.md` maps 100% of requirements to blocks, and independent compliance against P1 passes. |
 | P3 → critique | Per-module μArch specs, P3 `iron-requirements.json` (REQ-U with `resolved_from`), `clock-domain-map.md`, `protocol-assignments.md`, and a Phase 4 DPI bridge template. The μArch review passes, `req-uarch-traceability.md` covers 100% of requirements, independent compliance against P1/P2 passes, and no requirements remain open. C/SystemC BFM build and simulation agree with the reference model on shared inputs. |
 
-For independent compliance, give `rtl-agent-team:compliance-checker` the
+For independent compliance, give `compliance-checker` the
 trial's upstream iron and downstream artifacts. Keep each report in that
 trial's root. If evidence is missing, report the affected check as unverified.
 
@@ -42,8 +42,8 @@ A transformed reference model uses C11, architecture-aligned block functions,
 per-block context and external-memory read/write interfaces. Keep it clockless
 and DPI-C compatible. Run identical vectors through both models and record
 any bitexact divergence. For a codec trade-off that needs RD measurements or
-decoder conformance, use `/rtl-agent-team:codec-rd-eval` or
-`/rtl-agent-team:codec-conformance-eval` when the relevant inputs are available.
+decoder conformance, use `$codec-rd-eval` or
+`$codec-conformance-eval` when the relevant inputs are available.
 
 ## Self-critique
 

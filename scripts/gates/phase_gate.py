@@ -59,11 +59,15 @@ def evaluate(root, phase, entry=False):
         checks.append({'check':name,'passed':bool(passed),'reason':reason})
     if entry:
         for item in registry['phases'].get(str(phase),{}).get('required',[]):
-            check(item['role'], any(root.glob(item['path'])), item['path'])
+            matches = list(root.glob(item['path']))
+            valid = any((p.is_file() and p.stat().st_size) or
+                        (p.is_dir() and any(f.is_file() and f.name != 'AGENTS.md' and f.stat().st_size
+                                            for f in p.rglob('*'))) for p in matches)
+            check(item['role'], valid, item['path'])
     else:
         directory = root / 'docs' / PHASE_DIRS[phase]
         for pattern in registry['handoff_artifacts'][str(phase)]:
-            matches = [p for p in root.glob(pattern) if p.is_file() and p.stat().st_size]
+            matches = [p for p in root.glob(pattern) if p.is_file() and p.name != 'AGENTS.md' and p.stat().st_size]
             check('artifact:' + pattern, bool(matches))
             for path in matches:
                 if path.suffix != '.json': continue

@@ -1,7 +1,6 @@
 ---
 name: rat-setup
 description: "Verify phase-specific EDA capabilities and configure local, Docker, SSH or LSF tools. Triggers: 'setup tools', 'EDA setup', 'install tools'."
-user-invocable: true
 ---
 
 Set up the capabilities required by the requested phase. Use the current project
@@ -19,7 +18,7 @@ and continue independent setup work.
 For SSH/LSF setup, read `references/remote-site-setup.md`. The discovery/configure
 CLI handles measured host facts and safe JSON updates; use judgment for the desired
 tools, site environment and unresolved choices. Keep named reusable profiles under
-`${CLAUDE_PLUGIN_DATA}/sites/`. Select a profile for
+`$RAT_DATA_DIR/sites/`. Select a profile for
 each project; never make one user's host a plugin-wide default.
 Keep real site profiles, connection details and raw probe reports outside the
 plugin repository. Never copy them into plugin docs, examples, tests or evals;
@@ -33,19 +32,19 @@ results during setup. Complete phase-specific qualification for the requested fl
 
 ## Discovery and readiness
 
-Resolve plugin_root from the skill location. Select Python >= the plugin floor
-(`RAT_PYTHON_MIN` in `{plugin_root}/hooks/lib/python-util.sh`, currently 3.9) with
-`rat_select_python`; honor RAT_PYTHON. The hooks need the same interpreter, so report its
+Use RAT_ROOT from AGENTS.md. Select Python >= the plugin floor
+(`RAT_PYTHON_MIN` in `{rat_root}/scripts/lib/python-util.sh`, currently 3.9) with
+`rat_select_python`; honor RAT_PYTHON. Report its
 compatibility line to the user. Without one, stop and name what to install. Python 2 is not
 supported. Generate or refresh project detection while preserving user configuration:
 
 ```bash
-source "$PLUGIN_ROOT/hooks/lib/python-util.sh"
-RAT_PYTHON=$(rat_select_python) || { python3 "$PLUGIN_ROOT/scripts/rat_compat.py"; exit 2; }
+source "$RAT_ROOT/scripts/lib/python-util.sh"
+RAT_PYTHON=$(rat_select_python) || { python3 "$RAT_ROOT/scripts/rat_compat.py"; exit 2; }
 export RAT_PYTHON
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/rat_compat.py"
-bash "$PLUGIN_ROOT/skills/rat-init-project/scripts/generate_config.sh" "$PROJECT_ROOT"
-"$RAT_PYTHON" "$PLUGIN_ROOT/scripts/eda_runner.py" capabilities --root "$PROJECT_ROOT" --phase "$RAT_PHASE"
+"$RAT_PYTHON" "$RAT_ROOT/scripts/rat_compat.py"
+bash "$RAT_ROOT/skills/rat-init-project/scripts/generate_config.sh" "$PROJECT_ROOT"
+"$RAT_PYTHON" "$RAT_ROOT/scripts/eda_runner.py" capabilities --root "$PROJECT_ROOT" --phase "$RAT_PHASE"
 ```
 
 On a local host, use the same discovery/configure commands as the remote setup
@@ -93,8 +92,8 @@ For a remote site, `execution.results` decides where results come back:
 sources kept) or `sync` (as merge, and stale fetched files removed). Set it in the
 project `rat_config.json` only when the user picks merge or sync.
 
-Machine defaults live at `${CLAUDE_PLUGIN_DATA}/env-config.json`. Bash commands see
-this plugin data folder as `$RAT_DATA_DIR`; never store settings elsewhere.
+Machine defaults live at `$RAT_DATA_DIR/env-config.json`. Bash commands see
+this private folder as `$RAT_DATA_DIR` (default `~/.local/share/rtl-agent-team`).
 The project overrides them. Remote host paths are not replaced by local detection.
 When the user names a default execution site, set `default_site` there to its
 profile name. Without a project config, the bundled runner reads the private
@@ -102,7 +101,7 @@ settings directly. Agents can query individual keys with `eda_runner.py get
 --root <project> --key preferences.simulator` before project initialization.
 A profile's `technology` values fill unset fields during project configuration.
 Use execution.backend local/docker/ssh/lsf and the execution contract in
-`{plugin_root}/runtime/eda-runner-contract.md` for site setup.
+`{rat_root}/runtime/eda-runner-contract.md` for site setup.
 
 ## Remediation and completion
 

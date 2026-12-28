@@ -39,7 +39,7 @@ upper-spec violation, set `upper_spec_blocking=true` and ask immediately.
 Resume after the user resolves the outstanding decision. Clear the corresponding
 decision flag and retain the evidence in the gate record. Preserve active counters
 for an unfinished gate. Reset them on transition to a new gate or after a user
-decision authorizes another repair. For old state the Stop hook counts primary
+decision authorizes another repair. For old state the completion gate counts primary
 plus fallback attempts toward the same limit. Retain that history. Legacy strategy and last-chance fields never schedule work.
 
 For P5 feedback, route a module defect (`UNIT_FIX`) to the affected P4 module;

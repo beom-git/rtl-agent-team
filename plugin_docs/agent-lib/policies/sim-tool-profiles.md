@@ -1,7 +1,7 @@
 # Simulation Tool Profiles
 
 ## Common Contract
-- Prefer wrapper: `{plugin_root}/scripts/run_sim.sh`
+- Prefer wrapper: `{rat_root}/scripts/run_sim.sh`
 - Every run must emit:
   - primary log path
   - replay script path
@@ -9,17 +9,17 @@
 
 ## Open-Source Baseline
 - `verilator`:
-  - `{plugin_root}/scripts/run_sim.sh --sim verilator --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports --trace`
+  - `{rat_root}/scripts/run_sim.sh --sim verilator --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports --trace`
 - `iverilog`:
-  - `{plugin_root}/scripts/run_sim.sh --sim iverilog --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
+  - `{rat_root}/scripts/run_sim.sh --sim iverilog --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
 
 ## Commercial Profiles
 - `vcs`:
-  - `{plugin_root}/scripts/run_sim.sh --sim vcs --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
+  - `{rat_root}/scripts/run_sim.sh --sim vcs --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
 - `xrun`:
-  - `{plugin_root}/scripts/run_sim.sh --sim xrun --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
+  - `{rat_root}/scripts/run_sim.sh --sim xrun --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
 - `questa`:
-  - `{plugin_root}/scripts/run_sim.sh --sim questa --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
+  - `{rat_root}/scripts/run_sim.sh --sim questa --top <tb_top> -f rtl/filelist_top.f --outdir sim/reports`
 
 ## Invocation Reference
 
@@ -51,7 +51,6 @@ Code coverage must be enabled at **both compile and runtime** for all commercial
 
 **Questa gotcha**: `+cover=bcestf` at `vlog` compile is **mandatory** — runtime `-coverage` alone collects nothing.
 
-UVM regression runner: `{plugin_root}/skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh` (`{plugin_root}` = plugin root from `.rat/state/spawn-context.json`)
 - Handles compile-once + parallel multi-seed execution + coverage merge per simulator
 - Targets: line ≥ 90%, toggle ≥ 80%, FSM ≥ 70%, branch ≥ 80%, functional ≥ 95%
 

@@ -219,7 +219,7 @@
       }
     }
   },
-  "review": {"codex_cross_review": false},
+  "review": {"self_review": true},
   "preferences": {
     "_comment": "Preferred tool per category. Auto-set to first detected commercial tool (or first open-source). User-overridable.",
     "simulator": "",

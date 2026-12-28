@@ -1,0 +1,5 @@
+{
+  "confidence": "high",
+  "material_ambiguities": [],
+  "basis": "The example contract defines address errors, collision data, reset and cycle timing."
+}

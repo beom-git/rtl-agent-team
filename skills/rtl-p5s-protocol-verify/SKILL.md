@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-protocol-verify
 description: "P5 bus protocol compliance for AXI/AHB/APB via SVA handshake and ordering checks. Use before SoC integration or to chase a reported protocol violation."
-user-invocable: true
-argument-hint: "[module-name --protocol=AXI|AHB|APB]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Verify that RTL bus interfaces comply with AXI, AHB, or APB protocol specifications
@@ -38,13 +35,13 @@ catches violations on real traffic patterns. Both are needed for confidence.
 RTL modules with bus interfaces required:
 - `rtl/**/*.sv` files must exist with AXI/AHB/APB interface signals
 
-If prerequisite is missing: WARNING — recommend running `/rtl-agent-team:rtl-p4-implement`.
+If prerequisite is missing: WARNING — recommend running `$rtl-p4-implement`.
 Proceed with available artifacts — orchestrator will adapt scope.
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p5s-protocol-orchestrator",
-     prompt="Execute protocol compliance verification. User input: $ARGUMENTS")
+adopt_role(role="p5s-protocol-orchestrator",
+     prompt="Execute protocol compliance verification. User input: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages bus interface identification, SVA protocol assertion

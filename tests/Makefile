@@ -2,7 +2,7 @@
 PYTHON ?= python3
 MAKEFLAGS += --no-print-directory
 
-.PHONY: test unit integration test-unit test-integration test-fast install-deps help test-all test-coverage test-hooks test-python-scripts test-bash-scripts test-json test-plugin-runtime test-docker
+.PHONY: test unit integration test-unit test-integration test-fast install-deps help test-all test-coverage test-gates test-python-scripts test-bash-scripts test-json test-plugin-runtime test-docker
 
 help:  ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-20s %s\n", $$1, $$2}'
@@ -31,8 +31,8 @@ test-all:  ## Run both unit and integration tests
 test-coverage:  ## Run unit tests with coverage report
 	$(PYTHON) -m pytest unit/ -v --tb=short --cov --cov-report=term-missing
 
-test-hooks:  ## Run only hook tests
-	$(PYTHON) -m pytest unit/test_hooks.py -v --tb=short
+test-gates:  ## Run only gate tests
+	$(PYTHON) -m pytest unit/test_codex_native.py -v --tb=short
 
 test-python-scripts:  ## Run only Python script unit tests
 	$(PYTHON) -m pytest unit/test_bd_rate.py unit/test_parse_yosys_stat.py unit/test_compare_output.py unit/test_run_eval.py -v --tb=short

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rat-version: 1.0.1
+# rat-version: 1.0.2
 """Execute configured EDA commands with bounded time and explicit transport results."""
 
 from __future__ import annotations
@@ -445,8 +445,8 @@ HEAVY_RESULTS = ("*.fsdb", "*.vcd", "*.evcd", "*.vpd", "*.wlf", "*.trn", "*.dsn"
 RESULT_MODES = ("experiment", "merge", "sync")
 BUNDLED_WRAPPERS = ("run_sim.sh", "run_syn.sh", "run_lint.sh", "run_cdc.sh", "run_formality.sh",
                     "run_conformal.sh", "run_regression.sh", "run_regression_uvm.sh")
-NEVER_SENT = ("experiment/", ".rat/", ".rtl-agent-team/", ".git/", ".claude/")
-RESERVED_OUTPUTS = (".git", ".claude", ".rat", ".rtl-agent-team")  # never fetched over the project
+NEVER_SENT = ("experiment/", ".rat/", ".rtl-agent-team/", ".git/", ".codex/", ".agents/")
+RESERVED_OUTPUTS = (".git", ".codex", ".agents", ".rat", ".rtl-agent-team")  # never fetched over the project
 
 
 def upload_manifest(root: Path, inputs, patterns) -> list[str] | None:
@@ -851,7 +851,7 @@ def _dispatch(args, root: Path, config: dict, experiment: Path | None, cleanup: 
                          "overwrite sources; use experiment or run inside a Git work tree")
     if manifest is None:  # not a Git work tree: mirror the folder
         print(f"Sending the whole folder to {host} (not a Git work tree; build outputs are copied too)", file=sys.stderr)
-        sync = [*transport, "--exclude=.git", "--exclude=.claude", "--exclude=.rat/state",
+        sync = [*transport, "--exclude=.git", "--exclude=.codex", "--exclude=.agents", "--exclude=.rat/state", "--exclude=.rat/framework", "--exclude=.rat/reviews",
                 "--exclude=.rat/audit", "--exclude=.rat/remote-runs", "--exclude=/experiment/",
                 "--exclude=/.rat/experiments/", *(["--exclude=/.rtl-agent-team/"] if experiment else []),
                 str(root) + "/", remote_operand(host, workspace + "/")]
@@ -886,7 +886,7 @@ def _dispatch(args, root: Path, config: dict, experiment: Path | None, cleanup: 
         shutil.copy2(helper_root / name, library / name)
     selector = helper_root / "python-util.sh"
     if not selector.is_file():
-        selector = helper_root.parent / "hooks/lib/python-util.sh"
+        selector = helper_root.parent / "scripts/lib/python-util.sh"
     if selector.is_file():
         shutil.copy2(selector, library / selector.name)
     shim = helper_root / "tool-runner.sh"
@@ -1006,7 +1006,7 @@ def _dispatch(args, root: Path, config: dict, experiment: Path | None, cleanup: 
                 protect = cache / "protect.list"
                 protect.write_text("".join("/" + name[len(prefix):] + "\n" for name in manifest if name.startswith(prefix)))
                 # Excluded names are also kept by --delete: a nested .git (a submodule) survives a sync.
-                options = [*relative, *skip, "--exclude=.git", "--exclude=.claude", f"--exclude-from={protect}",
+                options = [*relative, *skip, "--exclude=.git", "--exclude=.codex", "--exclude=.agents", f"--exclude-from={protect}",
                            *(["--delete"] if mode == "sync" else [])]
         result = step([*transport, "--safe-links", *options, remote_operand(host, source), str(target) + "/"], f"fetch-{index}")
         if result:

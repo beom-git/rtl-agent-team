@@ -88,7 +88,7 @@ Intra-phase scratchpad: `.rat/scratch/phase-{N}/` (cleaned on phase completion).
 
 ## Phase 1 — Proactive Requirement Clarification
 
-Use AskUserQuestion to clarify when:
+Use ask the user to clarify when:
 - Target resolution/frame rate/codec not specified
 - Interface protocol (AXI/APB/custom) not specified
 - Clock frequency or timing constraints unclear
@@ -149,4 +149,4 @@ Prose: the heading states the point. The first sentence is the conclusion. At mo
 
 Architecture and μArch working notes still use D2 for a block diagram and Mermaid for an FSM or a flow.
 
-<!-- rat-version: 1.0.0 -->
+<!-- rat-version: 1.0.1 -->

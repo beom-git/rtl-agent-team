@@ -16,7 +16,7 @@ def _expected_default_parallel() -> int:
     probe = subprocess.run(
         [
             "bash",
-            "-lc",
+            "-c",
             "if command -v nproc >/dev/null 2>&1; then nproc; "
             "elif command -v getconf >/dev/null 2>&1; then getconf _NPROCESSORS_ONLN 2>/dev/null || true; "
             "else echo 4; fi",

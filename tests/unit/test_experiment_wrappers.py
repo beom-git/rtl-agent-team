@@ -16,7 +16,7 @@ def run_sim(project, name, *args):
     return run_script(
         SIM, "--sim", "xrun", "--top", "tb", "tb.sv", *args, cwd=project,
         env={"RAT_EXPERIMENT_ID": name, "RAT_PROJECT_ROOT": str(project),
-             "RAT_EXECUTION_LOCAL": "1", "CLAUDE_PLUGIN_DATA": str(project / ".site"),
+             "RAT_EXECUTION_LOCAL": "1", "RAT_DATA_DIR": str(project / ".site"),
              "PATH": str(project / "bin") + os.pathsep + os.environ["PATH"]},
     )
 
@@ -61,7 +61,7 @@ def test_uvm_compile_seed_and_coverage_paths(tmp_path):
     xrun.write_text(xrun.read_text().replace("args = sys.argv[1:]", 'Path("xrun.log").touch()\nargs = sys.argv[1:]'))
     result = _run(project, "--sim", "xrun", "--seeds", "42 43", "--parallel", "2",
                   "--coverage-mode", "functional-log", FAKE_BIN_LOG="1", RAT_EXPERIMENT_ID="uvm",
-                  CLAUDE_PLUGIN_DATA=str(tmp_path / ".site"), RAT_EXECUTION_LOCAL="1")
+                  RAT_DATA_DIR=str(tmp_path / ".site"), RAT_EXECUTION_LOCAL="1")
     assert result.returncode == 0, result.stdout + result.stderr
     sim = project / "experiment/uvm/sim/uvm"
     run_dir, = (sim / "regression").glob("run_*")
@@ -82,7 +82,7 @@ def test_cocotb_results_xml_is_per_seed(tmp_path):
     (tb / "Makefile").write_text('VERILOG_SOURCES = dut.sv\nsim:\n\t@echo $(RANDOM_SEED) > "$(COCOTB_RESULTS_FILE)"\n\t@echo RAT_SIM_PASS\n')
     run = run_script(COCOTB, "--seeds", "4 7", "--parallel", "2", "--sim", "icarus",
                      cwd=tmp_path, env={"RAT_EXPERIMENT_ID": "coco", "RAT_EXECUTION_LOCAL": "1",
-                                        "CLAUDE_PLUGIN_DATA": str(tmp_path / ".site")})
+                                        "RAT_DATA_DIR": str(tmp_path / ".site")})
     assert run.returncode == 0, run.stdout + run.stderr
     assert sorted(f.read_text().strip() for f in (tmp_path / "experiment/coco").rglob("results.xml")) == ["4", "7"]
     assert not (tb / "regression").exists()

@@ -64,3 +64,13 @@ __pycache__/
 # Source and testbench copied into new projects by rat-init-project
 !skills/rat-init-project/templates/starter/rtl/
 !skills/rat-init-project/templates/starter/sim/
+
+# Reviewed source and phase evidence for the reproducible example.
+!examples/axi4-lite/rtl/
+!examples/axi4-lite/sim/
+!examples/axi4-lite/docs/
+!examples/axi4-lite/docs/phase-2-architecture/architecture.md
+!examples/axi4-lite/reviews/
+!examples/axi4-lite/specs/
+!examples/axi4-lite/refc/
+!examples/axi4-lite/bfm/

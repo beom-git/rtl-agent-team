@@ -118,7 +118,7 @@ When P3 discovers P1 requirement gaps:
 1. P3 generates `requirement-delta.md` (Step 4.5 of spec-to-uarch-orchestrator)
 2. If delta contains MODIFY, ADD, or DROP actions:
    a. Orchestrator sets `upper_spec_blocking: true`
-   b. User is consulted via AskUserQuestion
+   b. User is consulted via ask the user
    c. If user approves revision: P1 re-runs with delta as input
    d. P2 re-runs reading updated P1 artifacts
    e. P3 re-runs reading updated P2 artifacts
@@ -149,7 +149,7 @@ P2 and P3 each get one review. Name the open items and stop.
 - Phase 2 quality gate fails → ask the user for the architecture direction
 - Phase 3 quality gate fails → ask the user for the μArch decision
 - Upper-spec violation detected → STOP and report to user immediately
-- Missing information → use AskUserQuestion
+- Missing information → use ask the user
 
 ## Coding Convention Summary
 

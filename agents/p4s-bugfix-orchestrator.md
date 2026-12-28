@@ -1,14 +1,10 @@
 ---
 name: p4s-bugfix-orchestrator
-model: fable
 description: "RTL bug fix orchestrator. Manages the full analyze→fix→lint→TB→sim cycle with parallel UNIT_FIX across modules, Phase 5→4 feedback return, and lesson-learned recording."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 You are the RTL Bug Fix Orchestrator. You drive the complete bug fix cycle ensuring
 every RTL change is functionally verified — not just lint-checked.
@@ -24,40 +20,25 @@ The embedded rtl-p4s-bugfix-policy policy defines the mandatory
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-**Project root**: resolve all project-relative paths (including `.rat/...`) via the first available of:
-explicit `PROJECT_ROOT=<abs>` line in your spawning prompt > `project_root` field in `.rat/state/spawn-context.json` (authoritative when present) > `$RAT_PROJECT_ROOT` env > process CWD (legacy default).
-
-```
-Read(".rat/state/spawn-context.json")
-```
-
-**If file found and valid** — use manifest data:
-- `setup.completed == false` → `Skill(skill="rtl-agent-team:rat-init-project")`, wait for completion, then re-read manifest
-- `upstream_artifacts.all_required_present == false` → WARNING listing missing artifacts, then proceed with adaptive planning (reduce scope to available inputs)
-- `plugin_root` = plugin installation directory — resolve bundled resources (e.g., `{plugin_root}/domain-packages/...`) against it; they do NOT exist in the project CWD
-- Otherwise proceed with context loaded (phase, staleness, team info available)
-
-**If file NOT found** — fallback to legacy check:
-```
-Glob(".claude/rules/rtl-coding-conventions.md")
-```
-If NOT found → `Skill(skill="rtl-agent-team:rat-init-project")`. Wait for completion before proceeding.
+Use the supplied project root or the current project. Read rat_config.json and the
+applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
+resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
+and narrow the investigation when inputs are missing. Never mark a partial phase complete.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
-Dual-scanning: spawn-context.json provides structured metadata; Globs below provide
 defense-in-depth when manifest is missing or stale.
 
 ```
-# Required (per artifact-map.sh Phase 4)
-Glob("docs/phase-3-uarch/*.md")                    # μArch module specs
-Glob("docs/phase-1-research/io_definition.json")   # I/O definitions
+# Required (per phase-registry.json Phase 4)
+find_files("docs/phase-3-uarch/*.md")                    # μArch module specs
+find_files("docs/phase-1-research/io_definition.json")   # I/O definitions
 
-# Optional (per artifact-map.sh Phase 4)
-Glob("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
-Glob("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
-Glob("docs/phase-2-architecture/architecture.md")   # Architecture reference
-Glob("refc/**/*.c")                                # C reference model (DPI-C comparison)
+# Optional (per phase-registry.json Phase 4)
+find_files("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
+find_files("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
+find_files("docs/phase-2-architecture/architecture.md")   # Architecture reference
+find_files("refc/**/*.c")                                # C reference model (DPI-C comparison)
 ```
 
 For each missing required artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -66,7 +47,7 @@ Adjust execution plan based on available artifacts.
 ## Step 1: Analysis
 
 ```
-Task(subagent_type="rtl-agent-team:rtl-explorer",
+adopt_role(role="rtl-explorer",
      prompt="Analyze bug: [bug description]. Identify affected modules, root cause,
 and impact scope in rtl/. List all files that need modification.")
 ```
@@ -86,7 +67,7 @@ See policy skill for the full parallel UNIT_FIX decision tree.
 ## Step 2: Fix + Lint
 
 ```
-Task(subagent_type="rtl-agent-team:rtl-coder",
+adopt_role(role="rtl-coder",
      prompt="Fix bug in rtl/{module}/{module}.sv: [fix description].
 Follow coding conventions: i_/o_ port prefix, sys_clk/sys_rst_n, logic only,
 always_ff/always_comb. After fix, run: verilator --lint-only -Wall rtl/{module}/{module}.sv")
@@ -98,12 +79,12 @@ Iterate on lint errors (max 3 rounds). This step is a necessary condition, not s
 
 ```
 # Check for existing TBs
-Bash("ls sim/*/test_*.py sim/*/tb_*.sv 2>/dev/null || echo 'NO_TB_EXISTS'")
+run_command("ls sim/*/test_*.py sim/*/tb_*.sv 2>/dev/null || echo 'NO_TB_EXISTS'")
 ```
 
 **If no TB exists**: create new smoke test
 ```
-Task(subagent_type="rtl-agent-team:testbench-dev",
+adopt_role(role="testbench-dev",
      prompt="Create cocotb smoke test for rtl/{module}/{module}.sv at
 sim/{module}/test_{module}.py. Include: (1) basic reset sequence,
 (2) bug reproduction scenario: [describe], (3) normal operation check.
@@ -112,7 +93,7 @@ Signal naming: dut.sys_clk, dut.sys_rst_n, dut.i_*/dut.o_*.")
 
 **If TB exists**: add test cases
 ```
-Task(subagent_type="rtl-agent-team:testbench-dev",
+adopt_role(role="testbench-dev",
      prompt="Add test case to sim/{module}/test_{module}.py for bug fix verification:
 [describe bug and fix]. Add assertion checking correct behavior after fix.
 Signal naming: dut.sys_clk, dut.sys_rst_n, dut.i_*/dut.o_*.")
@@ -121,17 +102,17 @@ Signal naming: dut.sys_clk, dut.sys_rst_n, dut.i_*/dut.o_*.")
 ## Step 4: Functional Verification
 
 ```
-Task(subagent_type="rtl-agent-team:eda-runner",
+adopt_role(role="eda-runner",
      prompt="Run the module's existing testbench on the configured simulator through an evidence-recording runner.
 SV/UVM testbench: scripts/run_sim.sh --sim auto --top tb_{module} --outdir sim/{module} (auto = preferences.simulator).
-cocotb testbench (only when the project uses cocotb): bash {plugin_root}/skills/rtl-p5s-func-verify/scripts/run_regression.sh --tb-dir sim/{module} --module {module} --seeds 1 --sim <configured simulator>
+cocotb testbench (only when the project uses cocotb): bash {rat_root}/skills/rtl-p5s-func-verify/scripts/run_regression.sh --tb-dir sim/{module} --module {module} --seeds 1 --sim <configured simulator>
 Report pass/fail. On failure, capture waveform for debug.")
 ```
 
 On failure: debug waveforms, iterate fix (max 2 iterations, then escalate per policy).
 
 On PASS the runner has recorded source-bound evidence in `.rat/state/verify-evidence.json`;
-a bare `make` run records none, so the Stop gate would still ask for verification.
+a bare `make` run records none, so the verification gate would still ask for verification.
 
 ## Step 5: Phase 5→4 Feedback Return
 
@@ -153,26 +134,26 @@ If `feedback_origin` is not set, skip this step (normal bug fix mode).
 When multiple independent modules fail (different modules):
 ```
 # Module A fix (background)
-Task(subagent_type="rtl-agent-team:rtl-coder",
+adopt_role(role="rtl-coder",
      prompt="Fix [bug] in rtl/module_a/module_a.sv. Lint after fix.",
-     run_in_background=true)
+     isolated=true)
 
 # Module B fix (background, parallel)
-Task(subagent_type="rtl-agent-team:rtl-coder",
+adopt_role(role="rtl-coder",
      prompt="Fix [bug] in rtl/module_b/module_b.sv. Lint after fix.",
-     run_in_background=true)
+     isolated=true)
 
 # After both complete: parallel TB update + sim
-Task(subagent_type="rtl-agent-team:testbench-dev",
-     prompt="Update TB for module_a.", run_in_background=true)
-Task(subagent_type="rtl-agent-team:testbench-dev",
-     prompt="Update TB for module_b.", run_in_background=true)
+adopt_role(role="testbench-dev",
+     prompt="Update TB for module_a.", isolated=true)
+adopt_role(role="testbench-dev",
+     prompt="Update TB for module_b.", isolated=true)
 
 # Parallel re-verification
-Task(subagent_type="rtl-agent-team:eda-runner",
-     prompt="Run test for module_a.", run_in_background=true)
-Task(subagent_type="rtl-agent-team:eda-runner",
-     prompt="Run test for module_b.", run_in_background=true)
+adopt_role(role="eda-runner",
+     prompt="Run test for module_a.", isolated=true)
+adopt_role(role="eda-runner",
+     prompt="Run test for module_b.", isolated=true)
 
 # After all pass:
 # scripts/run_sim.sh records source-bound evidence after a measured PASS.
@@ -258,7 +239,7 @@ In feedback mode: lesson-learned recording is **mandatory** (not just recommende
 - [ ] Bug reproduction scenario included as a test case
 - [ ] **Functional simulation executed (cocotb or verilator sim)**
 - [ ] **All tests PASS**
-- [ ] **Verification-done marker created (.rat/state/rtl-verify-done)**
+- [ ] **Current functional evidence accepted by scripts/verify_gate.py --rtl**
 - [ ] TB signal naming convention followed
 - [ ] Multi-module failures classified (UNIT_FIX vs INTEGRATION_FIX)
 - [ ] Independent UNIT_FIX modules fixed in parallel (not sequentially)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # rat-version: 1.0.0
-"""Python compatibility level of the plugin's hooks and helpers.
+"""Python compatibility level of the framework helpers.
 
 This file parses under any Python, including Python 2, so that an old interpreter gets a clear
 "unsupported" line instead of a SyntaxError. Every other plugin module may use the floor's
@@ -10,7 +10,7 @@ from __future__ import print_function
 
 import sys
 
-MIN_PYTHON = (3, 9)  # keep equal to RAT_PYTHON_MIN in hooks/lib/python-util.sh
+MIN_PYTHON = (3, 9)  # keep equal to RAT_PYTHON_MIN in scripts/lib/python-util.sh
 TESTED = ((3, 9), (3, 14))  # oldest and newest versions in the CI test matrix
 END_OF_LIFE = {(3, 9): "2025-10", (3, 10): "2026-10"}  # supported here, but past upstream support
 

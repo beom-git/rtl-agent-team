@@ -79,9 +79,7 @@ interface change must report to the coordinator, who escalates to the user.
 ### Freeze Violation Protocol
 
 1. Block worker detects need for interface change
-2. Worker sends `SendMessage` to coordinator: `FREEZE_VIOLATION_REQUEST: {interface_file} — {reason}`
-3. Coordinator escalates to leader via `SendMessage`
-4. Leader asks user for approval via `AskUserQuestion`
+4. Leader asks user for approval via `ask the user`
 5. If approved: update interface, regenerate freeze manifest, notify ALL blocks
 6. If rejected: worker must adapt implementation to existing interface
 

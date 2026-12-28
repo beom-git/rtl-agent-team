@@ -99,7 +99,11 @@
         "docs/phase-3-uarch/iron-requirements.json"
       ],
       "open_requirements": "",
-      "completion_criteria": "phase-gate-passed|artifacts-written"
+      "completion_criteria": "phase-gate-passed|artifacts-written",
+      "composes": [
+        "rtl-p4-implement",
+        "rtl-p5-verify"
+      ]
     },
     "rtl-p5-verify": {
       "phase": 5,
@@ -224,14 +228,27 @@
       "primary": false,
       "iron_upstream": [],
       "open_requirements": "",
-      "completion_criteria": "phase-gate-passed|artifacts-written"
+      "completion_criteria": "phase-gate-passed|artifacts-written",
+      "composes": [
+        "p1-spec-research",
+        "p2-arch-design",
+        "rtl-p3-uarch-design",
+        "rtl-p4-implement",
+        "rtl-p5-verify",
+        "rtl-p6-design-review"
+      ]
     },
     "rat-p1p3-spec-uarch": {
       "phase": 1,
       "primary": false,
       "iron_upstream": [],
       "open_requirements": "",
-      "completion_criteria": "phase-gate-passed|artifacts-written"
+      "completion_criteria": "phase-gate-passed|artifacts-written",
+      "composes": [
+        "p1-spec-research",
+        "p2-arch-design",
+        "rtl-p3-uarch-design"
+      ]
     },
     "rat-dse": {
       "phase": 1,
@@ -240,12 +257,12 @@
       "open_requirements": "",
       "completion_criteria": "exploration-complete|pareto-reported|artifacts-written"
     },
-    "codex-cross-review": {
+    "rtl-self-review": {
       "phase": 0,
       "primary": false,
       "iron_upstream": [],
       "open_requirements": "",
-      "completion_criteria": "cross-review-report-written|verdict-recorded"
+      "completion_criteria": "self-review-report-written|verdict-recorded"
     },
     "rat-ultraloop": {
       "phase": 0,
@@ -322,7 +339,8 @@
           "role": "spec-documents"
         }
       ],
-      "optional": []
+      "optional": [],
+      "owner": "p1-research-orchestrator"
     },
     "2": {
       "required": [
@@ -356,7 +374,8 @@
           "path": "docs/phase-1-research/spec-feature-inventory.json",
           "role": "p1-spec-feature-inventory"
         }
-      ]
+      ],
+      "owner": "p2-arch-orchestrator"
     },
     "3": {
       "required": [
@@ -386,7 +405,8 @@
           "path": "docs/phase-2-architecture/bandwidth_report.json",
           "role": "p2-bandwidth"
         }
-      ]
+      ],
+      "owner": "p3-uarch-orchestrator"
     },
     "4": {
       "required": [
@@ -424,7 +444,8 @@
           "path": "refc/**/*.c",
           "role": "p4-refc-reference"
         }
-      ]
+      ],
+      "owner": "p4-implement-orchestrator"
     },
     "5": {
       "required": [
@@ -462,7 +483,8 @@
           "path": "docs/phase-4-rtl/module-descriptions.md",
           "role": "p4-module-descriptions"
         }
-      ]
+      ],
+      "owner": "p5-verify-orchestrator"
     },
     "6": {
       "required": [
@@ -476,7 +498,8 @@
           "path": "docs/phase-4-rtl/module-descriptions.md",
           "role": "p4-module-descriptions"
         }
-      ]
+      ],
+      "owner": "p6-review-orchestrator"
     },
     "7": {
       "required": [],
@@ -555,5 +578,13 @@
       "reviews/phase-6-review/improvements.md",
       "reviews/phase-6-review/design-note*.md"
     ]
-  }
+  },
+  "pipeline": [
+    "p1-spec-research",
+    "p2-arch-design",
+    "rtl-p3-uarch-design",
+    "rtl-p4-implement",
+    "rtl-p5-verify",
+    "rtl-p6-design-review"
+  ]
 }

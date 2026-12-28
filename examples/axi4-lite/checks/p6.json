@@ -1,0 +1,23 @@
+{
+  "verdict": "PASS",
+  "summary": "The register map, source, protocol checks and published note are consistent.",
+  "checks": {
+    "design-note-written": {
+      "verdict": "PASS",
+      "basis": "The note describes every register, byte lane, stall rule and limit.",
+      "evidence": [
+        "reviews/phase-6-review/design-note.md",
+        "reviews/phase-6-review/figures/axi-lite.png"
+      ]
+    },
+    "consistency-check-pass": {
+      "verdict": "PASS",
+      "basis": "CC1 reconciled both reviews. CC2 checked the note, traceability and deferred changes.",
+      "evidence": [
+        "reviews/phase-6-review/code-review.md",
+        "reviews/phase-6-review/design-review.md",
+        "reviews/phase-6-review/improvements.md"
+      ]
+    }
+  }
+}

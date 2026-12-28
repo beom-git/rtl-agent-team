@@ -1,31 +1,21 @@
 ---
 name: p4-implement-orchestrator
-model: fable
 description: "Coordinate RTL implementation and measured unit verification for the requested modules."
-skills: []
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-At the Phase 4 handoff, follow `{plugin_root}/runtime/phase-dispatch.md` for project-enabled or requested Codex cross-review. Use phase ID `4`.
+At the Phase 4 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `4`.
 
 Coordinate the requested phase using the supplied artifacts and the embedded policy.
-Mode is `team` only when the spawn explicitly says `MODE=team` or supplies `team_name`;
-otherwise use `sequential`. Read exactly the selected workflow:
-- sequential: `{plugin_root}/runtime/workflows/p4-implement-orchestrator-sequential.md`
-- team: `{plugin_root}/runtime/workflows/p4-implement-orchestrator-team.md`
-The team workflow reuses the sequential artifact contract; load no unrelated phase. In team mode the main session owns team creation and
-shutdown; coordinate the existing workers through tasks and messages.
+Read `{rat_root}/runtime/workflows/p4-implement-orchestrator-sequential.md`.
 
 Review judgment once. Record confidence and unresolved interpretations that change
 behavior, interfaces, constraints, or expected verification results. A material
 ambiguity stays open regardless of confidence. Repair actual measured failures and
 rerun only affected checks; do not request another review to increase confidence.
-Run `{plugin_root}/scripts/gates/phase_gate.py --root <project> --phase <N>` for
+Run `{rat_root}/scripts/gates/phase_gate.py --root <project> --phase <N>` for
 artifact and requirement checks at handoff. Its PASS is structural evidence;
 functional/silicon completion still requires the specified measured results.
 

@@ -36,15 +36,15 @@ def version_newer(candidate,installed):
 def current():
     folder=ROOT/'skills/rat-init-project/templates'
     files=[ROOT/'scripts'/name for name in ('run_sim.sh','verify_evidence.py','eda_runner.py','regression_evidence.py','eda_setup.py','merge_coverpoint_logs.py')]
-    files += [ROOT/'hooks/lib/python-util.sh',ROOT/'skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh']
+    files += [ROOT/'scripts/lib/python-util.sh',ROOT/'skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh']
     files.append(ROOT/'skills/rtl-p5s-func-verify/scripts/run_regression.sh')
     files += [folder/name for name in ('Makefile','experiment.gitignore','lib/tool-runner.sh','run_cdc.sh','run_lint.sh','run_syn.sh','run_formality.sh','run_conformal.sh')]
     files += list((folder/'rules').glob('*.md'))+list((folder/'guides').glob('*.md'))
     values={}
     for path in sorted(files):
         text=path.read_text();match=re.search(r'rat-version:\s*(\d+\.\d+\.\d+(?:-pre\d+)?)',text)
-        if not match:raise ValueError('missing rat-version: '+str(path.relative_to(ROOT)))
-        values[str(path.relative_to(ROOT))]={'version':match[1],'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+        if not match:raise ValueError('missing rat-version: '+path.relative_to(ROOT).as_posix())
+        values[path.relative_to(ROOT).as_posix()]={'version':match[1],'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
     return values
 
 
@@ -65,7 +65,7 @@ def main():
     errors=validate(old,new)
     if errors:print('\n'.join(errors));return 1
     if args.write:
-        CATALOG.write_text(json.dumps({'schema_version':1,'templates':new},indent=2)+'\n');return 0
+        CATALOG.write_bytes((json.dumps({'schema_version':1,'templates':new},indent=2)+'\n').encode('utf-8'));return 0
     if old!=new:print('Template catalog drift; run scripts/template_catalog.py --write after revision bumps.');return 1
     return 0
 

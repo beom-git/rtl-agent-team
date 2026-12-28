@@ -1,7 +1,6 @@
 Run the requested P1 -> P2 -> P3 design sequence and stop before RTL coding for
 the user's design review. Delegate each phase through its Action Skill. Use the
-same shared phase orchestrator in sequential or explicitly requested team mode;
-do not create nested teams while a parent team owns the workers.
+corresponding phase owner sequentially.
 
 Resume from .rat/state/rat-p1p3-spec-uarch-state.json and existing artifacts.
 Preserve completed phases when their upstream inputs and evidence are current.

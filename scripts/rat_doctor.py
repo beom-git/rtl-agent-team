@@ -22,7 +22,7 @@ import rat_compat
 
 OK, WARN, FAIL, NA = "✓", "?", "✗", "–"
 STALE_DAYS = 90
-SETUP = "/rtl-agent-team:rat-setup"
+SETUP = "$rat-setup"
 # Legacy per-tool forwarding links (v0.14) make remote tools look local.
 LICENSE_FREE = {"verilator", "iverilog", "verible", "verible-verilog-lint", "slang", "yosys", "sby", "svlens"}
 FORWARDED = ("vcs", "xrun", "vsim", "dc_shell", "genus", "sg_shell", "fm_shell", "pt_shell", "pwr_shell", "urg", "verdi")
@@ -80,20 +80,16 @@ def tool_row(rows, label, config, name, category):
 
 def plugin_checks(rows, live):
     plugin = Path(__file__).resolve().parents[1]
-    version = json.loads((plugin / ".claude-plugin/plugin.json").read_text()).get("version", "?")
+    version = json.loads((plugin / "package.json").read_text()).get("version", "?")
     add(rows, "plugin", "version", OK, f"{version} ({plugin})")
     found = rat_compat.level()
     floor = ".".join(map(str, rat_compat.MIN_PYTHON))
     add(rows, "plugin", "python", {"supported": OK, "unsupported": FAIL}.get(found, WARN),
         f"{rat_compat.describe()} ({sys.executable})",
         "" if found == "supported" else f"install Python >= {floor} and set RAT_PYTHON" if found == "unsupported"
-        else "set RAT_PYTHON to a newer Python 3 if hooks misbehave" if found == "untested"
+        else "set RAT_PYTHON to a newer Python 3 if needed" if found == "untested"
         else "install a newer Python 3 and set RAT_PYTHON to it")
-    data = os.environ.get("RAT_DATA_DIR") or os.environ.get("CLAUDE_PLUGIN_DATA")
-    if not data:
-        add(rows, "plugin", "settings folder", FAIL, "RAT_DATA_DIR is not set in this shell",
-            "restart Claude Code; the plugin's SessionStart hook sets it")
-        return None
+    data = os.environ.get("RAT_DATA_DIR") or str(Path.home() / ".local/share/rtl-agent-team")
     add(rows, "plugin", "settings folder", OK, data)
     legacy = Path.home() / ".config/rtl-agent-team"
     if legacy.is_dir():
@@ -153,7 +149,7 @@ def project_checks(rows, root, profile, live):
     else:
         records = pre_init_state_root(root) or root / ".rat"
         add(rows, "project", "initialized", NA, f"no; EDA settings still work and run records go to {records}",
-            "/rtl-agent-team:rat-init-project when templates and phase tracking are needed")
+            "$rat-init-project when templates and phase tracking are needed")
     config_path = root / "rat_config.json"
     if config_path.is_file():
         try:

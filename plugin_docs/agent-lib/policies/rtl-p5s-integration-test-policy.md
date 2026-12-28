@@ -46,7 +46,7 @@ Integration testbenches MUST follow project conventions:
 
 **SV TB**:
 ```bash
-{plugin_root}/scripts/run_sim.sh --sim auto --top tb_{top}_integration \
+{rat_root}/scripts/run_sim.sh --sim auto --top tb_{top}_integration \
   --filelist rtl/filelist_top.f --outdir sim/top --trace \
   sim/top/tb_{top}_integration.sv
 ```
@@ -58,7 +58,7 @@ make -C sim/top sim SIM=<configured-cocotb-simulator> TOPLEVEL={top} MODULE=test
 
 **Fallback (iverilog)**:
 ```bash
-{plugin_root}/scripts/run_sim.sh --sim iverilog --top tb_{top}_integration \
+{rat_root}/scripts/run_sim.sh --sim iverilog --top tb_{top}_integration \
   --filelist rtl/filelist_top.f --outdir sim/top --trace \
   sim/top/tb_{top}_integration.sv
 ```

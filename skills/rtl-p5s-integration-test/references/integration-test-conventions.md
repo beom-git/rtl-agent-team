@@ -11,7 +11,7 @@ A quick reference for `rtl-p5s-integration-test`. Stays under 150 lines so it ca
 | Integration report | `reviews/phase-5-verify/integration-test-report.md` | |
 | TB scaffold | `templates/integration-tb-template.sv` | |
 | Top-level instance | `u_dut_top` | |
-| Port prefix | `i_/o_/io_` per project convention | see `.claude/rules/rtl-coding-conventions.md` |
+| Port prefix | `i_/o_/io_` per project convention | see `.rat/rules/rtl-coding-conventions.md` |
 | Clock naming | `{domain}_clk` for multi-domain; `clk` for single | |
 | Reset naming | `{domain}_rst_n` (active-low async) | |
 
@@ -89,5 +89,5 @@ Overall verdict: PASS | FAIL | PARTIAL_PASS
   caught before dynamic simulation is run.
 - Do not report PASS if any `end_to_end` or `data_flow` test fails, even if `connectivity`
   and `reset_propagation` pass.
-- Follow `<markdown_diagram_rule>` and `.claude/rules/rtl-coding-conventions.md` for any
+- Follow `<markdown_diagram_rule>` and `.rat/rules/rtl-coding-conventions.md` for any
   waveform excerpts or signal-path diagrams included in the report.

@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-sva-check
 description: "P5 formal verification: SVA proof via SymbiYosys BMC/induction on lint-clean RTL. Triggers 'formal verification', 'prove property', 'SVA'."
-user-invocable: true
-argument-hint: "[module-name]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Extract formal properties from RTL and run formal verification.
@@ -41,13 +38,13 @@ SymbiYosys is open-source and integrates cleanly with Yosys-based flows.
 RTL modules required:
 - `rtl/**/*.sv` files must exist
 
-If prerequisite is missing: WARNING — recommend running `/rtl-agent-team:rtl-p4-implement`.
+If prerequisite is missing: WARNING — recommend running `$rtl-p4-implement`.
 Proceed with available artifacts — orchestrator will adapt scope.
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p5s-sva-orchestrator",
-     prompt="Execute SVA formal verification. User input: $ARGUMENTS")
+adopt_role(role="p5s-sva-orchestrator",
+     prompt="Execute SVA formal verification. User input: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages one SVA pass, explicit DUT-only sv2v

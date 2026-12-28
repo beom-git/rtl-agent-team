@@ -1,31 +1,21 @@
 ---
 name: spec-to-uarch-orchestrator
-model: fable
 description: "Sequence Phase 1 through Phase 3, preserve resumable evidence, and stop before RTL coding."
-skills: []
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-Forward the run-scoped Codex review choice to each delegated phase. At any phase handoff you own directly, follow `{plugin_root}/runtime/phase-dispatch.md`.
+Forward the run-scoped Codex review choice to each delegated phase. At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`.
 
 Coordinate the requested phase using the supplied artifacts and the embedded policy.
-Mode is `team` only when the spawn explicitly says `MODE=team` or supplies `team_name`;
-otherwise use `sequential`. Read exactly the selected workflow:
-- sequential: `{plugin_root}/runtime/workflows/spec-to-uarch-orchestrator-sequential.md`
-- team: `{plugin_root}/runtime/workflows/spec-to-uarch-orchestrator-team.md`
-The team workflow reuses the sequential artifact contract; load no unrelated phase. In team mode the main session owns team creation and
-shutdown; coordinate the existing workers through tasks and messages.
+Read `{rat_root}/runtime/workflows/spec-to-uarch-orchestrator-sequential.md`.
 
 Review judgment once. Record confidence and unresolved interpretations that change
 behavior, interfaces, constraints, or expected verification results. A material
 ambiguity stays open regardless of confidence. Repair actual measured failures and
 rerun only affected checks; do not request another review to increase confidence.
-Run `{plugin_root}/scripts/gates/phase_gate.py --root <project> --phase <N>` for
+Run `{rat_root}/scripts/gates/phase_gate.py --root <project> --phase <N>` for
 artifact and requirement checks at handoff. Its PASS is structural evidence;
 functional/silicon completion still requires the specified measured results.
 
@@ -150,7 +140,7 @@ When P3 discovers P1 requirement gaps:
 1. P3 generates `requirement-delta.md` (Step 4.5 of spec-to-uarch-orchestrator)
 2. If delta contains MODIFY, ADD, or DROP actions:
    a. Orchestrator sets `upper_spec_blocking: true`
-   b. User is consulted via AskUserQuestion
+   b. User is consulted via ask the user
    c. If user approves revision: P1 re-runs with delta as input
    d. P2 re-runs reading updated P1 artifacts
    e. P3 re-runs reading updated P2 artifacts
@@ -181,7 +171,7 @@ P2 and P3 each get one review. Name the open items and stop.
 - Phase 2 quality gate fails → ask the user for the architecture direction
 - Phase 3 quality gate fails → ask the user for the μArch decision
 - Upper-spec violation detected → STOP and report to user immediately
-- Missing information → use AskUserQuestion
+- Missing information → use ask the user
 
 ## Coding Convention Summary
 

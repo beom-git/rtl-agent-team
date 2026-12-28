@@ -440,12 +440,9 @@ class TestVprocExpertQuality:
         )
 
     @pytest.mark.parametrize("agent_name", VPROC_EXPERTS)
-    def test_has_team_worker_protocol(self, agent_name):
-        """Vproc experts must include Team Worker Protocol section."""
-        content = (AGENTS_DIR / f"{agent_name}.md").read_text()
-        assert "Team Worker Protocol" in content, (
-            f"{agent_name} missing Team Worker Protocol section"
-        )
+    def test_has_codex_role(self, agent_name):
+        role = AGENTS_DIR.parent / ".codex/agents" / (agent_name + ".toml")
+        assert f"agents/{agent_name}.md" in role.read_text()
 
     @pytest.mark.parametrize("agent_name", VPROC_EXPERTS)
     def test_references_vproc_knowledge_files(self, agent_name):

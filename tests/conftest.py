@@ -12,26 +12,14 @@ import pytest
 # ── Project root ──────────────────────────────────────────────────────────────
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = REPO_ROOT / "scripts"
-HOOKS_DIR = REPO_ROOT / "hooks"
 SKILLS_DIR = REPO_ROOT / "skills"
 
 
 @pytest.fixture(autouse=True)
-def _default_stop_block_limit(monkeypatch, tmp_path_factory):
-    """Hook tests pin the Stop breaker's default budget and run outside any Claude
-    Code session; only an explicit env changes either."""
-    for name in ("RAT_STOP_BLOCK_LIMIT", "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP", "CLAUDE_PROJECT_DIR",
-                 "CLAUDE_CODE_SESSION_ID", "CLAUDE_SESSION_ID", "RAT_PROJECT_ROOT"):
-        monkeypatch.delenv(name, raising=False)
-    # Pin the simulator choice so results do not depend on the host's PATH. Tests of
-    # the unconfigured case delete it.
+def isolated_settings(monkeypatch, tmp_path_factory):
+    monkeypatch.delenv("RAT_PROJECT_ROOT", raising=False)
     monkeypatch.setenv("SIM", "iverilog")
-    # Machine defaults and site profiles come from the developer's private data dir otherwise.
-    # In a session both name the plugin data folder: hooks get CLAUDE_PLUGIN_DATA, and
-    # the SessionStart hook hands Bash the same path as RAT_DATA_DIR.
-    data = str(tmp_path_factory.mktemp("plugin-data"))
-    monkeypatch.setenv("CLAUDE_PLUGIN_DATA", data)
-    monkeypatch.setenv("RAT_DATA_DIR", data)
+    monkeypatch.setenv("RAT_DATA_DIR", str(tmp_path_factory.mktemp("rat-data")))
 
 
 @pytest.fixture
@@ -191,18 +179,6 @@ def rd_results_sample(tmp_path):
 
 # ── Shared text extraction helper ────────────────────────────────────────────
 
-def session_start_context() -> str:
-    """The routing markdown the SessionStart hook delivers in a marked project, read at runtime."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as directory:
-        (Path(directory) / ".rat").mkdir()
-        envelope = run_hook(HOOKS_DIR / "rtl-orchestrator-inject.sh",
-                            {"hook_event_name": "SessionStart", "cwd": directory}, cwd=directory)
-    assert envelope["hookSpecificOutput"]["hookEventName"] == "SessionStart", envelope
-    return envelope["hookSpecificOutput"]["additionalContext"]
-
-
 def extract_marked_block(path: Path, start_marker: str, end_marker: str) -> str:
     """Extract lines between start_marker and end_marker (exclusive) from path."""
     lines = path.read_text().splitlines()
@@ -237,21 +213,10 @@ def run_script(script_path, *args, stdin_data=None, env=None, cwd=None, timeout=
     )
 
 
-def run_hook(hook_path, stdin_json, cwd=None, timeout=10, env=None):
-    """Run a hook script with JSON on stdin, return parsed JSON output."""
-    if isinstance(stdin_json, dict):
-        stdin_json = json.dumps(stdin_json)
-    merged_env = {**os.environ, **(env or {})}
-    result = subprocess.run(
-        ["sh", str(hook_path)],
-        capture_output=True,
-        text=True,
-        input=stdin_json,
-        env=merged_env,
-        cwd=cwd,
-        timeout=timeout,
-    )
-    try:
-        return json.loads(result.stdout)
-    except json.JSONDecodeError:
-        return {"raw_stdout": result.stdout, "stderr": result.stderr, "rc": result.returncode}
+def rtl_gate(root):
+    import sys
+    result = subprocess.run([sys.executable, str(SCRIPTS_DIR / "verify_gate.py"),
+                             "--root", str(root), "--rtl"], capture_output=True, text=True)
+    report = json.loads(result.stdout)
+    assert result.returncode == (0 if report["verdict"] == "PASS" else 1), report
+    return report

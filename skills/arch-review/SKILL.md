@@ -1,10 +1,9 @@
 ---
 name: arch-review
 description: "Read-only architecture review of RTL vs uArch spec with area/timing/power tradeoffs. Use for post-RTL architecture sign-off or suspected spec mismatch."
-user-invocable: true
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Review RTL architecture for consistency with the microarchitecture spec, timing feasibility,
@@ -97,15 +96,15 @@ focus areas (structure, timing, quality) provide broader coverage than a single 
 
 <Tool_Usage>
 ```
-Bash("mkdir -p reviews/phase-2-architecture")
+run_command("mkdir -p reviews/phase-2-architecture")
 
-Task(subagent_type="rtl-agent-team:rtl-architect",
+adopt_role(role="rtl-architect",
      prompt="READ-ONLY review. (1) Read docs/phase-1-research/iron-requirements.json and check every REQ-NNN item for implementation in rtl/. Produce a Feature Coverage Checklist with per-REQ status: COVERED, PARTIAL, or MISSING. (2) Compare docs/phase-3-uarch/*.md against rtl/. List any spec-RTL mismatches, missing modules, or unspecified additions. Verify port naming follows project convention: i_ prefix for inputs, o_ prefix for outputs, io_ prefix for bidirectional. Save the review result to reviews/phase-2-architecture/architecture-review.md in standard review Markdown format with Date, Reviewer (rtl-architect, timing-advisor, rtl-critic), Upper Spec (docs/phase-1-research/iron-requirements.json, docs/phase-3-uarch/*.md), Verdict, Feature Coverage Checklist table, Findings, and Verdict sections. If the file already exists, update it with the latest review results. Output final verdict: VERDICT: PASS or VERDICT: FAIL — [N] spec violations found.")
 
-Task(subagent_type="rtl-agent-team:timing-advisor",
+adopt_role(role="timing-advisor",
      prompt="READ-ONLY review. Analyze rtl/ pipeline depth, clock domains ({domain}_clk naming, e.g. sys_clk), and reset strategy ({domain}_rst_n naming, e.g. sys_rst_n). Flag timing feasibility concerns and any clock/reset naming violations.")
 
-Task(subagent_type="rtl-agent-team:rtl-critic",
+adopt_role(role="rtl-critic",
      prompt="READ-ONLY review. Assess rtl/ code quality: synthesizability, coding style (lowRISC base with project overrides: i_/o_/io_ port prefixes, {domain}_clk/{domain}_rst_n naming, logic only, u_ instance prefix, gen_ generate prefix), maintainability. List issues with severity.")
 ```
 </Tool_Usage>

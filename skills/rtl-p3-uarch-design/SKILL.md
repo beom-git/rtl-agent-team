@@ -1,19 +1,10 @@
 ---
 name: rtl-p3-uarch-design
-description: "Phase 3 uArch, sequential or team: clock domains, FSM/SRAM, BFM. Use for 'uarch', 'microarchitecture', 'Phase 3', 'uarch team'."
-user-invocable: true
-argument-hint: "[--resume | uarch-focus | team]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob, AskUserQuestion, TeamCreate, TeamDelete, Agent, SendMessage, TaskCreate, TaskList, TaskUpdate
+description: "Phase 3 uArch sequentially: clock domains, FSM/SRAM, BFM. Use for 'uarch', 'microarchitecture', 'Phase 3', 'uarch team'."
 ---
 
 Translate the accepted P2 architecture into implementable module specifications
 and validate the BFM against the C reference model. Use `bfm-develop` for BFM-only work.
-
-## Mode
-
-Team mode when `$ARGUMENTS` contains the word `team`, or the user asked for a team, parallel workers, or `rtl-p3-uarch-team`. Otherwise sequential.
-Use the host's delegation and model selection from `{plugin_root}/runtime/model-selection.md`.
-Forward the request and its cross-review choice per `{plugin_root}/runtime/phase-dispatch.md`.
 
 ## Prerequisites
 
@@ -21,19 +12,13 @@ Phase 2 completion required:
 - `docs/phase-2-architecture/architecture.md` must exist
 - `refc/` directory with C reference model must exist
 
-If prerequisites are missing: WARNING — recommend running `/rtl-agent-team:p2-arch-design`.
+If prerequisites are missing: WARNING — recommend running `$p2-arch-design`.
 Proceed with available artifacts — orchestrator will adapt scope.
 
 ## Sequential
 
-Task(subagent_type="rtl-agent-team:p3-uarch-orchestrator",
-     prompt="Execute Phase 3 uArch design. User input: $ARGUMENTS")
-
-## Team mode
-
-Read `{plugin_root}/runtime/workflows/team-leader.md` from the plugin installation.
-Use team `p3-uarch`, phase `p3`, and coordinator `rtl-agent-team:p3-uarch-orchestrator`.
-Pass `$ARGUMENTS` through. On Claude Code, the leader session for the spawn manifest is `${CLAUDE_SESSION_ID}`.
+adopt_role(role="p3-uarch-orchestrator",
+     prompt="Execute Phase 3 uArch design. User input: <user request>")
 
 ## Workflow Notes
 

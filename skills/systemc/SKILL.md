@@ -1,7 +1,6 @@
 ---
 name: systemc
 description: "systemc project conventions (loaded by writer agents; do not invoke)."
-user-invocable: false
 ---
 
 <Purpose>

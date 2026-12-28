@@ -1,7 +1,6 @@
 ---
 name: systemverilog-assertion
 description: "systemverilog-assertion project conventions (loaded by writer agents; do not invoke)."
-user-invocable: false
 ---
 
 <Purpose>

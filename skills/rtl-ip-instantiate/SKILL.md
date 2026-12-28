@@ -1,12 +1,9 @@
 ---
 name: rtl-ip-instantiate
 description: "Generate convention-compliant SV wrapper for third-party IP (memory, PLL, PHY, DSP) — 'instantiate IP', 'IP wrapper', 'integrate third-party IP'."
-user-invocable: true
-argument-hint: "[ip-name | path/to/ip-descriptor.xml]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Generate a convention-compliant SystemVerilog wrapper module that instantiates a third-party IP with correct port connections, parameter settings, and explicit tie-offs. Output: `rtl/ip_wrappers/{ip_name}_wrapper.sv`.
@@ -32,7 +29,7 @@ IP instantiation is error-prone: wrong port widths, missing tie-offs, and parame
 ## Prerequisites
 
 - IP descriptor present at `docs/ip/{ip_name}.xml` (IP-XACT) or equivalent datasheet.
-- Project coding conventions readable from `rtl/ip_wrappers/` (existing wrappers) or `.claude/rules/rtl-coding-conventions.md`.
+- Project coding conventions readable from `rtl/ip_wrappers/` (existing wrappers) or `.rat/rules/rtl-coding-conventions.md`.
 
 If missing: WARNING — halt and ask user for IP descriptor location before generating.
 
@@ -54,7 +51,6 @@ If missing: WARNING — halt and ask user for IP descriptor location before gene
 <Execution>
 1. Spawn `rtl-explorer` to read existing `rtl/ip_wrappers/` and summarise current naming conventions (port prefixes, clock/reset style, instance prefix).
 2. Spawn `rtl-architect` to read the IP descriptor — list all ports, tie-off requirements, and parameter settings; design wrapper interface mapping vendor names to project conventions (`i_`/`o_`/`io_` prefixes, `{domain}_clk`, `{domain}_rst_n`).
-3. If the vendor Verilog/SV header file is available, generate the deterministic skeleton first: `python3 {plugin_root}/skills/rtl-ip-instantiate/scripts/gen_instantiation.py <vendor_header.v> -o rtl/ip_wrappers/{ip_name}_wrapper.sv --tie "PORT=VALUE:reason" ...` (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`; one `--tie` per port the architect marked unused). If only a datasheet/IP-XACT exists, start from `templates/ip-wrapper-template.sv` instead.
 4. Spawn `rtl-coder` to hand-tune `rtl/ip_wrappers/{ip_name}_wrapper.sv` per architect spec — merge/rename clock domains, give mapped ports functional names, adapt polarities, resolve all TODO markers. `logic` types only, `u_{ip_name}` instance, all ports connected or `// TIED:`, parameters documented with `// PARAM:`.
 5. Run lint: `verible-verilog-lint rtl/ip_wrappers/{ip_name}_wrapper.sv && slang rtl/ip_wrappers/{ip_name}_wrapper.sv` — fix all errors before delivering.
 6. Report wrapper path to the user.
@@ -64,17 +60,17 @@ Apply steps 1-6 to every requested IP — do not stop after the first.
 
 <Tool_Usage>
 ```
-Task(subagent_type="rtl-agent-team:rtl-explorer",
+adopt_role(role="rtl-explorer",
      prompt="Read rtl/ip_wrappers/ and docs/ for existing wrapper patterns. Summarise: "
             "port naming convention (i_/o_/io_ prefixes), clock naming ({domain}_clk), "
             "reset naming ({domain}_rst_n), instance naming (u_ prefix).")
 
-Task(subagent_type="rtl-agent-team:rtl-architect",
+adopt_role(role="rtl-architect",
      prompt="Read IP descriptor at docs/ip/{ip_name}.xml (or datasheet). List all ports, "
             "required tie-offs, and parameter settings. Design wrapper interface: map vendor "
             "port names to project convention (i_/o_/io_ prefixes, {domain}_clk, {domain}_rst_n).")
 
-Task(subagent_type="rtl-agent-team:rtl-coder",
+adopt_role(role="rtl-coder",
      prompt="Write rtl/ip_wrappers/{ip_name}_wrapper.sv. Instantiate {ip_name} as u_{ip_name} "
             "with all ports connected per architect spec. Use logic only (no reg/wire). "
             "Port prefixes: i_ input, o_ output, io_ bidirectional. "

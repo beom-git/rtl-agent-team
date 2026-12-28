@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Run the upstream RAT starter example and index the measured results."""
+"""Run the Codex RAT starter example and index the measured results."""
 
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 import subprocess
 
@@ -21,14 +22,14 @@ def run_step(project, env, steps, name, command):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("rat_root", type=Path, help="upstream checkout or plugin directory")
+    parser.add_argument("rat_root", type=Path, help="Codex checkout or portable directory")
     parser.add_argument("output", type=Path, help="new directory for the project and results")
     args = parser.parse_args()
 
-    init_scripts = args.rat_root.resolve() / "skills" / "rat-init-project" / "scripts"
-    installer = init_scripts / "install_project_templates.sh"
+    framework = args.rat_root.resolve()
+    installer = framework / "scripts/init_project.py"
     if not installer.is_file():
-        parser.error(f"RAT template installer not found: {installer}")
+        parser.error(f"RAT project initializer not found: {installer}")
 
     output = args.output
     try:
@@ -42,17 +43,9 @@ def main():
     result = {"status": "FAIL", "steps": {}}
     try:
         project.mkdir()
-        env = dict(os.environ, RAT_PROJECT_ROOT=str(project), RAT_DATA_DIR=str(output / "plugin-data"))
+        env = dict(os.environ, RAT_PROJECT_ROOT=str(project), RAT_DATA_DIR=str(output / "rat-data"))
         steps = result["steps"]
-        run_step(project, env, steps, "templates", ["bash", str(installer), str(project)])
-        run_step(
-            project, env, steps, "guidance",
-            ["bash", str(init_scripts / "inject_claude_md.sh"), "."],
-        )
-        run_step(
-            project, env, steps, "configuration",
-            ["bash", str(init_scripts / "generate_config.sh"), ".", project.name],
-        )
+        run_step(project, env, steps, "initialize", [sys.executable, str(installer), "--root", "."])
         run_step(
             project, env, steps, "lint",
             ["bash", "lint/scripts/run_lint.sh", "--tool", "verilator",
@@ -70,7 +63,7 @@ def main():
                 result["simulation_evidence"] = str(evidence_path.relative_to(output))
 
         if len(evidence_paths) != 1:
-            raise RuntimeError("Expected one upstream simulation evidence record.")
+            raise RuntimeError("Expected one Codex simulation evidence record.")
         record = json.loads(evidence_paths[0].read_text(encoding="utf-8"))
         if (
             record.get("verdict") != "PASS"
@@ -81,6 +74,9 @@ def main():
             raise RuntimeError(
                 f"Expected fresh Verilator PASS evidence for tb_top_module. See {evidence_paths[0]}."
             )
+        run_step(project, env, steps, "gate", [
+            sys.executable, ".rat/framework/scripts/verify_gate.py", "--root", ".", "--rtl",
+        ])
         result["status"] = "PASS"
     except (OSError, ValueError, RuntimeError) as exc:
         result["error"] = str(exc)

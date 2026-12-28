@@ -8,73 +8,6 @@ import pytest
 from tests.conftest import REPO_ROOT
 
 
-class TestHooksJson:
-    """Validate hooks/hooks.json structure."""
-
-    @pytest.fixture
-    def hooks_config(self):
-        path = REPO_ROOT / "hooks" / "hooks.json"
-        assert path.exists(), f"hooks.json not found at {path}"
-        return json.loads(path.read_text())
-
-    def test_top_level_hooks_key(self, hooks_config):
-        assert "hooks" in hooks_config
-
-    def test_post_tool_use_events(self, hooks_config):
-        assert "PostToolUse" in hooks_config["hooks"]
-        ptu = hooks_config["hooks"]["PostToolUse"]
-        assert isinstance(ptu, list)
-        assert len(ptu) >= 2  # Edit and Write
-
-    def test_stop_events(self, hooks_config):
-        assert "Stop" in hooks_config["hooks"]
-        stop = hooks_config["hooks"]["Stop"]
-        assert isinstance(stop, list)
-
-    def test_hook_entries_have_required_fields(self, hooks_config):
-        for event_type, entries in hooks_config["hooks"].items():
-            for entry in entries:
-                assert "matcher" in entry, f"Missing matcher in {event_type}"
-                assert "hooks" in entry, f"Missing hooks in {event_type}"
-                for hook in entry["hooks"]:
-                    assert "type" in hook
-                    assert "command" in hook
-
-    def test_edit_tracker_referenced(self, hooks_config):
-        commands = []
-        for entries in hooks_config["hooks"].values():
-            for entry in entries:
-                for hook in entry["hooks"]:
-                    commands.append(hook["command"])
-        assert any("rtl-edit-tracker" in c for c in commands)
-
-    def test_stop_gate_referenced(self, hooks_config):
-        commands = []
-        for entry in hooks_config["hooks"].get("Stop", []):
-            for hook in entry["hooks"]:
-                commands.append(hook["command"])
-        assert any("stop-gate" in c for c in commands)
-        assert any("rtl-verify-stop-gate" in c for c in commands)
-
-
-class TestPluginJson:
-    """Validate .claude-plugin/plugin.json structure."""
-
-    @pytest.fixture
-    def plugin_config(self):
-        path = REPO_ROOT / ".claude-plugin" / "plugin.json"
-        assert path.exists(), f"plugin.json not found at {path}"
-        return json.loads(path.read_text())
-
-    def test_has_skills(self, plugin_config):
-        assert "skills" in plugin_config or "skillsDir" in plugin_config
-
-    def test_valid_json(self):
-        path = REPO_ROOT / ".claude-plugin" / "plugin.json"
-        # Should not raise
-        json.loads(path.read_text())
-
-
 class TestPackageJson:
     """Validate package.json structure."""
 
@@ -98,7 +31,7 @@ class TestPackageJson:
 
     def test_required_dirs_in_files(self, pkg):
         files = pkg["files"]
-        for required in ["skills", "hooks", "scripts"]:
+        for required in ["skills", "agents", "scripts"]:
             assert required in files, f"'{required}' missing from package.json files"
 
 

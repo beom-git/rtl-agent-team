@@ -42,7 +42,7 @@ when producing that specific output or prompt.
 
 ### Plugin Configuration
 | Item | Status |
-| Global rules (~/.claude/rules/) | Not deployed |
+| Global rules (~/.rat/rules/) | Not deployed |
 | ... |
 
 Ready to start: Yes/No (**No** if any required tool is missing)
@@ -136,19 +136,18 @@ Record in env-config.json `technology` section:
 ### Plugin Configuration
 | Item | Status |
 |------|--------|
-| Global rules | Deployed to ~/.claude/rules/ |
+| Global rules | Deployed to ~/.rat/rules/ |
 | Test infra | pytest, cocotb, numpy installed |
 ```
 
 ## Setup Marker + Environment Config
 
 ```bash
-# Claude Code's plugin data folder; the SessionStart hook exports it to Bash.
-PLUGIN_DIR="${RAT_DATA_DIR:?restart Claude Code so the rtl-agent-team SessionStart hook can set it}"
-mkdir -p "$PLUGIN_DIR"
+RAT_PRIVATE_DIR="${RAT_DATA_DIR:-$HOME/.local/share/rtl-agent-team}"
+mkdir -p "$RAT_PRIVATE_DIR"
 
 # Setup completion marker
-date -u '+%Y-%m-%dT%H:%M:%SZ' > "$PLUGIN_DIR/.setup-complete"
+date -u '+%Y-%m-%dT%H:%M:%SZ' > "$RAT_PRIVATE_DIR/.setup-complete"
 
 ```
 

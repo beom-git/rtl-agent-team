@@ -290,7 +290,7 @@ def main(argv=None):
     src = Path(args.input)
     if not src.is_file():
         print(f"ERROR: coverage input not found: {src} — run "
-              "/rtl-agent-team:rtl-p5s-func-verify first; do not fabricate "
+              "$rtl-p5s-func-verify first; do not fabricate "
               "coverage numbers.", file=sys.stderr)
         return 2
 

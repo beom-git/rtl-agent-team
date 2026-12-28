@@ -1,9 +1,6 @@
 ---
 name: cross-phase-contract-validator
 description: "Validate spec contracts across phase boundaries (P3 uarch to P4 RTL to P5 verify): port widths, memory class, REQ traceability. Use at P4/P5 entry."
-user-invocable: true
-argument-hint: "[phase-boundary: p3-p4 | p4-p5]"
-allowed-tools: Read, Write, Grep, Glob
 ---
 
 <Purpose>
@@ -89,12 +86,12 @@ Verify Stream B artifacts from P4 are present for P5 consumption:
 Read all upstream artifacts, perform checks, generate report:
 
 ```
-Glob("docs/phase-3-uarch/*.md")
-Glob("docs/phase-3-uarch/iron-requirements.json")
-Glob("docs/phase-1-research/io_definition.json")
-Glob("rtl/*/*.sv")
-Glob("sim/*/tb_*.sv")
-Glob("sim/*/*_unit_results.json")
+find_files("docs/phase-3-uarch/*.md")
+find_files("docs/phase-3-uarch/iron-requirements.json")
+find_files("docs/phase-1-research/io_definition.json")
+find_files("rtl/*/*.sv")
+find_files("sim/*/tb_*.sv")
+find_files("sim/*/*_unit_results.json")
 ```
 
 For each check: collect evidence (file:line citations), classify (CRITICAL/MAJOR/WARNING/INFO).
@@ -131,17 +128,6 @@ Write `reviews/cross-phase-contract-validation.md`:
 
 ## Completion: Spec Cascade Marker Lifecycle
 
-The edit-tracker hook creates `spec-cascade-stale-p{1,2,3}` markers in the project
-state dir (`.rat/state/`, or legacy `.rtl-agent-team/state/` when `.rat/` is absent)
-whenever an upstream phase doc is modified while downstream artifacts exist. This
-skill is the resolution path for those markers:
-
-- **On overall Verdict: PASS** (including PASS with advisory): remove all cascade
-  markers — `rm -f .rat/state/spec-cascade-stale-p*` (adjust the state dir for the
-  legacy layout). Downstream artifacts are re-validated against the changed spec.
-- **On Verdict: FAIL**: keep the markers. They stay until findings are fixed and a
-  re-run of this skill passes.
-
-Note: writing `reviews/cross-phase-contract-validation.md` with a PASS verdict also
-triggers hook-side auto-clear in `rtl-edit-tracker.sh` (PostToolUse). The explicit
-`rm -f` above is the fallback when the report is written to a non-standard path.
+Run `python3 "$RAT_ROOT/scripts/pipeline.py" status --root .` to reevaluate affected
+checkpoints. Preserve the contract report. A corrected upstream requirement invalidates
+dependent evidence. Resume at the earliest invalid phase.

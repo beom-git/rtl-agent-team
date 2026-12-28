@@ -121,7 +121,7 @@ src,dst=Path(source),Path(destination)
 if not src.exists(): raise SystemExit(23)
 if src.is_dir():
     dst.mkdir(parents=True,exist_ok=True)
-    skips=[".rat", ".git", ".claude"]
+    skips=[".rat", ".git", ".codex"]
     if "--exclude=/experiment/" in args: skips.append("experiment")
     shutil.copytree(src,dst,dirs_exist_ok=True,ignore=shutil.ignore_patterns(*skips) if any(a.startswith("--exclude") for a in args) else None)
 else:
@@ -651,7 +651,7 @@ def last_record(root):
 
 
 def test_verify_run_records_a_project_runner_the_gate_accepts(runner_project):
-    from tests.conftest import run_hook
+    from tests.conftest import rtl_gate
     root = runner_project
     regress = project_runner(root, 'echo "TESTS=2 PASS=2 FAIL=0"\n')
     result = verify_run(root, "-f", "rtl/files.f", "--", str(regress))
@@ -659,10 +659,11 @@ def test_verify_run_records_a_project_runner_the_gate_accepts(runner_project):
     record = last_record(root)
     assert (record["verdict"], record["origin"], record["argv"]) == ("PASS", "verify-run", [str(regress)])
     assert pending_files(root) == []
-    # The user sees which runner cleared Rule 5; a runner can only print a token so much.
-    assert run_hook(REPO_ROOT / "hooks/rtl-verify-stop-gate.sh", {"cwd": str(root)}) == {
-        "systemMessage": "Info> Rule 5 cleared for 1 RTL file(s) by verify-run: regress.sh."}
-    assert run_hook(REPO_ROOT / "hooks/rtl-verify-stop-gate.sh", {"cwd": str(root)}) == {"continue": True}
+    assert rtl_gate(root)["verdict"] == "PASS"
+    assert rtl_gate(root)["checks"][0]["logs"]
+
+
+
 
 
 @pytest.mark.parametrize("body,code,verdict", [
@@ -722,9 +723,9 @@ def test_remote_manifest_binds_the_copy_the_host_ran(remote_project):
     assert record["remote_host"] == "fixture" and record["remote_root"] == str(remote)
     assert len(record["remote_manifest_sha256"]) == 64
     assert pending_files(root) == []
-    from tests.conftest import run_hook
-    notice = run_hook(REPO_ROOT / "hooks/rtl-verify-stop-gate.sh", {"cwd": str(root)})["systemMessage"]
-    assert notice.endswith(" on fixture.") and "regress.sh" in notice
+    from tests.conftest import rtl_gate
+    assert rtl_gate(root)["verdict"] == "PASS"
+    assert record["remote_host"] == "fixture"
     pending_files(root)  # track again for the checks below
     (remote / "rtl/top.sv").write_text("module stale; endmodule\n")
     stale = verify_run(root, *flags, env=env)
@@ -1064,7 +1065,7 @@ def test_outputs_are_kept_in_normal_form(value, expected):
 
 
 @pytest.mark.parametrize("value", ["", ".", "./", "./.", ".//", "/abs/out", "../up", "sim/../..",
-                                   ".git", ".git/hooks", ".rat/state", ".claude", ".rtl-agent-team"])
+                                   ".git", ".git/hooks", ".rat/state", ".codex", ".rtl-agent-team"])
 def test_root_absolute_and_reserved_outputs_are_refused(value):
     with pytest.raises(ValueError):
         eda_runner.relative_output(value)

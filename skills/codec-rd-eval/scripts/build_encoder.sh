@@ -60,7 +60,7 @@ OUTPUT_DIR="$(dirname "$OUTPUT_BINARY")"
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_BINARY_ABS="$(cd "$OUTPUT_DIR" && pwd)/$(basename "$OUTPUT_BINARY")"
 
-# Compiler settings (C11 per CLAUDE.md conventions)
+# Compiler settings (C11 per AGENTS.md conventions)
 CC="${CC:-gcc}"
 CFLAGS="-std=c11 -O2 -Wall -Wextra"
 LDFLAGS="-lm"

@@ -1,14 +1,11 @@
 ---
 name: rat-refc-to-p5
 description: "Implement hardware from an existing behavioral C reference model and run Phase 5 verification. Use for 'refc to RTL', 'C model to hardware', or 'refc to P5'."
-user-invocable: true
-argument-hint: "<C source file or model directory> [hardware constraints] [--resume]"
-allowed-tools: Read, Write, Edit, Grep, Glob, Skill, Task, AskUserQuestion
 ---
 
 Use the supplied behavioral C model as the functional reference for RTL
 implementation. Stop after Phase 5. Follow the host dispatch instructions in
-`{plugin_root}/runtime/model-selection.md`.
+`{rat_root}/runtime/model-selection.md`.
 
 Resolve the supplied file or directory relative to the RTL project. Keep the
 original model intact. Run `rat-init-project` first if the target project is
@@ -32,9 +29,9 @@ interface, latency, throughput, reset, and numeric comparison requirements from
 the supplied constraints or settle them with the user where needed.
 
 Use each phase owner's measured results and
-`{plugin_root}/scripts/gates/phase_gate.py --root <project> --phase <number>`
-before advancing. Follow `{plugin_root}/runtime/phase-dispatch.md` for optional
-Codex cross-review. Record the model identity, review scope and current
+`{rat_root}/scripts/gates/phase_gate.py --root <project> --phase <number>`
+before advancing. Follow `{rat_root}/runtime/phase-dispatch.md` for optional
+self-review. Record the model identity, review scope and current
 handoffs in `.rat/state/rat-refc-to-p5-state.json`. Set `status` to `in_progress`
 and `current_skill` to the phase skill before dispatch. When the pipeline needs
 a user decision, set `orchestration_control.needs_user_decision` to true before

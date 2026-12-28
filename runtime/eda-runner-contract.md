@@ -111,7 +111,7 @@ For parallel experiments, the coordinating agent assigns each independent
 experiment a distinct `RAT_EXPERIMENT_ID` and passes it to its workers. The
 coordinator manages the batch on the selected server and reuses the site's
 SSH session when available. For example,
-`RAT_EXPERIMENT_ID=baseline-42 bash "$PLUGIN_ROOT/scripts/run_sim.sh" --top tb -f sim/files.f`
+`RAT_EXPERIMENT_ID=baseline-42 bash "$RAT_ROOT/scripts/run_sim.sh" --top tb -f sim/files.f`
 puts generated outputs under `experiment/baseline-42/`. Keep seeds of the same
 regression in one invocation when the wrapper supports it. Bound concurrency
 by the site's available licenses. Keep inputs, run recipes and accepted design
@@ -189,10 +189,8 @@ with the matching `--remote-host` and `--remote-root`. Place the same script at 
 corresponding project-relative path on both machines. Its digest is checked along
 with the remote RTL. A local project runner can use its normal SSH or LSF commands.
 
-`verification.stop_gate` selects how Rule 5 reacts to pending files: `block` (default),
-`notify` (a notice, no block) or `off`. Changing it is the user's decision, like a waiver. A project `rat_config.json` owns it; without one,
-the machine `env-config.json` applies. A hand-written `rat_config.json` replaces the
-machine configuration as a whole, so create it with rat-init-project.
+The CLI checks source and log digests plus outstanding failures. Report missing
+evidence and run verify_gate.py --root . --rtl before declaring completion.
 
 ## Validation boundary
 

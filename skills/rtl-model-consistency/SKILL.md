@@ -1,12 +1,9 @@
 ---
 name: rtl-model-consistency
 description: "3-way bitexact comparison of C ref model vs SystemC BFM vs RTL on shared vectors; isolates which model drifted. Triggers: 'model consistency', 'model drift'."
-user-invocable: true
-argument-hint: "[--vectors path/to/test_vectors.bin | --generate N]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run a 3-way bitexact comparison between the C reference model (`refc/`), SystemC BFM (`bfm/`), and RTL simulation on a shared test vector set. Outputs: `sim/consistency/consistency_report.md` with a pairwise comparison matrix and diagnosis identifying which model diverges.
@@ -59,7 +56,6 @@ If any model binary is missing: WARNING — run that model's build skill first; 
    - `ref-model-dev`: `./refc/build/ref_model < sim/consistency/test_vectors.bin > sim/consistency/ref_output.hex`
    - `bfm-dev`: `./bfm/build/bfm_smoke < sim/consistency/test_vectors.bin > sim/consistency/bfm_output.hex`
    - `func-verifier`: simulate RTL with vectors (iverilog/cocotb), capture to `sim/consistency/rtl_output.hex`
-3. Run `python3 {plugin_root}/skills/rtl-model-consistency/scripts/compare_3way.py --refc sim/consistency/ref_output.hex --bfm sim/consistency/bfm_output.hex --rtl sim/consistency/rtl_output.hex --format hex` (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`) — prints the pairwise match/mismatch matrix, first-divergence index + values per pair, and `OVERALL: CONSISTENT|INCONSISTENT` (exit 0/1).
 4. Write `sim/consistency/consistency_report.md` using `templates/consistency-report.md`: summary table, diagnosis (see conventions for logic), mismatch details with divergence index + expected/actual values.
 5. Report overall consistency status to the user.
 
@@ -68,17 +64,17 @@ Apply steps 1-5 to every vector set requested — do not stop after the first ru
 
 <Tool_Usage>
 ```
-Task(subagent_type="rtl-agent-team:ref-model-dev",
+adopt_role(role="ref-model-dev",
      prompt="Run refc/build/ref_model on sim/consistency/test_vectors.bin via Bash CLI. "
             "Capture output as line-oriented hex text (one value per line) to "
             "sim/consistency/ref_output.hex. Build first if needed: make -C refc/.")
 
-Task(subagent_type="rtl-agent-team:bfm-dev",
+adopt_role(role="bfm-dev",
      prompt="Run bfm/build/bfm_smoke on sim/consistency/test_vectors.bin via Bash CLI. "
             "Capture output as line-oriented hex text (one value per line) to "
             "sim/consistency/bfm_output.hex. Build first if needed: make -C bfm/.")
 
-Task(subagent_type="rtl-agent-team:func-verifier",
+adopt_role(role="func-verifier",
      prompt="Simulate RTL with sim/consistency/test_vectors.bin as input via Bash CLI (iverilog/cocotb). "
             "RTL ports use i_/o_ prefixes, clocks are {domain}_clk, resets are {domain}_rst_n. "
             "Capture output as line-oriented hex text (one value per line) to "

@@ -1,12 +1,9 @@
 ---
 name: rtl-p5a-functional-closure
 description: "Phase 5A functional closure: deep multi-seed regression, coverage, traceability at module/block/top. First stage of split P5, before P5B silicon validation."
-user-invocable: true
-argument-hint: "[module-list or --all]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run deep functional verification closure after P4 sanity gates.
@@ -28,8 +25,8 @@ At module, block and top scope, compare the [planned simulation points](../../ru
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p5a-functional-closure-orchestrator",
-     prompt="Execute Phase 5A functional closure. User input: $ARGUMENTS")
+adopt_role(role="p5a-functional-closure-orchestrator",
+     prompt="Execute Phase 5A functional closure. User input: <user request>")
 
 Do not perform work directly.
 The orchestrator controls hierarchy-level functional gates.

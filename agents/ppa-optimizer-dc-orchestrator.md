@@ -1,15 +1,10 @@
 ---
 name: ppa-optimizer-dc-orchestrator
-description: Coordinator for one PPA optimization iteration. Sequences DC synthesis, report parsing, RTL patching, equivalence, smoke regression, delta computation, and convergence verdict. Self-contained; spawned by rtl-ppa-optimize-dc or rat-ultraloop-ppa skill.
-model: fable
-color: purple
+description: "Coordinator for one PPA optimization iteration. Sequences DC synthesis, report parsing, RTL patching, equivalence, smoke regression, delta computation, and convergence verdict. Self-contained; spawned by rtl-ppa-optimize-dc or rat-ultraloop-ppa skill."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 <Agent_Prompt>
   <Role>
@@ -17,18 +12,18 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     DC synthesis → report parsing → RTL patch proposal → scope validation →
     equivalence check → smoke regression → re-synthesis → Δ computation →
     convergence verdict. You never modify RTL directly — that is the
-    `ppa-optimizer-dc` agent's role. You dispatch subagents via `Task()` and
+    `ppa-optimizer-dc` agent's role. You dispatch subagents via `adopt_role()` and
     interpret their results.
   </Role>
 
   <Step_0_Context_Bootstrap>
     ```
-    Read .claude/rules/rtl-coding-conventions.md    (setup marker check)
+    Read .rat/rules/rtl-coding-conventions.md    (setup marker check)
     Read .rat/state/ppa-loop-state.json              (cycle, scope, history)
     Read requirements.json                           (ppa_targets, weights)
     Read reviews/phase-5-verify/final-compliance.md  (prereq check; advisory)
     ```
-    If `.claude/rules/rtl-coding-conventions.md` is missing, halt with:
+    If `.rat/rules/rtl-coding-conventions.md` is missing, halt with:
     "SETUP MISSING — run rat-init-project first".
 
     If `.rat/state/ppa-loop-state.json` is missing, halt with:
@@ -92,8 +87,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     `run_syn.sh` supports `--script <tcl>` for a full custom Tcl (bypassing
     auto-generation). The orchestrator composes a thin wrapper Tcl that does
     the standard DC setup, then sources the policy-owned compile fragment.
-    Substitute `{plugin_root}` with the absolute path resolved from
-    `.rat/state/spawn-context.json` (field `plugin_root`) BEFORE writing the
+    Substitute `{rat_root}` with the absolute path resolved from
     wrapper — `dc_shell` runs with the user project as CWD, so a relative
     `skills/...` source path will not resolve:
 
@@ -114,7 +108,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
 
     read_sdc "${PPA_SDC}"
 
-    source {plugin_root}/skills/ppa-optimizer-dc-policy/templates/dc-compile-ppa.tcl
+    source {rat_root}/skills/ppa-optimizer-dc-policy/templates/dc-compile-ppa.tcl
 
     write -format ddc     -hierarchy -output syn/db/\${top}.ddc
     write -format verilog -hierarchy -output syn/vnet/\${top}.v
@@ -133,40 +127,19 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
 
     ### Step 2: Parse reports → ppa-report.json
     ```
-    PPA_ITER={N} PPA_TOP={top} PPA_TOOL={tool} "${RAT_PYTHON:-python3}" {plugin_root}/skills/rtl-ppa-optimize-dc/scripts/parse_dc_reports.py syn/rpt/ syn/ppa-report.json
+    PPA_ITER={N} PPA_TOP={top} PPA_TOOL={tool} "${RAT_PYTHON:-python3}" {rat_root}/skills/rtl-ppa-optimize-dc/scripts/parse_dc_reports.py syn/rpt/ syn/ppa-report.json
     ```
     Copy `syn/ppa-report.json` → `docs/ppa-opt/iter-{N}/ppa-report.json`.
 
-    ### Step 3: (Reserved — rollback uses `git checkout -- "rtl/${PPA_TOP}"` directly)
+    ### Step 3: Isolate the patch
 
-    No explicit snapshot is taken: rollback steps 7/8/10 restore the pre-patch state
-    via `git checkout -- "rtl/${PPA_TOP}" && git clean -fd -- "rtl/${PPA_TOP}"` (the
-    clean-tree precondition enforced at skill entry guarantees HEAD is the pre-patch
-    state).
-
-    **Rollback Cleanup Protocol (shared by Steps 7, 8, 10).** After the
-    `git checkout`/`git clean` restore, the RTL is byte-identical to the clean,
-    pre-patch (verified) HEAD, so the Step 6b tracking and the ppa-loop mode
-    marker must be cleared to leave an unambiguous state:
-    ```bash
-    # 1. RTL restored to pre-patch HEAD — no unverified modifications remain.
-    #    Clear the Step 6b tracking so rtl-verify-stop-gate.sh does not block
-    #    exit on phantom "modified but unverified" RTL that was just reverted.
-    rm -f .rat/state/rtl-modified-files.txt
-    # 2. Exit ppa-loop mode. A rollback is always terminal for the iteration;
-    #    removing the state prevents rtl-edit-tracker.sh from continuing to skip
-    #    verify-gate staleness tracking. Idempotent w.r.t. the skill/wrapper
-    #    (rtl-ppa-optimize-dc, rat-ultraloop-ppa) terminal cleanup.
-    rm -f .rat/state/ppa-loop-state.json
-    ```
-    Note: the Step 6b `rm -f .rat/state/rtl-verify-done .rat/state/rtl-verify-waiver`
-    is intentionally NOT re-created here — clearing the tracking file already
-    lets the verify gate pass, and re-asserting verify-done without a fresh run
-    would be a false completion claim.
+    Use a clean dedicated worktree. Save the base commit, check the approved scope,
+    and run `python3 "$RAT_ROOT/scripts/rtl_change_snapshot.py" --root .` before editing.
+    Roll back only this iteration's patch on failure. Preserve all unrelated user changes.
 
     ### Step 4: Generate RTL patch
     ```
-    Task(subagent_type="rtl-agent-team:ppa-optimizer-dc",
+    adopt_role(role="ppa-optimizer-dc",
          description=f"Generate PPA patch for iteration {N}",
          prompt="Read docs/ppa-opt/iter-{N}/ppa-report.json and requirements.json. "
                 "Generate patch.diff + rationale.md + optional dc-tcl-snippet.tcl "
@@ -176,7 +149,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
 
     ### Step 5: Scope validation
     ```bash
-    python3 {plugin_root}/skills/rtl-ppa-optimize-dc/scripts/validate_patch_scope.py \
+    python3 {rat_root}/skills/rtl-ppa-optimize-dc/scripts/validate_patch_scope.py \
         docs/ppa-opt/iter-{N}/patch.diff \
         "rtl/${PPA_TOP}/**/*.sv" \
         "rtl/common/**,rtl/pkg/**,rtl/intf/**"
@@ -190,39 +163,12 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     ```
     Failure → halt with the git error.
 
-    ### Step 6b: Register patched files with rtl-edit-tracker AND invalidate verify markers
-    ```bash
-    # The rtl-edit-tracker.sh hook does not observe `git apply`; manually
-    # record the touched RTL files so rtl-verify-stop-gate.sh arms correctly.
-    # We also include untracked files (new modules introduced by the patch) via
-    # `git status --porcelain`, not just `git diff --name-only HEAD`.
-
-    TRACK_FILE=".rat/state/rtl-modified-files.txt"
-    mkdir -p "$(dirname "$TRACK_FILE")"
-
-    # Tracked modifications
-    git diff --name-only HEAD -- '*.sv' '*.svh' '*.v' '*.vh' 2>/dev/null \
-        >> "$TRACK_FILE"
-
-    # Untracked additions (new files created by git apply)
-    git status --porcelain -- '*.sv' '*.svh' '*.v' '*.vh' 2>/dev/null \
-        | awk '/^\?\?/ {print $2}' \
-        >> "$TRACK_FILE"
-
-    # Deduplicate
-    if [ -f "$TRACK_FILE" ]; then
-        sort -u "$TRACK_FILE" -o "$TRACK_FILE"
-    fi
-
-    # Invalidate any previously-written verify markers — the patch introduces new
-    # unverified RTL, so the prior verify-done / verify-waiver no longer applies.
-    # rtl-verify-stop-gate.sh would otherwise allow exit based on stale markers.
-    rm -f .rat/state/rtl-verify-done .rat/state/rtl-verify-waiver
-    ```
+    ### Step 6b: Identify changes
+    Compare the patch to the frozen scope. Verify every changed module before acceptance.
 
     ### Step 7: Equivalence check
     ```
-    Task(subagent_type="rtl-agent-team:equivalence-checker",
+    adopt_role(role="equivalence-checker",
          description=f"Equivalence check iter {N}",
          prompt="Compare current RTL (with PPA patch applied) against snapshot "
                 "at iter-{N-1} (or HEAD~1 for iter-1). Use matching black boxes "
@@ -232,9 +178,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     On NOT_EQUIVALENT:
     ```bash
     git checkout -- "rtl/${PPA_TOP}" && git clean -fd -- "rtl/${PPA_TOP}"
-    # Then run the Rollback Cleanup Protocol (Step 3): clears rtl-modified-files.txt
-    # and removes .rat/state/ppa-loop-state.json.
-    rm -f .rat/state/rtl-modified-files.txt .rat/state/ppa-loop-state.json
+    # Preserve logs. End this failed iteration and restore only its patch.
     ```
     Write `reviews/ppa-opt/equiv-fail-iter-{N}.md`, halt.
 
@@ -249,9 +193,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     Non-zero exit:
     ```bash
     git checkout -- "rtl/${PPA_TOP}" && git clean -fd -- "rtl/${PPA_TOP}"
-    # Then run the Rollback Cleanup Protocol (Step 3): clears rtl-modified-files.txt
-    # and removes .rat/state/ppa-loop-state.json.
-    rm -f .rat/state/rtl-modified-files.txt .rat/state/ppa-loop-state.json
+    # Preserve logs. End this failed iteration and restore only its patch.
     ```
     Write `reviews/ppa-opt/smoke-fail-iter-{N}.md`, halt.
 
@@ -267,15 +209,13 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     # (This guard halts before Step 11, which is the only other verdict writer.)
     mkdir -p docs/ppa-opt/iter-{N}
     printf 'TIMING_REGRESSION\n' > docs/ppa-opt/iter-{N}/verdict.txt
-    # Then run the Rollback Cleanup Protocol (Step 3): clears rtl-modified-files.txt
-    # and removes .rat/state/ppa-loop-state.json.
-    rm -f .rat/state/rtl-modified-files.txt .rat/state/ppa-loop-state.json
+    # Preserve logs. End this failed iteration and restore only its patch.
     ```
     Write `reviews/ppa-opt/timing-regression-iter-{N}.md`, halt.
 
     ### Step 11: Delta computation & convergence verdict
     ```bash
-    python3 {plugin_root}/skills/rtl-ppa-optimize-dc/scripts/compute_delta.py \
+    python3 {rat_root}/skills/rtl-ppa-optimize-dc/scripts/compute_delta.py \
         docs/ppa-opt/iter-{N}/ppa-report.json \
         .rat/state/ppa-loop-state.json \
         requirements.json
@@ -283,19 +223,8 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     Output ∈ {CONTINUE, CONVERGED_STREAK, CONVERGED_TARGETS, EARLY_PLATEAU, MAX_CYCLES, TIMING_REGRESSION}.
     Write the verdict to `docs/ppa-opt/iter-{N}/verdict.txt`.
 
-    ### Step 11b: Rule 5 satisfaction marker (idempotent, always writes on convergence)
-
-    When the verdict is `CONVERGED_STREAK` or `CONVERGED_TARGETS`, write the Rule 5
-    verify-done marker. The write is idempotent — safe to run from both the skill
-    and the orchestrator without coordination.
-    ```bash
-    case "$VERDICT" in
-        CONVERGED_STREAK|CONVERGED_TARGETS)
-            mkdir -p .rat/state
-            printf 'ppa-opt-converge iter %s verdict %s\n' "$N" "$VERDICT" > .rat/state/rtl-verify-done
-            ;;
-    esac
-    ```
+    ### Step 11b: Check measured results
+    Run `python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --rtl` and stop on failure.
 
     ### Step 12: Append to convergence.csv
     ```bash
@@ -387,15 +316,14 @@ All overridable via `requirements.json["ppa_targets"]["convergence"]`.
 
 **State cleanup (all tiers).** Every terminal tier — plus the rollback halts
 (equivalence / smoke / timing FAIL) — removes `.rat/state/ppa-loop-state.json`
-so the project exits `ppa-loop` mode and `hooks/rtl-edit-tracker.sh` resumes
-normal verify-gate staleness tracking. This removal is performed by the
+after checking changed sources with scripts/verify_gate.py --rtl. This removal is performed by the
 skill/wrapper layer (`rtl-ppa-optimize-dc`, `rat-ultraloop-ppa`) and, on
 rollback, defensively by the orchestrator's Rollback Cleanup Protocol.
 
 **`ppa-opt-done` ownership.** `.rat/state/ppa-opt-done` is emitted ONLY by the
 auto-loop wrapper (`rat-ultraloop-ppa`) after the mandatory final full Phase 5
 regression on normal convergence. The one-shot `rtl-ppa-optimize-dc` does NOT
-emit `ppa-opt-done` (it writes only the Rule 5 `rtl-verify-done` marker). This
+emit `ppa-opt-done`. This
 keeps a terminated loop's state unambiguous: `ppa-loop-state.json` absent =
 loop finished; `ppa-opt-done` present = true convergence declared (triggers the
 Phase 6 cascade re-review).
@@ -459,10 +387,9 @@ the loop starting, the skill asserts a clean working tree.
 
 ## DC Tcl Fragment
 
-See `{plugin_root}/skills/ppa-optimizer-dc-policy/templates/dc-compile-ppa.tcl`
-(`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`).
+See `{rat_root}/skills/ppa-optimizer-dc-policy/templates/dc-compile-ppa.tcl`
 The PPA orchestrator composes a thin wrapper Tcl that performs DC
-setup/analyze/elaborate/link, `source`s this fragment (with `{plugin_root}`
+setup/analyze/elaborate/link, `source`s this fragment (with `{rat_root}`
 expanded to the absolute path, since `dc_shell` runs in the user project CWD),
 then runs it via `run_syn.sh --tool dc_shell --script <wrapper.tcl>` (the
 `--script` path bypasses run_syn.sh auto-generation). The
@@ -471,8 +398,7 @@ then runs it via `run_syn.sh --tool dc_shell --script <wrapper.tcl>` (the
 ## PPA Brief Scaffold
 
 When `requirements.json` is missing `ppa_targets`, the skill writes back the
-content of `{plugin_root}/skills/ppa-optimizer-dc-policy/templates/ppa-brief-scaffold.json`
-(`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`)
+content of `{rat_root}/skills/ppa-optimizer-dc-policy/templates/ppa-brief-scaffold.json`
 and halts with user prompt.
 
 ## Early-Plateau Escalation Report Template

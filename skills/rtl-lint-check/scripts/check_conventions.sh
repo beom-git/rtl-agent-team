@@ -45,13 +45,13 @@ check_file() {
   done < <(grep -nE '\b\w+_(i|o)\b\s*[,;)]' "$file" 2>/dev/null || true)
 
   # Rule 3: Clock naming — should be clk (single) or {domain}_clk (multiple)
-  # Note: bare 'clk' is VALID for single-domain designs per CLAUDE.md
+  # Note: bare 'clk' is VALID for single-domain designs per AGENTS.md
   while IFS=: read -r lineno content; do
     add_violation "$file" "$lineno" "CLOCK_NAME" "Use clk (single domain) or {domain}_clk format (e.g., sys_clk): $content"
   done < <(grep -nE '\b(clk_i|clk_o)\b\s*[,;)]' "$file" 2>/dev/null || true)
 
   # Rule 4: Reset naming — should be rst_n (single) or {domain}_rst_n (multiple)
-  # Note: bare 'rst_n' is VALID for single-domain designs per CLAUDE.md
+  # Note: bare 'rst_n' is VALID for single-domain designs per AGENTS.md
   while IFS=: read -r lineno content; do
     add_violation "$file" "$lineno" "RESET_NAME" "Use rst_n (single domain) or {domain}_rst_n format (e.g., sys_rst_n): $content"
   done < <(grep -nE '\b(rst_ni)\b\s*[,;)]' "$file" 2>/dev/null || true)

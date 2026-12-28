@@ -25,7 +25,7 @@ def main():
         if updated != original:
             changed.append(str(path.relative_to(ROOT)))
             if not args.check:
-                path.write_text(updated)
+                path.write_bytes(updated.encode('utf-8'))
     if args.check and changed:
         print('Policy drift: ' + ', '.join(changed))
         return 1

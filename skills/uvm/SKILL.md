@@ -1,7 +1,6 @@
 ---
 name: uvm
 description: "uvm project conventions (loaded by writer agents; do not invoke)."
-user-invocable: false
 ---
 
 <Purpose>

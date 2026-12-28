@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-cdc-verify
 description: "P5 CDC analysis: finds missing synchronizers and metastability risks, emits SDC constraints. Use for multi-clock designs or pre-synthesis CDC signoff."
-user-invocable: true
-argument-hint: "[top-module]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Perform static CDC analysis on RTL to identify missing synchronizers, metastability risks,
@@ -39,13 +36,13 @@ before they become intermittent silicon failures.
 RTL modules required with multiple clock domains:
 - `rtl/**/*.sv` files must exist with `{domain}_clk` signals
 
-If prerequisite is missing: WARNING — recommend running `/rtl-agent-team:rtl-p4-implement`.
+If prerequisite is missing: WARNING — recommend running `$rtl-p4-implement`.
 Proceed with available artifacts — orchestrator will adapt scope.
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p5s-cdc-orchestrator",
-     prompt="Execute CDC verification. User input: $ARGUMENTS")
+adopt_role(role="p5s-cdc-orchestrator",
+     prompt="Execute CDC verification. User input: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages clock domain identification, cross-domain analysis,

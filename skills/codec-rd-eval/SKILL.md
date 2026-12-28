@@ -1,7 +1,6 @@
 ---
 name: codec-rd-eval
 description: "Encoder RD evaluation of C ref model: BD-PSNR/BD-rate (VCEG-M33) across sequences/QPs — 'RD eval', 'BD-rate', codec algorithm quality comparison."
-user-invocable: true
 ---
 
 <Purpose>
@@ -17,7 +16,7 @@ This skill automates the full Rate-Distortion evaluation pipeline:
 
 **Scope: Encoder RD evaluation only.**
 This skill evaluates encoder quality metrics (BD-PSNR, BD-rate, optional SSIM/VMAF).
-For decoder conformance testing against JVET/JCTVC bitstreams, use `/rtl-agent-team:codec-conformance-eval`.
+For decoder conformance testing against JVET/JCTVC bitstreams, use `$codec-conformance-eval`.
 
 **Phase-agnostic**: While commonly used during rat-dse Step 3b, this skill can be invoked
 at any Phase where quantitative RD comparison of encoder configurations is needed —
@@ -48,9 +47,9 @@ precision impact), or standalone evaluation outside the pipeline.
 
 <Do_Not_Use_When>
 - No ref C model encoder exists yet (build ref model first via ref-model skill)
-- Comparing RTL vs C model output (use `/rtl-agent-team:rtl-model-consistency` instead)
-- Running decoder conformance tests against standard bitstreams (use `/rtl-agent-team:codec-conformance-eval`)
-- Running RTL-level conformance against reference decoder (use `/rtl-agent-team:rtl-conformance-test`)
+- Comparing RTL vs C model output (use `$rtl-model-consistency` instead)
+- Running decoder conformance tests against standard bitstreams (use `$codec-conformance-eval`)
+- Running RTL-level conformance against reference decoder (use `$rtl-conformance-test`)
 - Non-codec designs where RD metrics don't apply
 </Do_Not_Use_When>
 
@@ -80,7 +79,6 @@ selection) or manually set up evaluation infrastructure (time-consuming and erro
 - timeout_per_job is in seconds (default: 3600s = 1 hour per encoding job)
 - SSIM/VMAF are computed ONLY when explicitly requested via quality_metrics config
 - Dependencies: gcc (C11), Python 3.9+, numpy, hjson. Optional: ffmpeg (required for SSIM/VMAF computation when quality_metrics includes "ssim" or "vmaf"), boto3 (required only for aws-batch execution mode)
-- Self-test: `python3 {plugin_root}/skills/codec-rd-eval/scripts/bd_rate.py --test` runs built-in unit tests (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`)
 </Execution_Policy>
 
 <Steps>
@@ -95,22 +93,22 @@ selection) or manually set up evaluation infrastructure (time-consuming and erro
 
 2. **Encoder build** (build_encoder.sh)
    - For each unique encoder_src in configurations (anchor/test or candidates[]):
-     `bash {plugin_root}/skills/codec-rd-eval/scripts/build_encoder.sh <src> <binary> [extra_cflags]`
-   - Build flags: `gcc -std=c11 -O2 -Wall -Wextra -lm` (C11 standard per CLAUDE.md)
+     `bash {rat_root}/skills/codec-rd-eval/scripts/build_encoder.sh <src> <binary> [extra_cflags]`
+   - Build flags: `gcc -std=c11 -O2 -Wall -Wextra -lm` (C11 standard per AGENTS.md)
    - On build failure: capture stderr, report to user, STOP
 
 3. **Simulation execution** (run_eval.py)
    - Parse HJSON test configuration
    - Generate job matrix: (sequence x QP x config) combinations
    - Execute in configured mode:
-     - **local**: `python3 {plugin_root}/skills/codec-rd-eval/scripts/run_eval.py <config.hjson> --mode local`
-     - **aws-batch**: `python3 {plugin_root}/skills/codec-rd-eval/scripts/run_eval.py <config.hjson> --mode aws-batch`
+     - **local**: `python3 {rat_root}/skills/codec-rd-eval/scripts/run_eval.py <config.hjson> --mode local`
+     - **aws-batch**: `python3 {rat_root}/skills/codec-rd-eval/scripts/run_eval.py <config.hjson> --mode aws-batch`
    - Each job produces: bitrate_kbps, psnr_y/u/v/yuv (dB), encode_time_s
    - Optional: SSIM, VMAF (when quality_metrics includes them)
    - Results saved to: `.rat/scratch/rd-eval/results.json`
 
 4. **BD-PSNR/BD-rate calculation** (bd_rate.py)
-   - `python3 {plugin_root}/skills/codec-rd-eval/scripts/bd_rate.py .rat/scratch/rd-eval/results.json --output .rat/scratch/rd-eval/bd-metrics.json`
+   - `python3 {rat_root}/skills/codec-rd-eval/scripts/bd_rate.py .rat/scratch/rd-eval/results.json --output .rat/scratch/rd-eval/bd-metrics.json`
    - VCEG-M33 algorithm with N-point support:
      1. Transform rates to log10 domain
      2. Fit polynomial (degree = min(3, N-1)) — exact interpolation for 4 points, least-squares fitting for 5+
@@ -141,32 +139,32 @@ selection) or manually set up evaluation infrastructure (time-consuming and erro
 # ============================================================
 # Step 1: Prerequisite validation
 # ============================================================
-Glob("refc/*.c")                       # Verify encoder source exists
-Read("<test-config.hjson>")            # Read test configuration
-Bash("python3 -c 'import numpy; import hjson; print(\"OK\")'")  # Check dependencies
+find_files("refc/*.c")                       # Verify encoder source exists
+read_file("<test-config.hjson>")            # Read test configuration
+run_command("python3 -c 'import numpy; import hjson; print(\"OK\")'")  # Check dependencies
 
 # ============================================================
 # Step 2: Encoder build (for each unique encoder_src)
 # ============================================================
-Bash("bash {plugin_root}/skills/codec-rd-eval/scripts/build_encoder.sh refc .rat/scratch/rd-eval/anchor_encoder")
-Bash("bash {plugin_root}/skills/codec-rd-eval/scripts/build_encoder.sh refc .rat/scratch/rd-eval/test_encoder")
+run_command("bash {rat_root}/skills/codec-rd-eval/scripts/build_encoder.sh refc .rat/scratch/rd-eval/anchor_encoder")
+run_command("bash {rat_root}/skills/codec-rd-eval/scripts/build_encoder.sh refc .rat/scratch/rd-eval/test_encoder")
 
 # ============================================================
 # Step 3: Simulation execution (parallel)
 # ============================================================
-Bash("python3 {plugin_root}/skills/codec-rd-eval/scripts/run_eval.py <config.hjson> --mode local",
+run_command("python3 {rat_root}/skills/codec-rd-eval/scripts/run_eval.py <config.hjson> --mode local",
      timeout=600000)  # Up to 10 min for large evaluations
 
 # ============================================================
 # Step 4: BD metric calculation
 # ============================================================
-Bash("python3 {plugin_root}/skills/codec-rd-eval/scripts/bd_rate.py .rat/scratch/rd-eval/results.json --output .rat/scratch/rd-eval/bd-metrics.json")
+run_command("python3 {rat_root}/skills/codec-rd-eval/scripts/bd_rate.py .rat/scratch/rd-eval/results.json --output .rat/scratch/rd-eval/bd-metrics.json")
 
 # ============================================================
 # Step 5: Report generation
 # ============================================================
 # Read bd-metrics.json and generate markdown report
-Read(".rat/scratch/rd-eval/bd-metrics.json")
+read_file(".rat/scratch/rd-eval/bd-metrics.json")
 # Write report to configured output path
 ```
 </Tool_Usage>
@@ -175,7 +173,7 @@ Read(".rat/scratch/rd-eval/bd-metrics.json")
 **Example 1: Algorithm comparison during DSE**
 ```
 User: "Compare RD performance of 3 H.264 intra prediction algorithm candidates"
-→ Invoke /rtl-agent-team:codec-rd-eval
+→ Invoke $codec-rd-eval
 → Step 1: Verify refc/ exists, generate test-config.hjson (candidates[] mode)
 → Step 2: Build 3 encoders: SAD, Hadamard, SATD+RDOQ
 → Step 3: Simulate BasketballDrill, BQTerrace, RaceHorses × QP{22,27,32,37}
@@ -198,7 +196,7 @@ User: "Measure quality difference between 12-bit vs 16-bit internal paths includ
 ```
 User: "Run BD-rate comparison"
 → Step 1: refc/*.c not found
-→ "No ref C model encoder source found. Run /rtl-agent-team:ref-model first to generate the reference model."
+→ "No ref C model encoder source found. Run $ref-model first to generate the reference model."
 ```
 </Examples>
 

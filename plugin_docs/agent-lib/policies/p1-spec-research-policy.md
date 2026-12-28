@@ -118,7 +118,7 @@ comes from an independent census + mechanical diff:
    - `EXCLUDED_BY_SCOPE` — user-approved exclusion, ADR reference recorded
    - `MISSING` — no mapping and no approval
 
-3. **Gap escalation**: any MISSING feature → MUST ask user via AskUserQuestion:
+3. **Gap escalation**: any MISSING feature → MUST ask user via ask the user:
    - "Spec defines N features; requirements cover M. Omitting K features may reduce
      [quality metric]. Approve omission?"
    - Approved → status `EXCLUDED_BY_SCOPE` + ADR with rationale and impact estimate
@@ -149,7 +149,7 @@ comes from an independent census + mechanical diff:
 - Spec document not found → report to user, halt
 - Conflicting requirements between experts → flag conflict in domain-analysis.md, ask user
 - Open items remain after the one review → report them to the user with specific questions
-- Sub-domain expert returns [DOMAIN_UNCERTAINTY] → AskUserQuestion before proceeding
+- Sub-domain expert returns [DOMAIN_UNCERTAINTY] → ask the user before proceeding
 
 ## Confidence
 

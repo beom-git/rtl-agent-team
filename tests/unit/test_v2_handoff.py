@@ -11,7 +11,7 @@ import time
 
 import pytest
 
-from tests.conftest import REPO_ROOT, run_hook
+from tests.conftest import REPO_ROOT
 
 
 def script(name, *args, root=None):
@@ -25,8 +25,8 @@ def script(name, *args, root=None):
 ])
 def test_bundled_and_split_handoffs_require_current_point_evidence(tmp_path, agent, legacy_status):
     workflow = (REPO_ROOT / "agents" / (agent + ".md")).read_text().split("<!-- RAT_POLICIES_BEGIN")[0]
-    command, = [s for s in workflow.split("`") if s.startswith("python3 {plugin_root}/scripts/gates/phase_gate.py ")]
-    argv = [arg.replace("{plugin_root}", str(REPO_ROOT)).replace("<project>", str(tmp_path))
+    command, = [s for s in workflow.split("`") if s.startswith("python3 {rat_root}/scripts/gates/phase_gate.py ")]
+    argv = [arg.replace("{rat_root}", str(REPO_ROOT)).replace("<project>", str(tmp_path))
             for arg in shlex.split(command)]
     report = tmp_path / "reviews/phase-5-verify/final-compliance.md"
     report.parent.mkdir(parents=True)
@@ -148,49 +148,6 @@ def tracked_project(root):
     (root/'rtl/dut.sv').write_text('module dut; endmodule')
     (state/'rtl-modified-files.txt').write_text('rtl/dut.sv\n')
     return state
-
-
-def test_stop_budgets_do_not_cross_sessions(tmp_path):
-    state=tracked_project(tmp_path)
-    hook=REPO_ROOT/'hooks/rtl-verify-stop-gate.sh'
-    first={'cwd':str(tmp_path),'session_id':'session-A','prompt_id':'p','stop_hook_active':False}
-    assert run_hook(hook,first,env={'RAT_STOP_BLOCK_LIMIT':'1'}).get('decision')=='block'
-    continued={**first,'stop_hook_active':True}
-    assert run_hook(hook,continued,env={'RAT_STOP_BLOCK_LIMIT':'1'}).get('systemMessage')
-    second={**first,'session_id':'session-B'}
-    assert run_hook(hook,second,env={'RAT_STOP_BLOCK_LIMIT':'1'}).get('decision')=='block'
-    assert len(list(state.glob('stop-budget-verify-*.txt')))==2
-
-
-def test_linked_state_does_not_truncate_external_file(tmp_path):
-    root=tmp_path/'project';root.mkdir();state=tracked_project(root)
-    victim=tmp_path/'victim';victim.write_text('keep this')
-    (state/'stop-budget-verify.txt').symlink_to(victim)
-    run_hook(REPO_ROOT/'hooks/rtl-verify-stop-gate.sh',{'cwd':str(root)})
-    assert victim.read_text()=='keep this'
-
-
-def test_hook_owned_team_identity_ignores_authored_leader(tmp_path):
-    state=tracked_project(tmp_path)
-    config=state/'team-config.json'
-    config.write_text(json.dumps({'team_mode':True,'leader_session_id':'wrong-session'}))
-    payload={'cwd':str(tmp_path),'session_id':'real-leader','tool_input':{'file_path':str(config)}}
-    run_hook(REPO_ROOT/'hooks/rtl-team-owner.sh',payload)
-    assert json.loads((state/'team-owner.json').read_text())['session_id']=='real-leader'
-    result=run_hook(REPO_ROOT/'hooks/rtl-verify-stop-gate.sh',{'cwd':str(tmp_path),'session_id':'real-leader'})
-    assert result.get('decision')=='block'
-
-
-def test_user_decision_precedes_active_automatic_loop(tmp_path):
-    state=tracked_project(tmp_path)
-    (state/'rat-auto-design-state.json').write_text(json.dumps({'status':'in_progress',
-        'orchestration_control':{'needs_user_decision':True}}))
-    (state/'ultraloop-state.json').write_text(json.dumps({'mode':'ultraloop',
-        'last_cycle_timestamp':int(time.time()),'auto_continue_minutes':30}))
-    result=run_hook(REPO_ROOT/'hooks/stop-gate.sh',{'cwd':str(tmp_path)})
-    assert result.get('systemMessage')
-    assert 'needs your decision' in result['systemMessage']
-    assert result.get('decision')!='block'
 
 
 def test_unknown_readiness_scope_is_not_ready(tmp_path):

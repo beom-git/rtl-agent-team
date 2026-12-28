@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from tests.conftest import HOOKS_DIR, REPO_ROOT, run_hook
+from tests.conftest import REPO_ROOT, rtl_gate
 
 SPEC = importlib.util.spec_from_file_location("verify_evidence", REPO_ROOT / "scripts/verify_evidence.py")
 evidence = importlib.util.module_from_spec(SPEC)
@@ -64,13 +64,13 @@ def test_passing_runner_evidence_satisfies_gate_and_new_edit_invalidates_it(simu
     assert records[-1]["verdict"] == "PASS"
     track = state / "rtl-modified-files.txt"
     track.write_text(str(source) + "\n")
-    assert run_hook(HOOKS_DIR / "rtl-verify-stop-gate.sh", {"cwd": str(root)}) == {"continue": True}
+    assert rtl_gate(root)["verdict"] == "PASS"
     source.write_text("module dut; wire changed; endmodule\n")
     track.write_text(str(source) + "\n")
     (state / "rtl-verify-done").touch()
-    blocked = run_hook(HOOKS_DIR / "rtl-verify-stop-gate.sh", {"cwd": str(root)})
-    assert blocked["decision"] == "block"
-    assert "touched marker is insufficient" in blocked["reason"]
+    blocked = rtl_gate(root)
+    assert blocked["verdict"] == "FAIL"
+    assert "rtl/dut.sv" in blocked["checks"][0]["reason"]
 
 
 @pytest.mark.parametrize("output", ["FAIL", "simulation ended without a verdict"])
@@ -82,12 +82,11 @@ def test_failed_seed_requires_that_test_and_seed_to_pass(simulation, output):
     assert run("--seed", "2", "--sim-args", "+case=overflow", SIM_OUTPUT=output).returncode != 0
     assert run("--seed", "1", "--sim-args", "+case=overflow").returncode == 0
     assert run("--seed", "2", "--sim-args", "+case=smoke").returncode == 0
-    hook = HOOKS_DIR / "rtl-verify-stop-gate.sh"
-    blocked = run_hook(hook, {"cwd": str(root)})
-    assert blocked.get("decision") == "block"
-    assert "tb seed 2 +case=overflow" in blocked["reason"]
+    blocked = rtl_gate(root)
+    assert blocked["verdict"] == "FAIL"
+    assert "tb seed 2 +case=overflow" in blocked["checks"][0]["reason"]
     assert run("--seed", "2", "--sim-args", "+case=overflow").returncode == 0
-    assert run_hook(hook, {"cwd": str(root)}) == {"continue": True}
+    assert rtl_gate(root)["verdict"] == "PASS"
 
 
 def test_overlapping_pass_or_legacy_unknown_seed_cannot_resolve_a_failure(simulation):
@@ -138,7 +137,7 @@ def test_experiment_in_fresh_git_project_hides_outputs_and_preserves_evidence(si
         assert untracked.splitlines() == []
         return
     # The Git rule is scoped to generated results; unrelated project metadata remains visible.
-    run_hook(HOOKS_DIR / "rtl-audit-init.sh", {"cwd": str(root)})
+    assert (state / "verify-evidence.json").is_file()
     (state / "readme.md").write_text("User-authored state notes\n")
     untracked = subprocess.check_output(["git", "-c", f"core.excludesFile={os.devnull}", "ls-files",
                                          "--others", "--exclude-standard"], cwd=root, text=True)
@@ -167,7 +166,7 @@ def test_comment_edit_keeps_evidence_and_missing_paths_need_none(simulation):
     state = root / ".rat/state"
     source.write_text("// header comment\nmodule dut;   endmodule\n")
     (state / "rtl-modified-files.txt").write_text(f"{source}\nrtl/renamed_away.sv\n*.sv\n")
-    assert run_hook(HOOKS_DIR / "rtl-verify-stop-gate.sh", {"cwd": str(root)}) == {"continue": True}
+    assert rtl_gate(root)["verdict"] == "PASS"
 
 
 @pytest.mark.parametrize("relative,after,tracked", [
@@ -179,51 +178,36 @@ def test_tracker_records_behavioral_hdl_edits_only(tmp_project, relative, after,
     path = tmp_project / relative
     path.parent.mkdir()
     path.write_text("module a; // note\nendmodule\n")
-    for event in ("PreToolUse", "PostToolUse"):
-        if event == "PostToolUse":
-            path.write_text(after)
-        run_hook(HOOKS_DIR / "rtl-edit-tracker.sh", {
-            "hook_event_name": event, "tool_name": "Edit", "tool_use_id": "t1", "session_id": "s",
-            "cwd": str(tmp_project), "tool_input": {"file_path": str(path)}})
-    track = tmp_project / ".rat/state/rtl-modified-files.txt"
-    assert (track.is_file() and relative in track.read_text()) is tracked
+    subprocess.run([sys.executable, str(REPO_ROOT / "scripts/rtl_change_snapshot.py"),
+                    "--root", str(tmp_project)], check=True)
+    path.write_text(after)
+    assert (relative in rtl_gate(tmp_project)["checks"][0]["changed"]) is tracked
 
 
-def test_bash_comment_edit_uses_known_identity_and_unknown_counts_as_change(tmp_project):
-    seen, unseen = tmp_project / "rtl/seen.sv", tmp_project / "rtl/unseen.sv"
-    seen.parent.mkdir()
-    seen.write_text("module seen; // a\nendmodule\n")
-    unseen.write_text("module unseen; // a\nendmodule\n")
-    track = tmp_project / ".rat/state/rtl-modified-files.txt"
-
-    def tool(name, tool_id, edit, **tool_input):
-        for event in ("PreToolUse", "PostToolUse"):
-            if event == "PostToolUse":
-                edit()
-            run_hook(HOOKS_DIR / "rtl-edit-tracker.sh", {
-                "hook_event_name": event, "tool_name": name, "tool_use_id": tool_id, "session_id": "s",
-                "cwd": str(tmp_project), "tool_input": tool_input})
-
-    tool("Edit", "e1", lambda: seen.write_text("module seen; wire w; // a\nendmodule\n"), file_path=str(seen))
-    track.unlink()
-    tool("Bash", "b1", lambda: (seen.write_text("module seen; wire w; // b\nendmodule\n"),
-                                unseen.write_text("module unseen; // b\nendmodule\n")), command="sed -i")
-    assert track.read_text().split() == ["rtl/unseen.sv"]
+def test_snapshot_never_forgets_changes(tmp_project):
+    path = tmp_project / "a.sv"
+    path.write_text("module a; endmodule")
+    command = [sys.executable, str(REPO_ROOT / "scripts/rtl_change_snapshot.py"), "--root", str(tmp_project)]
+    subprocess.run(command, check=True)
+    path.write_text("module a; wire w; endmodule")
+    subprocess.run(command, check=True)
+    assert rtl_gate(tmp_project)["checks"][0]["changed"] == ["a.sv"]
 
 
-def test_unrunnable_verification_is_a_notice_not_a_block(tmp_project):
+def test_unrunnable_verification_blocks_completion(tmp_project):
     (tmp_project / "rtl").mkdir()
     (tmp_project / "rtl/a.sv").write_text("module a; endmodule\n")
     (tmp_project / ".rat/state/rtl-modified-files.txt").write_text("rtl/a.sv\n")
     names = ("iverilog", "verilator", "vcs", "xrun", "vsim")
-    bare = os.pathsep.join(d for d in os.environ["PATH"].split(os.pathsep)
-                           if not any(os.access(os.path.join(d, n), os.X_OK) for n in names))
+    import shutil
+    utilities = tmp_project / 'utilities'
+    utilities.mkdir()
+    for name in ('bash', 'sh', 'dirname', 'basename', 'python3', 'uname', 'awk', 'sed', 'grep',
+                 'tr', 'date', 'cat', 'mkdir', 'mktemp', 'pwd', 'rm', 'head', 'sort', 'cut', 'find'):
+        (utilities / name).symlink_to(shutil.which(name))
+    bare = str(utilities)
     env = {name: value for name, value in os.environ.items() if name != "SIM"}
-    result = subprocess.run(["sh", str(HOOKS_DIR / "rtl-verify-stop-gate.sh")], input=json.dumps({"cwd": str(tmp_project)}),
-                            env={**env, "PATH": bare}, capture_output=True, text=True)
-    output = json.loads(result.stdout)
-    assert "decision" not in output
-    assert "rat-setup" in output["systemMessage"]
+    assert rtl_gate(tmp_project)["verdict"] == "FAIL"
     run_sim = subprocess.run(["bash", str(REPO_ROOT / "scripts/run_sim.sh"), "--top", "a", "rtl/a.sv"], cwd=tmp_project,
                              env={**env, "PATH": bare}, capture_output=True, text=True)
     assert run_sim.returncode == 2 and "no simulator" in run_sim.stderr
@@ -281,7 +265,7 @@ def test_failed_named_comparison_never_verifies_an_rtl_edit(simulation, legacy):
         record.pop("check_points_classified")
         index.write_text(json.dumps(data))
     (state / "rtl-modified-files.txt").write_text(str(source) + "\n")
-    assert run_hook(HOOKS_DIR / "rtl-verify-stop-gate.sh", {"cwd": str(root)})["decision"] == "block"
+    assert rtl_gate(root)["verdict"] == "FAIL"
 
 
 @pytest.mark.parametrize("inputs", [[], ["golden.txt"]])

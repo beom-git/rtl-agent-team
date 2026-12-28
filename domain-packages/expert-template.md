@@ -8,7 +8,7 @@ by RTL design pipeline orchestrators.
 | Location | Discovery | Manifest Required |
 |----------|-----------|-------------------|
 | `domain-packages/{domain}/experts/*.md` | Via manifest.json `agents` array | Yes |
-| `.claude/domain-experts/*.md` | Auto-discovered by Glob | No (frontmatter only) |
+| `.rat/domain-experts/*.md` | Auto-discovered by Glob | No (frontmatter only) |
 
 ## Template
 
@@ -86,8 +86,8 @@ Add to `domain-packages/{domain}/manifest.json` → `agents` array:
 
 | Value | Meaning | Spawn Method |
 |-------|---------|-------------|
-| `"plugin"` | Agent registered in plugin `agents/` dir | `Task(subagent_type="rtl-agent-team:{id}")` |
-| `"local"` | Expert `.md` file in domain-package or project | `Task(subagent_type="rtl-agent-team:domain-expert", prompt=content)` |
+| `"plugin"` | Agent registered in plugin `agents/` dir | `adopt_role(role="{id}")` |
+| `"local"` | Expert `.md` file in domain-package or project | `adopt_role(role="domain-expert", prompt=content)` |
 
 ## Phase Intensity Values
 
@@ -105,4 +105,4 @@ Add to `domain-packages/{domain}/manifest.json` → `agents` array:
 - Include specific `triggers` that match design vocabulary
 - Reference knowledge files for grounded analysis
 - Specify `read_only: true` — experts should advise, not implement
-- Test your expert by running: `Task(subagent_type="rtl-agent-team:domain-expert", prompt="<expert-definition>{content}</expert-definition><task>Describe your expertise and constraints.</task>")`
+- Test your expert by running: `adopt_role(role="domain-expert", prompt="<expert-definition>{content}</expert-definition><task>Describe your expertise and constraints.</task>")`

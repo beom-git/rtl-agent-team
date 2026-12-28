@@ -12,7 +12,7 @@ A clear description of the bug.
 
 ## Steps to Reproduce
 
-1. Run `/rtl-agent-team:...`
+1. Run `$rat-doctor`
 2. ...
 3. See error
 
@@ -26,10 +26,10 @@ What actually happened. Include error messages if any.
 
 ## Environment
 
-- Claude Code version: 
-- Plugin version: 
-- OS: 
-- EDA tools involved (if applicable): 
+- Codex version:
+- Framework version:
+- OS:
+- EDA tools involved (if applicable):
 
 ## Additional Context
 

@@ -20,11 +20,10 @@ map_set() { printf -v "_RAT_MAP_${1}__${2//\//__}" '%s' "$3"; }
 map_get() { local _rat_name="_RAT_MAP_${1}__${2//\//__}"; printf '%s' "${!_rat_name:-${3:-}}"; }
 
 CONFIG_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$CONFIG_SCRIPT_DIR/../../../hooks/lib/python-util.sh"
+source "$CONFIG_SCRIPT_DIR/../../../scripts/lib/python-util.sh"
 RAT_PYTHON=$(rat_select_python)
 export RAT_PYTHON
-# Claude Code's plugin data folder: hooks get CLAUDE_PLUGIN_DATA, Bash gets RAT_DATA_DIR.
-DATA_DIR="${RAT_DATA_DIR:-${CLAUDE_PLUGIN_DATA:-}}"
+DATA_DIR="${RAT_DATA_DIR:-$HOME/.local/share/rtl-agent-team}"
 ENV_CONFIG="${DATA_DIR:+$DATA_DIR/env-config.json}"
 
 PROJECT_ROOT="${1:-.}"
@@ -389,7 +388,7 @@ $(category_json coverage urg imc vcover),
 $(category_json sta pt_shell),
 $(category_json power pwr_shell joules voltus powerpro)
   },
-  "review": {"codex_cross_review": false},
+  "review": {"self_review": true},
   "preferences": {
     "_comment": "Preferred tool per category. Auto-set to first detected (commercial priority). User-overridable.",
     "simulator": $(json_quote "$PREF_SIM"),

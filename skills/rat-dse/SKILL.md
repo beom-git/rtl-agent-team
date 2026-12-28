@@ -1,12 +1,9 @@
 ---
 name: rat-dse
 description: "Explore algorithms and architecture through Phase 3 (μArch + BFM). Use for DSE, architecture trade-offs, or comparing design trials."
-user-invocable: true
-argument-hint: "[spec-file or project-description]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob, AskUserQuestion
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 ## Run or resume a trial
 
@@ -15,13 +12,13 @@ phase gates, and one self-critique. Return its artifacts, observed verdicts and
 open findings. A completed trial ends here.
 
 Resolve the effective P1–P3 Codex review scope in the original project
-using `{plugin_root}/runtime/phase-dispatch.md`. Pass only the per-phase
+using `{rat_root}/runtime/phase-dispatch.md`. Pass only the per-phase
 decisions as `review_scope`, including on resume and on an isolated trial.
 Keep the project's local configuration in the original project.
 
 ```python
-Task(subagent_type="rtl-agent-team:dse-orchestrator",
-     prompt="PROJECT_ROOT=<absolute project root>\nRun or resume the DSE trial for $ARGUMENTS. Review scope: {review_scope}.")
+adopt_role(role="dse-orchestrator",
+     prompt="PROJECT_ROOT=<absolute project root>\nRun or resume the DSE trial for <user request>. Review scope: {review_scope}.")
 ```
 
 ## Compare a requested alternative
@@ -38,18 +35,18 @@ to explore. Keep the current result available throughout the comparison.
    worktree. Retain both roots and the trial branch for comparison.
 
    ```python
-   Task(subagent_type="rtl-agent-team:dse-orchestrator",
+   adopt_role(role="dse-orchestrator",
         prompt=f"PROJECT_ROOT={trial_path}\nNew trial {number} at {baseline_commit}. "
                f"Explore {change}. Review scope: {review_scope}.")
    ```
 
 3. Compare each trial's P3 artifacts against its own P1/P2 iron requirements.
    Use its independent compliance report if the checked artifacts still match.
-   For missing or stale evidence, invoke `rtl-agent-team:compliance-checker`
+   For missing or stale evidence, invoke `compliance-checker`
    with absolute paths under that trial's root for upstream iron, P3 iron,
    traceability, clock-domain map and protocol assignments. Write its report
    under the same root. Keep the two reports distinguishable.
-4. Have `rtl-agent-team:rtl-architect` compare the requested trade-off, measured
+4. Have `rtl-architect` compare the requested trade-off, measured
    results, compliance verdicts, remaining ambiguities and HIGH findings. Record
    the comparison in `.rat/scratch/trial-comparison.md`. Ask which result to keep.
 5. If the alternative is selected, commit its tracked trial changes and merge

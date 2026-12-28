@@ -1,12 +1,9 @@
 ---
 name: ref-model
 description: "Builds Phase 2 golden C reference model with bitexact conformance and bandwidth estimation. Use for 'build reference model', 'C ref model', 'golden model'."
-user-invocable: true
-argument-hint: "[algorithm-name | --update]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Build a golden C functional reference model (Phase 2) that validates algorithm correctness and estimates external memory bandwidth. Outputs: `refc/*.c`, `refc/include/*.h`, `conformance_report.json`, `bandwidth_report.json`, and `reviews/phase-2-architecture/ref-model-feature-coverage.md`.
@@ -60,8 +57,7 @@ If missing: WARNING — proceed with available artifacts; feature coverage step 
 3. Build: `cd refc && make build` (must compile with `-Wall -Wextra -Werror`).
 4. Test: `cd refc && make test` — bitexact comparison against JM/HM; fix mismatches and iterate.
    For a single build+run cycle with a machine-readable result, use
-   `python3 {plugin_root}/skills/ref-model/scripts/run_ref_model.py --refc-dir refc --report refc_run_report.json`
-   (`{plugin_root}` resolved from `.rat/state/spawn-context.json`) — exit 0 = model ran clean, 1 = build/run failure (report written), 2 = environment error.
+   `python3 {rat_root}/skills/ref-model/scripts/run_ref_model.py --refc-dir refc --report refc_run_report.json`
 5. Bandwidth: `cd refc && make bandwidth` — captures `ext_mem_stats_t`; write `bandwidth_report.json`.
 6. Feature coverage: read `iron-requirements.json`, map every `REQ-F-*` to a real code path (structural check — not just bitexact coverage); save `reviews/phase-2-architecture/ref-model-feature-coverage.md`. Escalate any unmapped feature to the user before proceeding.
 7. Spawn `ref-model-reviewer` for algorithm fidelity, numeric precision, and UB/memory-safety review.
@@ -73,16 +69,16 @@ Apply steps 1-9 to every algorithm unit requested — do not stop after the firs
 
 <Tool_Usage>
 ```
-Task(subagent_type="rtl-agent-team:vcodec-syntax-entropy-expert",
+adopt_role(role="vcodec-syntax-entropy-expert",
      prompt="Provide algorithm pseudocode and edge case table for CABAC entropy coding per H.264 spec §9.3.")
 
-Task(subagent_type="rtl-agent-team:ref-model-dev",
+adopt_role(role="ref-model-dev",
      prompt="Implement C functional reference model at refc/. Must be bitexact vs JM. "
             "No clock/reset — pure functional. I/O as function args. Internal memory as arrays/struct. "
             "External memory via ext_mem_read/write. PARALLEL_LANES parameterizable. "
             "C11, DPI-C compatible (no C++ features). Use templates/ scaffolding.")
 
-Task(subagent_type="rtl-agent-team:ref-model-reviewer",
+adopt_role(role="ref-model-reviewer",
      prompt="Review refc/ model quality. Check algorithm fidelity, fixed-point/bit-width correctness, "
             "build warnings, UB risks, and I/O format compatibility. "
             "Save report to reviews/phase-2-architecture/ref-model-review.md with PASS/FAIL verdict.")

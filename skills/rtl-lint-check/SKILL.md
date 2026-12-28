@@ -1,7 +1,6 @@
 ---
 name: rtl-lint-check
 description: "Run the configured RTL linter and report findings. Use for 'run lint', pre-commit checks, or phase verification. No automatic fixes."
-user-invocable: true
 ---
 
 Lint the requested RTL scope with `preferences.lint` from rat_config.json, unless

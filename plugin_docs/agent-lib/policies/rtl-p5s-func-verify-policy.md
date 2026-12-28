@@ -70,16 +70,15 @@ genhtml sim/coverage/merged.info -o sim/coverage/html/ --title "Regression Cover
 ## Regression Scripts
 
 ```bash
-# Automated multi-seed regression ({plugin_root} = plugin root resolved from .rat/state/spawn-context.json)
-bash {plugin_root}/skills/rtl-p5s-func-verify/scripts/run_regression.sh \
+bash {rat_root}/skills/rtl-p5s-func-verify/scripts/run_regression.sh \
   --mode local --seeds "1 42 123 1337 65536" --sim auto
 
 # Optional override when user explicitly asks
-bash {plugin_root}/skills/rtl-p5s-func-verify/scripts/run_regression.sh \
+bash {rat_root}/skills/rtl-p5s-func-verify/scripts/run_regression.sh \
   --mode local --parallel "$(($(nproc)-2))" --seeds "1 42 123 1337 65536" --sim auto
 
 # Coverage merge
-bash {plugin_root}/skills/rtl-p5s-func-verify/scripts/merge_coverage.sh \
+bash {rat_root}/skills/rtl-p5s-func-verify/scripts/merge_coverage.sh \
   --format verilator --output sim/coverage/merged.info
 ```
 
@@ -153,7 +152,7 @@ Verdict rules (Tier 3 module-level, aligns with Stage 1 2-tier model):
 - **TestFactory**: Parameterized test generation
   - Example: `TestFactory(run_test).add_option("width", [8,16,32]).generate_tests()`
 
-See `{plugin_root}/skills/rtl-p5s-func-verify/references/cocotb-ecosystem.md` for complete API reference.
+See `{rat_root}/skills/rtl-p5s-func-verify/references/cocotb-ecosystem.md` for complete API reference.
 
 ## Tier 2 Baseline Utilization
 
@@ -185,7 +184,7 @@ enabling prioritized debugging and requirement-level risk assessment.
 
 ## Escalation & Stop Conditions
 
-- cocotb not installed → halt and route setup through `/rtl-agent-team:rat-setup`
+- cocotb not installed → halt and route setup through `$rat-setup`
 - Failure persists after 2 RTL fix rounds → escalate to rtl-architect with waveform analysis
 - Coverage below 80% after full regression → invoke rtl-p5s-coverage-analyze skill
 - cocotb signal name mismatch error → testbench-dev must fix to use `i_`/`o_` convention

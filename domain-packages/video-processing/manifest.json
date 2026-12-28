@@ -51,7 +51,7 @@
     {
       "id": "vproc-color-format-expert",
       "source": "plugin",
-      "plugin_id": "rtl-agent-team:vproc-color-format-expert",
+      "plugin_id": "vproc-color-format-expert",
       "file": "agents/vproc-color-format-expert.md",
       "role": "Color format conversion — RGB/YUV/Bayer, BT.601/709/2020, chroma subsampling, bit-depth conversion (8/10/12-bit)",
       "phase_intensity": {
@@ -84,7 +84,7 @@
     {
       "id": "vproc-denoise-expert",
       "source": "plugin",
-      "plugin_id": "rtl-agent-team:vproc-denoise-expert",
+      "plugin_id": "vproc-denoise-expert",
       "file": "agents/vproc-denoise-expert.md",
       "role": "Video denoising — spatial NR (bilateral, NLM), temporal NR (3DNR, motion-adaptive), noise modeling, filter HW implementation",
       "phase_intensity": {
@@ -113,7 +113,7 @@
     {
       "id": "vproc-image-processing-expert",
       "source": "plugin",
-      "plugin_id": "rtl-agent-team:vproc-image-processing-expert",
+      "plugin_id": "vproc-image-processing-expert",
       "file": "agents/vproc-image-processing-expert.md",
       "role": "Image/video signal processing — HDR tone mapping (PQ/HLG), gamma correction, scaling/resampling, edge enhancement, ISP pipeline architecture",
       "phase_intensity": {

@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-uvm-verify
 description: "P5 UVM verification on commercial simulators (VCS/Questa/Xcelium). Use when UVM methodology or constrained-random sequences/scoreboards are mandated."
-user-invocable: true
-argument-hint: "[module-name]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run a UVM-based verification environment on the target RTL using a commercial simulator
@@ -42,12 +39,12 @@ Commercial simulator required:
 - One of VCS, Questa (vsim), or Xcelium (xrun) must be available
 
 If prerequisite is missing: WARNING — commercial simulator not found.
-Use `/rtl-agent-team:rtl-p5s-func-verify` (cocotb/Verilator) instead.
+Use `$rtl-p5s-func-verify` (cocotb/Verilator) instead.
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p5s-uvm-orchestrator",
-     prompt="Execute UVM verification. User input: $ARGUMENTS")
+adopt_role(role="p5s-uvm-orchestrator",
+     prompt="Execute UVM verification. User input: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages simulator availability checking, UVM environment

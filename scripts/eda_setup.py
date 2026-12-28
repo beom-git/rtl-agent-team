@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rat-version: 1.0.0
+# rat-version: 1.0.1
 """Discover an EDA site, probe selected tools, and apply a reusable site profile."""
 from __future__ import annotations
 
@@ -294,8 +294,7 @@ def read_json(path):
 
 
 def user_configuration(root):
-    # Claude Code's plugin data folder: hooks get CLAUDE_PLUGIN_DATA, Bash gets RAT_DATA_DIR.
-    folder = os.environ.get("RAT_DATA_DIR") or os.environ.get("CLAUDE_PLUGIN_DATA")
+    folder = os.environ.get("RAT_DATA_DIR") or str(Path.home() / ".local/share/rtl-agent-team")
     if not folder:
         return {}
     data = Path(folder)
@@ -319,7 +318,7 @@ def user_configuration(root):
 def write_json(path, value):
     path = Path(path).absolute()
     plugin_root = Path(__file__).resolve().parents[1]
-    if (plugin_root / ".claude-plugin/plugin.json").is_file() and path.resolve().is_relative_to(plugin_root):
+    if (plugin_root / "phase-registry.json").is_file() and path.resolve().is_relative_to(plugin_root):
         raise ValueError("private site data must be stored outside the plugin repository; use the per-user data directory")
     if any(parent.is_symlink() for parent in (path, *path.parents)):
         raise ValueError("refusing a symlinked configuration destination")

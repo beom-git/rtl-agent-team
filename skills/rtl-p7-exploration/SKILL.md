@@ -1,12 +1,9 @@
 ---
 name: rtl-p7-exploration
 description: "Phase 7: free exploration of algorithm alternatives and optimization experiments, exempt from pipeline rules. Triggers: 'explore', 'Phase 7'."
-user-invocable: true
-argument-hint: "[exploration topic]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Execute Phase 7 free exploration. Investigates algorithm alternatives, optimization
@@ -35,8 +32,8 @@ Phase 7 is **exempt from pipeline rules** (Rule 9) — free exploration allowed.
 Assign each EDA experiment its own `RAT_EXPERIMENT_ID` as described in
 [`runtime/eda-runner-contract.md`](../../runtime/eda-runner-contract.md#results).
 
-Task(subagent_type="rtl-agent-team:p7-exploration-orchestrator",
-     prompt="Execute Phase 7 exploration. User input: $ARGUMENTS")
+adopt_role(role="p7-exploration-orchestrator",
+     prompt="Execute Phase 7 exploration. User input: <user request>")
 
 Do not perform any work directly.
 The orchestrator manages guard rails, exploration agent dispatch,

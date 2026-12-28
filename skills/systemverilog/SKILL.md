@@ -1,7 +1,6 @@
 ---
 name: systemverilog
 description: "Project conventions for agents writing SystemVerilog RTL and verification code."
-user-invocable: false
 ---
 
 ## Project conventions

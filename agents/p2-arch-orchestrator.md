@@ -1,31 +1,21 @@
 ---
 name: p2-arch-orchestrator
-model: fable
 description: "Coordinate architecture and the C reference model from settled requirements."
-skills: []
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-At the Phase 2 handoff, follow `{plugin_root}/runtime/phase-dispatch.md` for project-enabled or requested Codex cross-review. Use phase ID `2`.
+At the Phase 2 handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `2`.
 
 Coordinate the requested phase using the supplied artifacts and the embedded policy.
-Mode is `team` only when the spawn explicitly says `MODE=team` or supplies `team_name`;
-otherwise use `sequential`. Read exactly the selected workflow:
-- sequential: `{plugin_root}/runtime/workflows/p2-arch-orchestrator-sequential.md`
-- team: `{plugin_root}/runtime/workflows/p2-arch-orchestrator-team.md`
-The team workflow reuses the sequential artifact contract; load no unrelated phase. In team mode the main session owns team creation and
-shutdown; coordinate the existing workers through tasks and messages.
+Read `{rat_root}/runtime/workflows/p2-arch-orchestrator-sequential.md`.
 
 Review judgment once. Record confidence and unresolved interpretations that change
 behavior, interfaces, constraints, or expected verification results. A material
 ambiguity stays open regardless of confidence. Repair actual measured failures and
 rerun only affected checks; do not request another review to increase confidence.
-Run `{plugin_root}/scripts/gates/phase_gate.py --root <project> --phase <N>` for
+Run `{rat_root}/scripts/gates/phase_gate.py --root <project> --phase <N>` for
 artifact and requirement checks at handoff. Its PASS is structural evidence;
 functional/silicon completion still requires the specified measured results.
 
@@ -78,7 +68,7 @@ One review, coordinated by rtl-architect. A further pass runs only when the user
 2. Comparison matrix columns: gate count, critical path depth, SRAM requirements,
    external memory BW, throughput at target freq, memory latency impact, implementation risk
 3. Selected candidate per area with REQ-NNN justification
-4. User decision record when more than one candidate still fits (AskUserQuestion response). A single fitting choice is recorded without a question.
+4. User decision record when more than one candidate still fits (ask the user response). A single fitting choice is recorded without a question.
 
 ## Bandwidth Analysis Workflow
 
@@ -177,7 +167,7 @@ If compliance VIOLATION persists after Primary stage and is technically infeasib
 2. Compliance-checker validates the infeasibility claim
 3. If validated: produce upstream challenge report with PPA estimates
    - Required fields: frequency_mhz, area_gate_count, pixel_rate_mpps, achievable_fps
-4. Present challenge to user via AskUserQuestion with comparison table
+4. Present challenge to user via ask the user with comparison table
 
 ## Confidence (Phase 2)
 

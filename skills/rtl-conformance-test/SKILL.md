@@ -1,12 +1,9 @@
 ---
 name: rtl-conformance-test
 description: "Final codec standards compliance gate: bitexact RTL bitstream check against JM/HM reference. Triggers: 'conformance test', 'H.264/H.265 conformance'."
-user-invocable: true
-argument-hint: "[--standard H.264|H.265] [--vectors path/to/vectors/]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Verify that RTL-encoded or decoded bitstreams match JM (H.264) or HM (H.265) reference output with 100% bitexact accuracy. This is the final standards compliance gate before tape-out sign-off. Outputs: `sim/conformance/results.json` with per-vector PASS/FAIL and divergence details.
@@ -55,7 +52,6 @@ If missing: WARNING — halt and instruct user to resolve the missing prerequisi
 1. Spawn `vcodec-syntax-entropy-expert` to select the applicable conformance test vectors (JVT suite or project-specific) for the target standard and profile/level.
 2. Spawn `video-processing-expert` to validate vector coverage against requirements.
 3. Spawn `eda-runner` to simulate each vector via Bash CLI; capture RTL output bitstream per vector. Testbench must use `i_`/`o_` port prefixes and `{domain}_clk`/`{domain}_rst_n` naming.
-4. For each vector, run `python3 {plugin_root}/skills/rtl-conformance-test/scripts/conformance_compare.py rtl_output.bin ref_output.bin` (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`) (or `cmp -l`); record PASS/FAIL with divergence byte, expected/actual hex on FAIL.
 5. Spawn `func-verifier` to validate `sim/conformance/results.json` completeness — all vectors present, all have status, FAILs have byte offsets.
 6. Write `sim/conformance/results.json` with JM/HM version, standard, profile/level, and per-vector entries.
 7. For decoder designs, also run block-level conformance at each pipeline stage (CABAC, inverse TQ, prediction, reconstruction, deblocking, SAO) using C reference model output as oracle.
@@ -65,11 +61,11 @@ Apply steps 1-7 to every requested vector suite — do not stop after the first.
 
 <Tool_Usage>
 ```
-Task(subagent_type="rtl-agent-team:vcodec-syntax-entropy-expert",
+adopt_role(role="vcodec-syntax-entropy-expert",
      prompt="Select H.264 conformance test vectors applicable to CABAC encoder. "
             "List vector files and JM version to use.")
 
-Task(subagent_type="rtl-agent-team:eda-runner",
+adopt_role(role="eda-runner",
      prompt="Run RTL conformance simulation via Bash CLI for each vector in "
             "sim/conformance/vectors/. Compile and run: "
             "scripts/run_sim.sh --sim iverilog --top tb_cabac_conformance "
@@ -79,7 +75,7 @@ Task(subagent_type="rtl-agent-team:eda-runner",
             "cmp -l sim/conformance/rtl_output.bin sim/conformance/ref/jm_output.bin. "
             "Report PASS/FAIL per vector with divergence byte offset.")
 
-Task(subagent_type="rtl-agent-team:func-verifier",
+adopt_role(role="func-verifier",
      prompt="Validate sim/conformance/results.json: verify all vectors ran, all have status, "
             "every FAIL has divergence_byte and expected_hex/actual_hex fields.")
 ```

@@ -1,0 +1,3 @@
+name = "design-note-writer"
+description = "Comprehensive design documentation writer. Produces reviews/phase-6-review/design-note.md with module descriptions, ARM-style figures, and a system overview."
+developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/design-note-writer.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."

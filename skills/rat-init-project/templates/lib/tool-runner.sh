@@ -44,7 +44,7 @@ case "$_TOOL_RUNNER_LIBRARY_DIR" in
 esac
 
 _TOOL_RUNNER_PY_SELECT="$_TOOL_RUNNER_LIBRARY_DIR/python-util.sh"
-[[ -f "$_TOOL_RUNNER_PY_SELECT" ]] || _TOOL_RUNNER_PY_SELECT="${_TOOL_RUNNER_BUNDLED_ROOT:-}/hooks/lib/python-util.sh"
+[[ -f "$_TOOL_RUNNER_PY_SELECT" ]] || _TOOL_RUNNER_PY_SELECT="${_TOOL_RUNNER_BUNDLED_ROOT:-}/scripts/lib/python-util.sh"
 if [[ -f "$_TOOL_RUNNER_PY_SELECT" ]]; then
   source "$_TOOL_RUNNER_PY_SELECT"
   _TOOL_RUNNER_PYTHON=$(rat_select_python) || return $?
@@ -227,13 +227,13 @@ run_tool() {
   # Docker fallback
   if ! command -v docker >/dev/null 2>&1; then
     echo "ERROR: '$tool' not found locally and Docker is not installed." >&2
-    echo "Build: docker build -t $RTL_EDA_IMAGE \"\${CLAUDE_PLUGIN_ROOT}/docker/\"" >&2
+    echo "Build: docker build -t $RTL_EDA_IMAGE \"\${RAT_ROOT}/docker/\"" >&2
     return 127
   fi
 
   if ! _tool_runner_has_image; then
     echo "ERROR: '$tool' not found locally and Docker image '$RTL_EDA_IMAGE' not built." >&2
-    echo "Build: docker build -t $RTL_EDA_IMAGE \"\${CLAUDE_PLUGIN_ROOT}/docker/\"" >&2
+    echo "Build: docker build -t $RTL_EDA_IMAGE \"\${RAT_ROOT}/docker/\"" >&2
     return 127
   fi
 
@@ -360,7 +360,7 @@ get_formal_tier() {
   fi
 }
 
-# rat-version: 1.0.1
+# rat-version: 1.0.2
 
 
 rat_capture_path() {

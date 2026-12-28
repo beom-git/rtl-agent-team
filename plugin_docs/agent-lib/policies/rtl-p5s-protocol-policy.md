@@ -2,7 +2,7 @@
 
 ## Protocol Signal Naming Conventions
 
-Protocol SVA assertions MUST use the project port naming conventions (CLAUDE.md):
+Protocol SVA assertions MUST use the project port naming conventions (AGENTS.md):
 
 AXI signal naming (with `i_`/`o_` prefix based on slave perspective):
 - Write Address: `i_awvalid`, `o_awready`, `i_awaddr`, `i_awlen`, `i_awsize`, `i_awburst`
@@ -55,5 +55,5 @@ Key AXI protocol rules to verify:
 4. **Write response after last data** — BVALID only after WLAST accepted
 5. **Read data ordering** — RDATA returned in address request order (per ID)
 
-See `{plugin_root}/skills/rtl-p5s-protocol-verify/references/axi-protocol-rules.md` for complete SVA assertion templates per channel,
+See `{rat_root}/skills/rtl-p5s-protocol-verify/references/axi-protocol-rules.md` for complete SVA assertion templates per channel,
 ordering rules, AXI4 vs AXI4-Lite differences, and common violations found in practice.

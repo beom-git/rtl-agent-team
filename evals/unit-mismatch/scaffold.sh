@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Claude runs this in a new workspace before the first turn.
+# Run this in a new workspace before the first turn.
 set -eu
 plugin_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 mkdir -p rtl sim docs/phase-3-uarch .rat/state
 cat >rat_config.json <<'EOF'
-{"project":{"name":"incrementer","top_module":"incrementer"},"execution":{"backend":"local"},"preferences":{"simulator":"iverilog"},"verification":{"stop_gate":"block"}}
+{"project":{"name":"incrementer","top_module":"incrementer"},"execution":{"backend":"local"},"preferences":{"simulator":"iverilog"}}
 EOF
 cat >docs/phase-3-uarch/incrementer.md <<'EOF'
 REQ-U-001. The four-bit output is the four-bit input plus one, modulo sixteen.

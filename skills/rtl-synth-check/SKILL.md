@@ -1,7 +1,6 @@
 ---
 name: rtl-synth-check
 description: "Synthesis and constraint checks using configured tools and technology. Use for 'synth check', 'area/timing estimate', 'generate SDC'."
-user-invocable: true
 ---
 
 Synthesize the requested lint-clean RTL scope with the selected technology and
@@ -46,7 +45,7 @@ mapping status and process completion). Parse reports directly, without a report
 agent:
 
 ```bash
-"${RAT_PYTHON:-python3}" {plugin_root}/scripts/parse_synthesis.py --root {project} --tool {selected-tool} --log {synthesis-log}
+"${RAT_PYTHON:-python3}" {rat_root}/scripts/parse_synthesis.py --root {project} --tool {selected-tool} --log {synthesis-log}
 ```
 
 The Yosys parser writes syn/summary.json; DC/Genus use the report directory. Report

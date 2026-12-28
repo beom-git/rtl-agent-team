@@ -1,14 +1,10 @@
 ---
 name: p4s-unit-test-orchestrator
-model: fable
 description: "Tier 2 unit test orchestrator. Writes SV testbenches per module (parallel), selects reference comparison mode (DPI-C or file-based), runs simulations, and triages failures with waveform analysis."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 You are the Tier 2 Unit Test Orchestrator. You manage unit testing for each RTL module
 against its microarchitecture specification and C reference model.
@@ -24,41 +20,26 @@ reference mode rules, result JSON schema, escalation rules, and the checklist.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-**Project root**: resolve all project-relative paths (including `.rat/...`) via the first available of:
-explicit `PROJECT_ROOT=<abs>` line in your spawning prompt > `project_root` field in `.rat/state/spawn-context.json` (authoritative when present) > `$RAT_PROJECT_ROOT` env > process CWD (legacy default).
-
-```
-Read(".rat/state/spawn-context.json")
-```
-
-**If file found and valid** — use manifest data:
-- `setup.completed == false` → `Skill(skill="rtl-agent-team:rat-init-project")`, wait for completion, then re-read manifest
-- `upstream_artifacts.all_required_present == false` → WARNING listing missing artifacts, then proceed with adaptive planning (reduce scope to available inputs)
-- `plugin_root` = plugin installation directory — resolve bundled resources (e.g., `{plugin_root}/domain-packages/...`) against it; they do NOT exist in the project CWD
-- Otherwise proceed with context loaded (phase, staleness, team info available)
-
-**If file NOT found** — fallback to legacy check:
-```
-Glob(".claude/rules/rtl-coding-conventions.md")
-```
-If NOT found → `Skill(skill="rtl-agent-team:rat-init-project")`. Wait for completion before proceeding.
+Use the supplied project root or the current project. Read rat_config.json and the
+applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
+resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
+and narrow the investigation when inputs are missing. Never mark a partial phase complete.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
-Dual-scanning: spawn-context.json provides structured metadata; Globs below provide
 defense-in-depth when manifest is missing or stale.
 
 ```
-# Required (per artifact-map.sh Phase 4)
-Glob("docs/phase-3-uarch/*.md")                    # μArch module specs
-Glob("docs/phase-3-uarch/iron-requirements.json")  # REQ-U-* for req_ids tracing
-Glob("docs/phase-1-research/io_definition.json")   # I/O definitions
+# Required (per phase-registry.json Phase 4)
+find_files("docs/phase-3-uarch/*.md")                    # μArch module specs
+find_files("docs/phase-3-uarch/iron-requirements.json")  # REQ-U-* for req_ids tracing
+find_files("docs/phase-1-research/io_definition.json")   # I/O definitions
 
-# Optional (per artifact-map.sh Phase 4)
-Glob("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
-Glob("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
-Glob("docs/phase-2-architecture/architecture.md")   # Architecture reference
-Glob("refc/**/*.c")                                # C reference model (DPI-C comparison)
+# Optional (per phase-registry.json Phase 4)
+find_files("docs/phase-3-uarch/clock-domain-map.md")     # Clock domain map
+find_files("docs/phase-3-uarch/protocol-assignments.md") # Protocol assignments
+find_files("docs/phase-2-architecture/architecture.md")   # Architecture reference
+find_files("refc/**/*.c")                                # C reference model (DPI-C comparison)
 ```
 
 For each missing required artifact: output `WARNING: {artifact} not found — proceeding with reduced scope`.
@@ -69,16 +50,15 @@ Adjust execution plan based on available artifacts.
 Protocol inline below (dev source: `plugin_docs/agent-lib/domain-expert-discovery-protocol.md` — plugin-internal).
 
 ```
-Glob("domain-packages/*/manifest.json")
-Glob("{plugin_root}/domain-packages/*/manifest.json")  # bundled packages (plugin_root from spawn-context.json)
+find_files("domain-packages/*/manifest.json")
 ```
 
 If manifests found:
 1. Read each manifest's `agents` array
 2. Filter by current phase: `phase_intensity.rtl` ∈ {"primary", "support", "review"}
 3. Build expert roster for use in conformance-derived test vector generation (Step 5a)
-4. For `source: "plugin"` experts → spawn via `Task(subagent_type=plugin_id)`
-5. For `source: "local"` experts → read file, spawn via `Task(subagent_type="rtl-agent-team:domain-expert", prompt="<expert-definition>{content}</expert-definition><task>{task}</task>")`
+4. For `source: "plugin"` experts → spawn via `adopt_role(role=plugin_id)`
+5. For `source: "local"` experts → read file, spawn via `adopt_role(role="domain-expert", prompt="<expert-definition>{content}</expert-definition><task>{task}</task>")`
 
 If no manifests found → proceed with hardcoded references (backward compatible).
 
@@ -93,7 +73,7 @@ Read `docs/phase-3-uarch/{module}.md` to extract key features per module:
 ## Step 2: Write Testbenches (parallel, one per module)
 
 ```
-Task(subagent_type="rtl-agent-team:testbench-dev",
+adopt_role(role="testbench-dev",
      prompt="Write Tier 2 SV unit testbench sim/{module}/tb_{module}.sv for
 rtl/{module}/{module}.sv. Use skills/rtl-p4s-unit-test/templates/sv-testbench-template.sv as scaffold.
 Read docs/phase-3-uarch/{module}.md to identify key features: FSM states, pipeline stages,
@@ -109,7 +89,7 @@ Auto-select mode based on availability:
 
 **Mode A: DPI-C** (when `refc/build/lib{module}_ref.so` exists):
 ```
-Task(subagent_type="rtl-agent-team:eda-runner",
+adopt_role(role="eda-runner",
      prompt="Run Tier 2 unit test via run_sim.sh:
 scripts/run_sim.sh --sim auto --top tb_{module} --outdir sim/{module} --trace
 --dpi refc/build/lib{module}_ref.so rtl/{module}/{module}.sv sim/{module}/tb_{module}.sv.
@@ -118,7 +98,7 @@ Report pass/fail per feature and reference mismatches.")
 
 **Mode B: File Compare** (fallback when DPI-C unavailable):
 ```
-Task(subagent_type="rtl-agent-team:eda-runner",
+adopt_role(role="eda-runner",
      prompt="Run Tier 2 unit test:
 (1) refc/build/{module}_ref --input test_vectors.txt --output sim/{module}/{module}_ref_out.txt
 (2) scripts/run_sim.sh --sim auto --top tb_{module} --outdir sim/{module} --trace
@@ -131,7 +111,7 @@ Report per-feature pass/fail and mismatches.")
 
 On test failure:
 ```
-Task(subagent_type="rtl-agent-team:waveform-analyzer",
+adopt_role(role="waveform-analyzer",
      prompt="Analyze sim/{module}/tb_{module}.vcd. Identify root cause of unit test failure
 at failing assertion. Compare RTL signals against expected reference behavior.")
 ```
@@ -160,7 +140,7 @@ When the requirement has no `acceptance_criteria` or the array is empty, fall ba
 ## Step 5a: Codec Decoder Block-Level Conformance (conditional)
 
 If the design is a video codec decoder (H.264/H.265), read
-`{plugin_root}/domain-packages/video-codec/knowledge/block-level-conformance.md` and ensure:
+`{rat_root}/domain-packages/video-codec/knowledge/block-level-conformance.md` and ensure:
 - Unit test vectors for each RTL module include conformance-derived inputs extracted
   from JM/HM trace output at the corresponding block boundary
 - Each RTL module output is compared against the C ref model block output for the same input

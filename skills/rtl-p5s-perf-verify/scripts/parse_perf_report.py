@@ -163,7 +163,7 @@ def main(argv=None):
         return 2
     if not Path(args.baseline).is_file():
         print(f"ERROR: baseline not found: {args.baseline} — do not fabricate "
-              "baseline values; run /rtl-agent-team:bfm-develop first.",
+              "baseline values; run $bfm-develop first.",
               file=sys.stderr)
         return 2
 

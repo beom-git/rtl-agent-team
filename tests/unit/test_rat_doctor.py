@@ -37,10 +37,10 @@ def site(data, probe_status, workload):
         "technology": {"db": "/opt/fixture/cells.db"}}))
 
 
-def test_missing_settings_folder_is_a_failure(tmp_path):
-    code, rows = doctor(tmp_path, {"RAT_DATA_DIR": "", "CLAUDE_PLUGIN_DATA": ""})
-    assert code == 1 and rows[("plugin", "settings folder")]["status"] == "✗"
-    assert "restart Claude Code" in rows[("plugin", "settings folder")]["fix"]
+def test_private_settings_have_default(tmp_path):
+    _, rows = doctor(tmp_path, {"RAT_DATA_DIR": "", "HOME": str(tmp_path)})
+    assert rows[("plugin", "settings folder")]["status"] == "✓"
+    assert str(tmp_path) in rows[("plugin", "settings folder")]["detail"]
 
 
 @pytest.mark.parametrize("probe_status,workload,expected", [

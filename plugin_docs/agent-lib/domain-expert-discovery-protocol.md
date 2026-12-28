@@ -16,8 +16,7 @@ Run discovery in **Step 0.5** (after setup check, before main workflow):
 ### Step 1: Find Domain Packages
 
 ```
-Glob("domain-packages/*/manifest.json")
-Glob("{plugin_root}/domain-packages/*/manifest.json")  # bundled packages (plugin_root from spawn-context.json)
+find_files("domain-packages/*/manifest.json")
 ```
 
 If no manifests found → skip discovery, proceed without domain experts.
@@ -28,7 +27,7 @@ For each manifest, read the `agents` array. Filter experts whose `phase_intensit
 matches the current phase with intensity `primary` or `support`:
 
 ```
-Read("domain-packages/{domain}/manifest.json")
+read_file("domain-packages/{domain}/manifest.json")
 → agents[].phase_intensity.{current_phase} ∈ {"primary", "support"}
 ```
 
@@ -40,7 +39,7 @@ For each matching expert, record:
 |-------|--------|---------|
 | `id` | manifest | Unique identifier |
 | `source` | manifest | `"plugin"` or `"local"` |
-| `plugin_id` | manifest (plugin only) | `Task(subagent_type=...)` value |
+| `plugin_id` | manifest (plugin only) | `adopt_role(role=...)` value |
 | `file` | manifest (local only) | Path to expert definition `.md` |
 | `triggers` | manifest | Keywords that match this expert's specialty |
 | `phase_intensity` | manifest | How strongly this expert participates |
@@ -54,15 +53,15 @@ independent review, give the reviewer the original inputs and review scope.
 
 **Plugin expert** (`source: "plugin"`):
 ```
-Task(subagent_type="{plugin_id}",
+adopt_role(role="{plugin_id}",
      prompt="{task description}")
 ```
 This is deterministic — the agent is registered in the plugin's agents/ directory.
 
 **Local expert** (`source: "local"`):
 ```
-expert_content = Read("domain-packages/{domain}/{file}")
-Task(subagent_type="rtl-agent-team:domain-expert",
+expert_content = read_file("domain-packages/{domain}/{file}")
+adopt_role(role="domain-expert",
      prompt="<expert-definition>\n{expert_content}\n</expert-definition>\n\n<task>\n{task}\n</task>")
 ```
 This uses the generic domain-expert runner agent.
@@ -71,7 +70,7 @@ This uses the generic domain-expert runner agent.
 
 Check for project-local experts outside domain-packages:
 ```
-Glob(".claude/domain-experts/*.md")
+find_files(".rat/domain-experts/*.md")
 ```
 
 If found, treat as `source: "local"` with no manifest entry.
@@ -97,9 +96,9 @@ which experts participate.
 
 | Priority | Expert Source | Spawn Method |
 |----------|-------------|--------------|
-| 1 (highest) | Plugin agent (`source: "plugin"`) | `Task(subagent_type=plugin_id)` |
-| 2 | Domain-package local (`source: "local"`) | `Task(subagent_type=domain-expert)` |
-| 3 (lowest) | Project-local (`.claude/domain-experts/`) | `Task(subagent_type=domain-expert)` |
+| 1 (highest) | Plugin agent (`source: "plugin"`) | `adopt_role(role=plugin_id)` |
+| 2 | Domain-package local (`source: "local"`) | `adopt_role(role=domain-expert)` |
+| 3 (lowest) | Project-local (`.rat/domain-experts/`) | `adopt_role(role=domain-expert)` |
 
 When both a plugin agent and a local expert cover the same trigger,
 the plugin agent takes priority (deterministic routing).
@@ -117,11 +116,10 @@ hardcoded fallbacks for critical domain experts during the migration period.
 
 ```
 # Step 0.5: Domain Expert Discovery
-manifests = Glob("domain-packages/*/manifest.json")
-manifests = Glob("{plugin_root}/domain-packages/*/manifest.json")  # bundled packages (plugin_root from spawn-context.json)
+manifests = find_files("domain-packages/*/manifest.json")
 # Found: domain-packages/video-codec/manifest.json
 
-manifest = Read("domain-packages/video-codec/manifest.json")
+manifest = read_file("domain-packages/video-codec/manifest.json")
 # Filter for phase 3 (microarchitecture):
 #   vcodec-architecture-expert: primary → INCLUDE
 #   video-processing-expert: primary → INCLUDE
@@ -129,6 +127,6 @@ manifest = Read("domain-packages/video-codec/manifest.json")
 #   vcodec-chief-standard-expert: low → SKIP
 
 # Later in Step 3 (review):
-Task(subagent_type="rtl-agent-team:vcodec-architecture-expert",
+adopt_role(role="vcodec-architecture-expert",
      prompt="Review SRAM organization for H.265 intra prediction block...")
 ```

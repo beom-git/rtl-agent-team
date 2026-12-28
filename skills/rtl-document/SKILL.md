@@ -1,12 +1,9 @@
 ---
 name: rtl-document
 description: "Generate Markdown docs for an RTL module (ports, registers, FSM, ARM figures) — 'document this module', 'port table', 'refresh RTL docs'."
-user-invocable: true
-argument-hint: "[module-name | --all]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Generate per-module Markdown documentation for SystemVerilog RTL — port table, parameter table, instance table, FSM section, and synthesis summary. Output: docs/rtl/{module}.md.
@@ -34,7 +31,7 @@ RTL documentation written by hand drifts from implementation. Auto-extraction fr
 - RTL files exist under `rtl/**/*.sv`.
 - Optional: synthesis report at `syn/synth_report.txt` for area/timing summary.
 
-If the prerequisite is missing: WARNING — recommend running `/rtl-agent-team:rtl-p4-implement` first. Proceed with available artifacts; the orchestrator adapts scope.
+If the prerequisite is missing: WARNING — recommend running `$rtl-p4-implement` first. Proceed with available artifacts; the orchestrator adapts scope.
 
 <Assets>
 | Path | Role |
@@ -58,8 +55,7 @@ If the prerequisite is missing: WARNING — recommend running `/rtl-agent-team:r
 </Responsibility_Boundary>
 
 <Execution>
-1. Run `python3 {plugin_root}/skills/rtl-document/scripts/extract_module_doc.py --rtl rtl/{module}/{module}.sv [--syn-report syn/synth_report.txt] --out /tmp/{module}.json` (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`). If exit code 2 (verible missing), fall back to manual extraction via `rtl-explorer` (see Tool_Usage).
-2. Run `python3 {plugin_root}/skills/rtl-document/scripts/render_doc.py --json /tmp/{module}.json --template-dir {plugin_root}/skills/rtl-document/templates/ --out docs/rtl/{module}.md`. The script composes `module-doc-template.md` with `fsm-section-snippet.md` when `fsm_candidates` is non-empty, and a block-diagram PNG link when there are two or more instances.
+2. Run `python3 {rat_root}/skills/rtl-document/scripts/render_doc.py --json /tmp/{module}.json --template-dir {rat_root}/skills/rtl-document/templates/ --out docs/rtl/{module}.md`. The script composes `module-doc-template.md` with `fsm-section-snippet.md` when `fsm_candidates` is non-empty, and a block-diagram PNG link when there are two or more instances.
 3. Read `references/doc-conventions.md` once for naming, figures, length, and registers.
 4. Open at least one matching `examples/*.md` for tone reference — pick the example whose complexity (small / multi-domain / FSM-heavy) is closest to the target module.
 5. Replace every `<!-- LLM_FILL: ... -->` marker in `docs/rtl/{module}.md`. Apply to all such markers in the file — do not stop after the first.
@@ -72,13 +68,13 @@ Apply steps 1-7 to every requested module. When `--all` is passed, fan out using
 <Tool_Usage>
 Manual-extraction fallback (when verible is unavailable):
 ```
-Task(subagent_type="rtl-agent-team:rtl-explorer",
+adopt_role(role="rtl-explorer",
      prompt="Document RTL module per skills/rtl-document/. Read rtl/{module}/{module}.sv, extract ports/parameters/instances/FSM, apply project naming conventions, and fill the LLM_FILL markers in docs/rtl/{module}.md.")
 ```
 
 Synthesis summary:
 ```
-"${RAT_PYTHON:-python3}" {plugin_root}/scripts/parse_synthesis.py --root <project> --tool <selected-tool> --log <synthesis-log>
+"${RAT_PYTHON:-python3}" {rat_root}/scripts/parse_synthesis.py --root <project> --tool <selected-tool> --log <synthesis-log>
 ```
 </Tool_Usage>
 

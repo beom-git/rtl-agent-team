@@ -1,12 +1,9 @@
 ---
 name: bfm-develop
 description: "Builds Phase 3 SystemC TLM-2.0 bus functional models with AMBA (AXI/AHB/APB) support. Use for 'develop BFM', 'SystemC TLM model', 'bus functional model'."
-user-invocable: true
-argument-hint: "[block-name | --all-blocks]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Implement SystemC TLM-2.0 Bus Functional Models for each architectural block using LT (Loosely Timed) blocking transport by default, with ARM AMBA protocol extensions (AXI/AHB/APB/ACE). Outputs: `bfm/src/*.cpp`, `bfm/build/`, `bfm/smoke_test_result.txt`, `bfm/perf_baseline.json`, and `reviews/phase-3-uarch/bfm-feature-coverage.md`.
@@ -60,8 +57,7 @@ If missing: WARNING — proceed with available artifacts; note absent dependenci
 3. Build: `mkdir -p bfm/build && cd bfm/build && cmake .. && make` — fix all compile errors.
 4. Smoke test: `cd bfm/build && ./smoke_test` — at least one LT transaction end-to-end; write result to `bfm/smoke_test_result.txt`.
    For a single build+run cycle with a machine-readable result, use
-   `python3 {plugin_root}/skills/bfm-develop/scripts/run_bfm.py --bfm-dir bfm --report bfm_run_report.json`
-   (`{plugin_root}` resolved from `.rat/state/spawn-context.json`) — exit 0 = smoke ran clean, 1 = build/run failure (report written), 2 = environment error (including `SYSTEMC_HOME` referenced but unset).
+   `python3 {rat_root}/skills/bfm-develop/scripts/run_bfm.py --bfm-dir bfm --report bfm_run_report.json`
 5. Functional consistency: run BFM and `refc/` on the same test vectors; verify per-block output matches (bitexact or within documented tolerance); record in `bfm/perf_baseline.json`.
 6. Feature coverage: map every `REQ-F-*` from `iron-requirements.json` to a BFM module/method (structural check); save `reviews/phase-3-uarch/bfm-feature-coverage.md`. Escalate unmapped features to the user.
 7. If DPI-C co-simulation is required: implement `bfm/dpi/` interface.
@@ -71,7 +67,7 @@ Apply steps 1-7 to every requested block — do not stop after the first.
 
 <Tool_Usage>
 ```
-Task(subagent_type="rtl-agent-team:bfm-dev",
+adopt_role(role="bfm-dev",
      prompt="Implement SystemC TLM-2.0 BFMs in C++ at bfm/src/*.cpp from architecture.md. "
             "Output MUST be C++ (.cpp/.h), NOT SystemVerilog. "
             "LT blocking transport (b_transport) by default. AXI with amba_pv extensions. "
@@ -79,7 +75,7 @@ Task(subagent_type="rtl-agent-team:bfm-dev",
             "Include CMakeLists.txt. Port names must match io_definition.json exactly "
             "(i_/o_ prefix, {domain}_clk, {domain}_rst_n). AT only if explicitly requested.")
 
-Task(subagent_type="rtl-agent-team:video-processing-expert",
+adopt_role(role="video-processing-expert",
      prompt="Review bfm/src/ datapath models for signal processing accuracy vs docs/phase-1-research/iron-requirements.json.")
 ```
 </Tool_Usage>

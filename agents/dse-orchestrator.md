@@ -1,37 +1,19 @@
 ---
 name: dse-orchestrator
-model: fable
 description: "Run one Phase 1–3 design exploration trial, from algorithm selection through μArch, reference model and BFM."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-Forward the run-scoped Codex review choice to each delegated phase. At any phase handoff you own directly, follow `{plugin_root}/runtime/phase-dispatch.md`.
+Forward the run-scoped Codex review choice to each delegated phase. At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-**Project root**: resolve all project-relative paths (including `.rat/...`) via the first available of:
-explicit `PROJECT_ROOT=<abs>` line in your spawning prompt > `project_root` field in `.rat/state/spawn-context.json` (authoritative when present) > `$RAT_PROJECT_ROOT` env > process CWD (legacy default).
-
-```
-Read(".rat/state/spawn-context.json")
-```
-
-**If file found and valid** — use manifest data:
-- `setup.completed == false` → `Skill(skill="rtl-agent-team:rat-init-project")`, wait for completion, then re-read manifest
-- `upstream_artifacts.all_required_present == false` → WARNING listing missing artifacts, then proceed with adaptive planning (reduce scope to available inputs)
-- `plugin_root` = plugin installation directory — resolve bundled resources (e.g., `{plugin_root}/domain-packages/...`) against it; they do NOT exist in the project CWD
-- Otherwise proceed with context loaded (phase, staleness, team info available)
-
-**If file NOT found** — fallback to legacy check:
-```
-Glob(".claude/rules/rtl-coding-conventions.md")
-```
-If NOT found → `Skill(skill="rtl-agent-team:rat-init-project")`. Wait for completion before proceeding.
+Use the supplied project root or the current project. Read rat_config.json and the
+applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
+resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
+and narrow the investigation when inputs are missing. Never mark a partial phase complete.
 
 ## Initialize or resume the trial
 
@@ -51,8 +33,8 @@ and review evidence only for inputs that still match.
 
 ## Phase 1 · Requirements and algorithm
 
-Delegate requirements extraction to `rtl-agent-team:spec-analyst` and algorithm
-evaluation to `rtl-agent-team:vcodec-chief-standard-expert`. Record a fitting
+Delegate requirements extraction to `spec-analyst` and algorithm
+evaluation to `vcodec-chief-standard-expert`. Record a fitting
 algorithm for each major block and compare other viable alternatives using the
 metrics relevant to the requirements. Record the selection and its basis in
 `docs/decisions/ADR-001-algorithm-selection.md`.
@@ -60,21 +42,21 @@ metrics relevant to the requirements. Record the selection and its basis in
 Have `spec-analyst` record requirements clarity in
 `docs/phase-1-research/ambiguity-assessment.md` and the gate verdict in
 `reviews/phase-1-research/research-review.md`. Have
-`rtl-agent-team:arch-designer` check RTL feasibility.
+`arch-designer` check RTL feasibility.
 At the P1 handoff, use the embedded gate and the P1 decision in
-`review_scope`. If enabled, invoke `rtl-agent-team:codex-cross-review` once for
+`review_scope`. If enabled, invoke `rtl-self-review` once for
 phase 1 with the trial root and P1 artifact paths. Keep its report with the
 phase results. P2 and P3 own their respective reviews.
 
 ## Phase 2 · Architecture and reference model
 
 Delegate architecture candidates to `arch-designer`. Use
-`rtl-agent-team:vcodec-architecture-expert` for codec-specific sizing and
+`vcodec-architecture-expert` for codec-specific sizing and
 pipeline constraints where applicable. Record the choice in
 `docs/decisions/ADR-002-architecture-selection.md`.
 
 ```python
-Task(subagent_type="rtl-agent-team:p2-arch-orchestrator",
+adopt_role(role="p2-arch-orchestrator",
      prompt=f"PROJECT_ROOT={trial_root}\nRefine the selected architecture from P1 and architecture-candidates.md. "
             f"Reference model mode: {input_mode}. In transform mode, verify bitexact equivalence against the original on shared inputs. "
             f"Review scope: {review_scope}.")
@@ -83,7 +65,7 @@ Task(subagent_type="rtl-agent-team:p2-arch-orchestrator",
 ## Phase 3 · Microarchitecture and BFM
 
 ```python
-Task(subagent_type="rtl-agent-team:p3-uarch-orchestrator",
+adopt_role(role="p3-uarch-orchestrator",
      prompt=f"PROJECT_ROOT={trial_root}\nProduce the Phase 3 μArch and C/SystemC BFM from the selected architecture and P1/P2 iron. "
             f"Compare the BFM against the C reference and prepare the Phase 4 DPI bridge template. Review scope: {review_scope}.")
 ```
@@ -94,7 +76,7 @@ question if an unresolved requirement or priority needs a user decision.
 
 ## Close the trial
 
-After the Phase 3 gate passes, have `rtl-agent-team:rtl-architect` review the
+After the Phase 3 gate passes, have `rtl-architect` review the
 complete trial once against the self-critique criteria below. Record findings
 and evidence in `reviews/dse-self-critique.md`. Update the trial state with the
 steps completed. Return the P1/P2/P3 artifacts, actual compliance verdicts,
@@ -136,7 +118,7 @@ and consolidate review evidence before cleaning trial-local scratch.
 | P2 → P3 | `architecture.md`, architecture candidates and selection ADR, `refc/*.c` and P2 `iron-requirements.json` (REQ-A with `resolved_from`). Each OPEN-1 item has a reasoned resolution. The architecture review passes, `reviews/phase-2-architecture/feature-coverage.md` maps 100% of requirements to blocks, and independent compliance against P1 passes. |
 | P3 → critique | Per-module μArch specs, P3 `iron-requirements.json` (REQ-U with `resolved_from`), `clock-domain-map.md`, `protocol-assignments.md`, and a Phase 4 DPI bridge template. The μArch review passes, `req-uarch-traceability.md` covers 100% of requirements, independent compliance against P1/P2 passes, and no requirements remain open. C/SystemC BFM build and simulation agree with the reference model on shared inputs. |
 
-For independent compliance, give `rtl-agent-team:compliance-checker` the
+For independent compliance, give `compliance-checker` the
 trial's upstream iron and downstream artifacts. Keep each report in that
 trial's root. If evidence is missing, report the affected check as unverified.
 
@@ -146,8 +128,8 @@ A transformed reference model uses C11, architecture-aligned block functions,
 per-block context and external-memory read/write interfaces. Keep it clockless
 and DPI-C compatible. Run identical vectors through both models and record
 any bitexact divergence. For a codec trade-off that needs RD measurements or
-decoder conformance, use `/rtl-agent-team:codec-rd-eval` or
-`/rtl-agent-team:codec-conformance-eval` when the relevant inputs are available.
+decoder conformance, use `$codec-rd-eval` or
+`$codec-conformance-eval` when the relevant inputs are available.
 
 ## Self-critique
 

@@ -36,7 +36,7 @@ fi
 WORKSPACE="$(cd "$WORKSPACE" && pwd -P)"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+RAT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 CREATED=0
 SKIPPED=0
@@ -237,13 +237,13 @@ install_starter_if_empty() {
   local pending="$WORKSPACE/.rat/starter-installing"
   local src relative existing staged i
   local -a sources=() paths=()
-  local -a allowed=(-path './.git' -o -path './.rat' -o -path './.claude'
+  local -a allowed=(-path './.git' -o -path './.rat' -o -path './.codex' -o -path './.agents'
                     -o -path './specs' -o -path './.gitignore' -o -path './README.md'
-                    -o -path './AGENTS.md' -o -path './CLAUDE.md'
+                    -o -path './AGENTS.md'
                     -o -path './rat_config.json' -o -path './config.mk')
 
   for relative in spreg.sv tpreg.sv dpreg.sv; do
-    sources+=("$PLUGIN_ROOT/skills/systemverilog/templates/$relative")
+    sources+=("$RAT_ROOT/skills/systemverilog/templates/$relative")
     paths+=("rtl/common/$relative")
   done
   while IFS= read -r -d '' src; do
@@ -298,64 +298,62 @@ _validate_destination "$MANIFEST"
 install_starter_if_empty
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/scripts/run_sim.sh" \
+  "$RAT_ROOT/scripts/run_sim.sh" \
   "$WORKSPACE/scripts/run_sim.sh" \
   755
 
-install_script_if_missing "$PLUGIN_ROOT/skills/rtl-p5s-func-verify/scripts/run_regression.sh" "$WORKSPACE/sim/scripts/run_regression.sh" 755
-install_script_if_missing "$PLUGIN_ROOT/scripts/verify_evidence.py" "$WORKSPACE/lib/verify_evidence.py" 644
-install_script_if_missing "$PLUGIN_ROOT/scripts/eda_runner.py" "$WORKSPACE/lib/eda_runner.py" 644
-install_script_if_missing "$PLUGIN_ROOT/scripts/eda_setup.py" "$WORKSPACE/lib/eda_setup.py" 644
-install_script_if_missing "$PLUGIN_ROOT/scripts/regression_evidence.py" "$WORKSPACE/lib/regression_evidence.py" 644
-install_script_if_missing "$PLUGIN_ROOT/scripts/merge_coverpoint_logs.py" "$WORKSPACE/lib/merge_coverpoint_logs.py" 644
-install_script_if_missing "$PLUGIN_ROOT/hooks/lib/python-util.sh" "$WORKSPACE/lib/python-util.sh" 644
+install_script_if_missing "$RAT_ROOT/skills/rtl-p5s-func-verify/scripts/run_regression.sh" "$WORKSPACE/sim/scripts/run_regression.sh" 755
+install_script_if_missing "$RAT_ROOT/scripts/verify_evidence.py" "$WORKSPACE/lib/verify_evidence.py" 644
+install_script_if_missing "$RAT_ROOT/scripts/eda_runner.py" "$WORKSPACE/lib/eda_runner.py" 644
+install_script_if_missing "$RAT_ROOT/scripts/eda_setup.py" "$WORKSPACE/lib/eda_setup.py" 644
+install_script_if_missing "$RAT_ROOT/scripts/regression_evidence.py" "$WORKSPACE/lib/regression_evidence.py" 644
+install_script_if_missing "$RAT_ROOT/scripts/merge_coverpoint_logs.py" "$WORKSPACE/lib/merge_coverpoint_logs.py" 644
+install_script_if_missing "$RAT_ROOT/scripts/lib/python-util.sh" "$WORKSPACE/lib/python-util.sh" 644
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rat-init-project/templates/run_lint.sh" \
+  "$RAT_ROOT/skills/rat-init-project/templates/run_lint.sh" \
   "$WORKSPACE/lint/scripts/run_lint.sh" \
   755
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rat-init-project/templates/run_syn.sh" \
+  "$RAT_ROOT/skills/rat-init-project/templates/run_syn.sh" \
   "$WORKSPACE/syn/scripts/run_syn.sh" \
   755
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rat-init-project/templates/run_cdc.sh" \
+  "$RAT_ROOT/skills/rat-init-project/templates/run_cdc.sh" \
   "$WORKSPACE/lint/scripts/run_cdc.sh" \
   755
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rat-init-project/templates/lib/tool-runner.sh" \
+  "$RAT_ROOT/skills/rat-init-project/templates/lib/tool-runner.sh" \
   "$WORKSPACE/lib/tool-runner.sh" \
   755
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rat-init-project/templates/run_formality.sh" \
+  "$RAT_ROOT/skills/rat-init-project/templates/run_formality.sh" \
   "$WORKSPACE/syn/scripts/run_formality.sh" \
   755
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rat-init-project/templates/run_conformal.sh" \
+  "$RAT_ROOT/skills/rat-init-project/templates/run_conformal.sh" \
   "$WORKSPACE/syn/scripts/run_conformal.sh" \
   755
 
 install_script_if_missing \
-  "$PLUGIN_ROOT/skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh" \
+  "$RAT_ROOT/skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh" \
   "$WORKSPACE/sim/uvm/scripts/run_regression_uvm.sh" \
   755
 
-install_script_if_missing "$PLUGIN_ROOT/skills/rat-init-project/templates/Makefile" "$WORKSPACE/Makefile" 644
-install_script_if_missing "$PLUGIN_ROOT/skills/rat-init-project/templates/experiment.gitignore" "$WORKSPACE/experiment/.gitignore" 644
+install_script_if_missing "$RAT_ROOT/skills/rat-init-project/templates/Makefile" "$WORKSPACE/Makefile" 644
+install_script_if_missing "$RAT_ROOT/skills/rat-init-project/templates/experiment.gitignore" "$WORKSPACE/experiment/.gitignore" 644
 
 for rule in rtl-coding-conventions.md rtl-verification-gate.md; do
-  if [[ ! -f "$HOME/.claude/rules/$rule" ]]; then
-    install_script_if_missing "$PLUGIN_ROOT/skills/rat-init-project/templates/rules/$rule" "$WORKSPACE/.claude/rules/$rule" 644
-  fi
+  install_script_if_missing "$RAT_ROOT/skills/rat-init-project/templates/rules/$rule" "$WORKSPACE/.rat/rules/$rule" 644
 done
 
 for dir in rtl sim syn docs reviews refc; do
-  install_script_if_missing "$PLUGIN_ROOT/skills/rat-init-project/templates/guides/${dir}-guide.md" "$WORKSPACE/$dir/CLAUDE.md" 644
+  install_script_if_missing "$RAT_ROOT/skills/rat-init-project/templates/guides/${dir}-guide.md" "$WORKSPACE/$dir/AGENTS.md" 644
 done
 
 if [[ "$DRY_RUN" -eq 0 ]]; then

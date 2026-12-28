@@ -1,0 +1,9 @@
+{
+  "clock": "clk",
+  "reset": "rst_n",
+  "assertion": "asynchronous",
+  "release": "synchronous",
+  "response_latency_cycles": 1,
+  "issue_interval_cycles": 2,
+  "period_ns": null
+}

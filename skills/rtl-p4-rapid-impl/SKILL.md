@@ -1,12 +1,9 @@
 ---
 name: rtl-p4-rapid-impl
 description: "Phase 4 rapid RTL implementation: fast module+block sanity (lint/CDC/functional minimum) before deep verification. Lighter alternative to rtl-p4-implement."
-user-invocable: true
-argument-hint: "[module-list or --all]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run Phase 4 rapid loop for RTL module implementation and block-level sanity integration.
@@ -30,8 +27,8 @@ This phase optimizes for fast detection of functional breakage and interface mis
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p4-rtl-sanity-orchestrator",
-     prompt="Execute Phase 4 rapid RTL implementation and sanity integration. User input: $ARGUMENTS")
+adopt_role(role="p4-rtl-sanity-orchestrator",
+     prompt="Execute Phase 4 rapid RTL implementation and sanity integration. User input: <user request>")
 
 Do not perform work directly.
 The orchestrator controls sequencing and gate checks.

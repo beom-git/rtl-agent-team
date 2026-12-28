@@ -1,10 +1,9 @@
 ---
 name: rtl-p4s-unit-test
 description: "P4 Tier 2 unit tests: verify each RTL module against its uarch spec and C reference model. Use after lint+smoke pass, before Tier 3 regression."
-user-invocable: true
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Write and run unit tests that verify each RTL module implements its microarchitecture
@@ -54,8 +53,8 @@ are defined in the rtl-p4s-unit-test-policy skill (loaded via the orchestrator's
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p4s-unit-test-orchestrator",
-     prompt="Execute Tier 2 unit testing. User input: $ARGUMENTS")
+adopt_role(role="p4s-unit-test-orchestrator",
+     prompt="Execute Tier 2 unit testing. User input: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages testbench generation, simulation, and failure triage.

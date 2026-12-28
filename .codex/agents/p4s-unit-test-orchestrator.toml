@@ -1,0 +1,3 @@
+name = "p4s-unit-test-orchestrator"
+description = "Tier 2 unit test orchestrator. Writes SV testbenches per module (parallel), selects reference comparison mode (DPI-C or file-based), runs simulations, and triages failures with waveform analysis."
+developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/p4s-unit-test-orchestrator.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."

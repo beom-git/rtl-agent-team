@@ -47,7 +47,7 @@ def floor_from(path, pattern):
 
 
 def test_shell_and_python_floors_agree():
-    assert floor_from("hooks/lib/python-util.sh", r"^RAT_PYTHON_MIN=([0-9.]+)$") == rat_compat.MIN_PYTHON
+    assert floor_from("scripts/lib/python-util.sh", r"^RAT_PYTHON_MIN=([0-9.]+)$") == rat_compat.MIN_PYTHON
 
 
 # A floor written out elsewhere: a version comparison or a "Python >= X.Y" message.
@@ -163,30 +163,15 @@ def test_macos_install_stub_is_never_started(tmp_path, tools, spelling):
     (fake / "xcode-select").write_text(f"#!/bin/sh\n{answers[tools]}\n")
     for tool in ("uname", "xcode-select"):
         (fake / tool).chmod(0o755)
+    # Limit discovery to the candidate under test. Other versioned interpreters
+    # on Linux are valid alternatives and must not hide a rejected macOS stub.
     if spelling == "symlink":
         (fake / "python3").symlink_to("/usr/bin/python3")
-        path = f"{fake}:/bin"
+        path = str(fake)
     else:
-        path = f"{fake}:{spelling}:/bin"
-    hooks = REPO_ROOT / "hooks/lib"
-    selected = _shell(f'. "{hooks}/python-util.sh"; rat_select_python', path)
-    parsed = _shell(f'. "{hooks}/json-util.sh"; RTL_FORCE_PYTHON_PARSER=1 jsonu_detect_parser; printf %s "$JSONU_PY_BIN"', path)
+        path = str(fake)
+    library = REPO_ROOT / "scripts/lib"
+    if spelling != "symlink":
+        (fake / "python3").symlink_to(spelling + "/python3")
+    selected = _shell(f'. "{library}/python-util.sh"; rat_select_python', path)
     assert (selected.returncode == 0) == (tools == "installed"), selected.stderr
-    assert (parsed.stdout != "") == (tools == "installed")
-
-
-def test_python_is_not_started_when_jq_parses(tmp_path):
-    fake = tmp_path / "bin"
-    fake.mkdir()
-    started = tmp_path / "python-started"
-    (fake / "python3").write_text(f'#!/bin/sh\n: > "{started}"\nexit 1\n')
-    (fake / "jq").write_text("#!/bin/sh\nexit 0\n")
-    for tool in ("python3", "jq"):
-        (fake / tool).chmod(0o755)
-    hooks = REPO_ROOT / "hooks/lib"
-    # Only the fakes on PATH: CI images carry a real jq in /usr/bin (= /bin there).
-    with_jq = _shell(f'. "{hooks}/json-util.sh"; jsonu_detect_parser; printf %s "$JSONU_PARSER_MODE"', str(fake))
-    assert with_jq.stdout == "jq" and not started.exists()
-    (fake / "jq").unlink()
-    _shell(f'. "{hooks}/json-util.sh"; jsonu_detect_parser', str(fake))
-    assert started.exists()  # without jq the parser needs Python and probes it

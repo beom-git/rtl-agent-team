@@ -1,38 +1,16 @@
 {
   "name": "rtl-agent-team",
   "version": "1.0.2",
-  "description": "RTL design and verification automation plugin for Claude Code",
-  "files": [
-    "agents",
-    "skills",
-    "domain-packages",
-    "hooks",
-    "docker",
-    "evals/unit-mismatch/case.yaml",
-    "evals/unit-mismatch/scaffold.sh",
-    "scripts",
-    "phase-registry.json",
-    "skill-completion-criteria.json",
-    ".claude-plugin",
-    ".lsp.json",
-    "CLAUDE.md",
-    "LICENSE",
-    "runtime",
-    "template-catalog.json",
-    "!**/.omc/**",
-    "!**/.rat/**",
-    "!**/.rtl-agent-team/**",
-    "!**/experiment/**",
-    "!**/sites/**",
-    "!**/site-profiles/**",
-    "!**/private-reports/**",
-    "!**/env-config.json",
-    "!**/__pycache__/**",
-    "!**/*.pyc",
-    "!**/*.pyo"
-  ],
+  "description": "Codex RTL design and verification framework",
   "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  }
+  "private": true,
+  "files": [
+    "skills",
+    "agents",
+    "scripts",
+    "runtime",
+    ".codex/agents",
+    ".agents/skills",
+    "AGENTS.md"
+  ]
 }

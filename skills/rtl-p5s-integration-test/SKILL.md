@@ -1,12 +1,9 @@
 ---
 name: rtl-p5s-integration-test
 description: "P5 Tier 4 integration tests: cross-module data flow, reset propagation, boundary handshakes. Triggers 'integration test', 'end-to-end system verification'."
-user-invocable: true
-argument-hint: "[top-module-name]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run Tier 4 integration-level tests on the complete RTL system. Verifies cross-module interactions: data flows end-to-end with correct values, reset propagates to all sub-modules, clocks are connected correctly, and handshake protocols are observed across module boundaries. Outputs: `sim/top/integration_results.json` (per-test PASS/FAIL) and `reviews/phase-5-verify/integration-test-report.md`.
@@ -67,8 +64,8 @@ Apply steps 1-6 to every requested top-level module — do not stop after the fi
 <Tool_Usage>
 Integration test orchestration:
 ```
-Task(subagent_type="rtl-agent-team:p5s-integration-orchestrator",
-     prompt="Execute Tier 4 integration testing. User input: $ARGUMENTS")
+adopt_role(role="p5s-integration-orchestrator",
+     prompt="Execute Tier 4 integration testing. User input: <user request>")
 ```
 
 Do not perform simulation work directly — the orchestrator manages connectivity checks, data flow tests, reset propagation tests, handshake verification, and end-to-end reference comparison.

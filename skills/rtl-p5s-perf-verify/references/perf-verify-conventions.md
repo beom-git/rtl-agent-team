@@ -11,7 +11,7 @@ A quick reference for `rtl-p5s-perf-verify`. Stays under 150 lines so it can be 
 | BFM baseline | `bfm/perf_baseline.json` | |
 | Measurement harness | Based on `templates/perf-monitor-template.sv` | |
 | Deviation threshold | 10% — flag as FAIL if measured deviates > 10% from BFM baseline | |
-| Port prefix | `i_/o_/io_` per project convention | see `.claude/rules/rtl-coding-conventions.md` |
+| Port prefix | `i_/o_/io_` per project convention | see `.rat/rules/rtl-coding-conventions.md` |
 | Clock naming | `{domain}_clk` | `sys_clk`, `pixel_clk` |
 
 ## 2. Output schema

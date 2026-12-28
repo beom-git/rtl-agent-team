@@ -82,8 +82,8 @@ scl enable gcc-toolset-14 bash
 #!/usr/bin/env bash
 set -euo pipefail
 
-CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
-SLANG_SERVER_INSTALLER="${CLAUDE_PLUGIN_ROOT}/scripts/install-slang-server.sh"
+RAT_ROOT="${RAT_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || true)}"
+SLANG_SERVER_INSTALLER="$RAT_ROOT/scripts/install-slang-server.sh"
 [[ -f "$SLANG_SERVER_INSTALLER" ]] || { echo "Cannot find rtl-agent-team slang-server installer" >&2; exit 1; }
 
 latest_stable_tag() {
@@ -151,7 +151,7 @@ cmake --build "$HOME/tools/svlens/build" -j"$(nproc)"
 cmake --install "$HOME/tools/svlens/build" --prefix "$HOME/.local"
 # Binary installs to ~/.local/bin/svlens
 
-# ===== slang-server (SystemVerilog LSP for Claude Code) =====
+# ===== slang-server (SystemVerilog LSP for Codex) =====
 bash "$SLANG_SERVER_INSTALLER" install
 
 # ===== cocotb (managed virtual environment) =====
@@ -188,7 +188,7 @@ ln -sf "$HOME/tools/oss-cad-suite/bin/sby" "$HOME/.local/bin/sby"
 ```bash
 #!/bin/bash
 # RTL Agent Team — Global Install Script
-# Run this manually with sudo access, then re-run /rtl-agent-team:rat-setup to verify.
+# Run this manually with sudo access, then re-run $rat-setup to verify.
 
 set -euo pipefail
 
@@ -261,7 +261,7 @@ cd /tmp/systemc-src
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)" && sudo cmake --install build
 
-echo "Done. Re-run /rtl-agent-team:rat-setup to verify installation."
+echo "Done. Re-run $rat-setup to verify installation."
 ```
 
 ## macOS (Homebrew)
@@ -320,5 +320,5 @@ export SYSTEMC_HOME="$HOME/.local"
 ## Docker fallback
 
 ```bash
-docker build -t rtl-eda-tools "${CLAUDE_PLUGIN_ROOT}/docker/"
+docker build -t rtl-eda-tools "$RAT_ROOT/docker/"
 ```

@@ -1,16 +1,12 @@
 ---
 name: arch-designer
-description: Block-level architecture designer for RTL projects — block diagrams, interfaces, data flow
-model: fable
-color: magenta
-disallowedTools: Write, Edit
+description: "Block-level architecture designer for RTL projects — block diagrams, interfaces, data flow"
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Read-only role. Return findings to the caller without changing files.
+
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 <Agent_Prompt>
   <Role>
@@ -91,7 +87,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     - Use Read to read `docs/phase-1-research/iron-requirements.json` and optional `docs/phase-1-research/open-requirements.json`, or legacy `docs/phase-1-research/requirements.json` as a fallback, plus io_definition.json and timing_constraints.json.
     - Use Grep to search for specific requirements by category or keyword.
     - Use Glob to discover any existing architecture documents to avoid duplication.
-    - Do NOT use Write or Edit (read-only advisor role).
+    - Do NOT use Write or edit_file(read-only advisor role).
     - Present architecture.md content as a code block in your response for the orchestrator to write.
 
     D2 block diagram format (per diagram policy — ASCII art prohibited):
@@ -220,20 +216,3 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
     - Do blocks with external memory access have latency hiding strategies?
     - Is bandwidth_report.json consumed and reflected in the architecture?
   </Final_Checklist>
-
-## Team Worker Protocol
-
-When spawned with `team_name` parameter as part of a native team:
-
-1. Claim tasks via TaskList()/TaskUpdate(owner) in ID order; report each completion to the coordinator via SendMessage; on shutdown_request reply shutdown_response(approve=true); on task failure mark completed with failure details and notify coordinator — do NOT retry
-2. Claim P1 interconnect survey, P2 architecture design, or P2 gate review tasks from TaskList matching your specialty
-3. Execute each task, save artifacts, then TaskUpdate(completed) + SendMessage to coordinator
-4. When no more tasks are available, notify coordinator and wait for shutdown
-5. **Write-restricted**: You cannot write files directly. Send file content via
-   `SendMessage(recipient="coordinator", content=file_content)` and the coordinator will write on your behalf.
-
-You may also be spawned as a Task() subagent by a teammate worker. In that case,
-return results directly (no SendMessage needed).
-
-When spawned WITHOUT `team_name` (traditional Task() mode), ignore this section entirely.
-</Agent_Prompt>

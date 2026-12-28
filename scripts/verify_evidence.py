@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rat-version: 1.0.2
+# rat-version: 1.0.5
 """Content-bound simulation evidence; a zero exit alone is not a functional PASS."""
 
 from __future__ import annotations
@@ -397,10 +397,10 @@ def process_identity(pid: int) -> str:
 
 
 def pre_init_state_root(root: Path) -> Path | None:
-    # Hooks treat any .rat/ as a RAT project. Before rat-init-project, keep run records
-    # in the plugin data folder so that running a tool does not initialize the folder.
+    # Before initialization, keep the run records
+    # in private storage when configured.
     root = root.resolve()
-    folder = os.environ.get("RAT_DATA_DIR") or os.environ.get("CLAUDE_PLUGIN_DATA")
+    folder = os.environ.get("RAT_DATA_DIR")
     if not folder or (root / ".rat").exists() or (root / ".rtl-agent-team").exists():
         return None
     name = re.sub(r"[^A-Za-z0-9_.-]", "-", root.name) or "root"
@@ -455,6 +455,15 @@ def begin_record(args) -> Path:
               "runner_pid": args.runner_pid or os.getppid(),
               "runner_identity": process_identity(args.runner_pid or os.getppid()), "host": socket.gethostname(),
               "compile_only": args.compile_only, "artifact_paths": args.artifact}
+    # A run made before deletion cannot validate the remaining design. A
+    # run-only invocation inherits the elaboration inventory of its build.
+    baseline = state / "hdl-baseline.json"
+    if args.run_only:
+        record["deleted_at_build"] = build.get("deleted_at_build", [])
+    elif baseline.is_file():
+        inventory = json.loads(baseline.read_text(encoding="utf-8"))
+        record["deleted_at_build"] = sorted(
+            name for name in inventory if not (root / name).is_file())
     if getattr(args, "seeds", None) is not None:
         record["seeds"] = args.seeds.split()
         record["runtime_args"] = getattr(args, "runtime_args", "")

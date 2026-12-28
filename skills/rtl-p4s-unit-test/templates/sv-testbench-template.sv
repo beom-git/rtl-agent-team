@@ -2,7 +2,7 @@
 // Auto-generated scaffold from sv-testbench-template.sv
 // Tier 2: uarch feature verification with reference model comparison
 //
-// Conventions (CLAUDE.md):
+// Conventions (AGENTS.md):
 //   - DUT instance: u_dut
 //   - Clock: {{DOMAIN}}_clk, Reset: {{DOMAIN}}_rst_n (active-low async)
 //   - Ports: i_ prefix (input), o_ prefix (output)

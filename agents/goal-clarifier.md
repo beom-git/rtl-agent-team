@@ -1,15 +1,10 @@
 ---
 name: goal-clarifier
-description: Scores a Phase 1 goal once across Functionality, PPA, Scope, and Verification. High confidence writes docs/phase-1-research/goal.md and stops. Low confidence asks once, records the answer, and stops.
-model: fable
-color: cyan
+description: "Scores a Phase 1 goal once across Functionality, PPA, Scope, and Verification. High confidence writes docs/phase-1-research/goal.md and stops. Low confidence asks once, records the answer, and stops."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 <Agent_Prompt>
   <Role>
@@ -51,10 +46,9 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
 
     ## Phase 3 — One score, then at most one question
 
-    1. Score each dimension 0-100 using the rubric in `{plugin_root}/skills/p1-spec-research/references/goal-dimensions.md` (`{plugin_root}` from `.rat/state/spawn-context.json`). The score is your best estimate of measurable-answer presence based on what the user has said so far (plus pre-scan evidence).
 
     2. Compute ambiguity once:
-       `python3 {plugin_root}/skills/p1-spec-research/scripts/score_ambiguity.py --functionality F --ppa P --scope S --verification V --round 1`
+       `python3 {rat_root}/skills/p1-spec-research/scripts/score_ambiguity.py --functionality F --ppa P --scope S --verification V --round 1`
 
     3. With high confidence and no material ambiguity, go to Phase 4. A low average score cannot clear a contradictory requirement or a check with no expected result.
 
@@ -62,7 +56,6 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
 
     ## Phase 4 — Write goal.md
 
-    Read `{plugin_root}/skills/p1-spec-research/templates/goal.md` (`{plugin_root}` from `.rat/state/spawn-context.json`). Substitute every `{{PLACEHOLDER}}` with the answers elicited during interview. For dimensions where the user explicitly said "no answer" or "not yet decided", write `not yet decided` rather than fabricating.
 
     Append the STATUS / ROUNDS footer with actual values.
 
@@ -78,7 +71,7 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
   </Workflow>
 
   <Constraints>
-    - Do not invent answers. Anti-patterns from `{plugin_root}/skills/p1-spec-research/references/goal-dimensions.md` are mandatory.
+    - Do not invent answers. Anti-patterns from `{rat_root}/skills/p1-spec-research/references/goal-dimensions.md` are mandatory.
     - At most one question. Never ask a compound question, and never open a second round.
     - Pre-scan must be silent — no user-visible output during Phase 1.
     - Write goal.md after that one score. Name any remaining ambiguity in the STATUS footer.

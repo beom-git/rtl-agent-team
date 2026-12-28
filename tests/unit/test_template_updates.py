@@ -20,7 +20,7 @@ def installation(tmp_path):
     (plugin / memory_models).mkdir(parents=True)
     for filename in ("spreg.sv", "tpreg.sv", "dpreg.sv"):
         shutil.copy2(REPO_ROOT / memory_models / filename, plugin / memory_models / filename)
-    for relative in ["scripts/run_sim.sh", "scripts/verify_evidence.py", "scripts/eda_runner.py", "scripts/eda_setup.py", "scripts/regression_evidence.py", "scripts/merge_coverpoint_logs.py", "hooks/lib/python-util.sh", "skills/rtl-p5s-func-verify/scripts/run_regression.sh", "skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh"]:
+    for relative in ["scripts/run_sim.sh", "scripts/verify_evidence.py", "scripts/eda_runner.py", "scripts/eda_setup.py", "scripts/regression_evidence.py", "scripts/merge_coverpoint_logs.py", "scripts/lib/python-util.sh", "skills/rtl-p5s-func-verify/scripts/run_regression.sh", "skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh"]:
         target = plugin / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO_ROOT / relative, target)
@@ -117,22 +117,22 @@ def test_managed_script_and_guide_update_together(installation):
     assert snapshot(workspace) == before
     install("--update")
     assert "updated template" in (workspace / "syn/scripts/run_syn.sh").read_text()
-    assert "updated template" in (workspace / "docs/CLAUDE.md").read_text()
+    assert "updated template" in (workspace / "docs/AGENTS.md").read_text()
 
 
 def test_user_edit_survives_repeated_updates(installation):
     plugin, workspace, install = installation
     install()
-    target = workspace / ".claude/rules/rtl-verification-gate.md"
+    target = workspace / ".rat/rules/rtl-verification-gate.md"
     target.write_text(target.read_text() + "\nproject-specific verification\n")
     source = plugin / "skills/rat-init-project/templates/rules/rtl-verification-gate.md"
     source.write_text(re.sub(r"rat-version: (\d+)\.(\d+)\.(\d+)", lambda m: "rat-version: "+m[1]+"."+m[2]+"."+str(int(m[3])+1), source.read_text()))
     original = target.read_bytes()
     for _ in range(2):
         result = install("--update")
-        assert "REVIEW .claude/rules/rtl-verification-gate.md" in result.stdout
+        assert "REVIEW .rat/rules/rtl-verification-gate.md" in result.stdout
         assert target.read_bytes() == original
-    candidate = workspace / ".rat/template-updates/.claude/rules/rtl-verification-gate.md"
+    candidate = workspace / ".rat/template-updates/.rat/rules/rtl-verification-gate.md"
     assert candidate.read_bytes() == source.read_bytes()
 
 

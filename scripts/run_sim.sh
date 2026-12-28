@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rat-version: 1.0.1
+# rat-version: 1.0.3
 # run_sim.sh — Simulator-agnostic compile + run script for RTL Agent Team
 # Usage: scripts/run_sim.sh [OPTIONS] [SV_FILES...]
 #
@@ -22,7 +22,7 @@ for candidate in "$SCRIPT_HOME/eda_runner.py" "$SCRIPT_HOME/../lib/eda_runner.py
 done
 export RAT_TOOL_CATEGORY=simulators
 _PY_SELECTOR="$PROJECT_ROOT/lib/python-util.sh"
-for candidate in "$SCRIPT_HOME/../hooks/lib/python-util.sh" "$SCRIPT_HOME/../lib/python-util.sh" "$SCRIPT_HOME/../../lib/python-util.sh"; do
+for candidate in "$SCRIPT_HOME/../scripts/lib/python-util.sh" "$SCRIPT_HOME/../lib/python-util.sh" "$SCRIPT_HOME/../../lib/python-util.sh"; do
   [[ -f "$_PY_SELECTOR" ]] || _PY_SELECTOR="$candidate"
 done
 if [[ -f "$_PY_SELECTOR" ]]; then
@@ -150,7 +150,7 @@ if [[ -z "$SIM" || "$SIM" == auto ]]; then
     done
   fi
   if [[ -z "$SIM" ]]; then
-    echo "ERROR: no simulator is configured or found on PATH (tried iverilog, verilator, vcs, xrun, vsim). Run /rtl-agent-team:rat-setup or pass --sim." >&2
+    echo "ERROR: no simulator is configured or found on PATH (tried iverilog, verilator, vcs, xrun, vsim). Run \$rat-setup or pass --sim." >&2
     exit 2
   fi
 fi

@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
-"""Measure changes to project HDL across paired edit or shell tool events."""
+"""Measure changes to project HDL between CLI checkpoints."""
 
 import hashlib
 import json
 import os
 from pathlib import Path
-import re
-import sys
-import time
+import argparse
 
-from verify_evidence import atomic_json, digest, source_digest
+from verify_evidence import atomic_json, source_digest
 
 
 EXTENSIONS = {".sv", ".svh", ".v", ".vh"}
-TOOL_EVENTS = {"PreToolUse", "PostToolUse", "PostToolUseFailure"}
-PATCH_PATH = re.compile(r"^\*\*\* (?:Add File|Update File|Delete File|Move to): (.+)$")
 # formal/ holds properties checked by the formal flow; pnr/ holds generated netlists;
 # experiment/ holds fetched or generated run results.
 OUTPUT_ROOTS = {"syn", "lint", "reviews", "docs", "formal", "pnr", "experiment"}
-IGNORED_DIRS = {".git", ".rat", ".rtl-agent-team", ".claude", ".worktrees",
+IGNORED_DIRS = {".git", ".rat", ".rtl-agent-team", ".codex", ".agents", ".worktrees",
                 ".venv", "node_modules", "obj_dir", "sim_build"}
 
 
@@ -44,101 +40,29 @@ def source_tree(root):
                 yield path
 
 
-def candidates(root, tool, payload):
-    if tool == "Bash":
-        return source_tree(root)
-    tool_input = payload.get("tool_input", {})
-    if tool == "apply_patch":
-        # Codex matches the Edit/Write hook aliases but sends its native patch.
-        # Only operation headers select candidates; snapshots establish what changed.
-        raw_paths = [match[1] for line in tool_input.get("command", "").splitlines()
-                     if (match := PATCH_PATH.fullmatch(line.strip()))]
-    else:
-        raw_paths = [tool_input.get("file_path")]
-    base = Path(payload.get("cwd") or root)
-    paths = {(base / raw).resolve() for raw in raw_paths if raw}
-    return [path for path in paths
-            if path.is_relative_to(root) and is_source(path.relative_to(root))] or None
+def snapshot(root):
+    return {str(p.relative_to(root)): source_digest(p)
+            for p in source_tree(root) if p.is_file() and not p.is_symlink()}
 
 
-def snapshot(paths, root, identity=False):
-    """Raw hash per file; also compute behavioral identity for explicitly named edit targets."""
-    values = {}
-    for path in paths:
-        if not path.is_file() or path.is_symlink():
-            continue
-        try:
-            values[str(path.relative_to(root))] = [digest(path), source_digest(path) if identity else None]
-        except FileNotFoundError:
-            # Another tool removed this file while we were reading the tree.
-            continue
-    return values
+def state_path(root):
+    state = root / ".rat/state"
+    if state.resolve() != state or (state / "hdl-baseline.json").is_symlink():
+        raise ValueError("unsafe project state path")
+    return state / "hdl-baseline.json"
 
 
-def main(root, state):
-    payload = json.load(sys.stdin)
-    event = payload.get("hook_event_name")
-    tool = payload.get("tool_name")
-    tool_id = payload.get("tool_use_id", "")
-    if event not in TOOL_EVENTS or tool not in {"Bash", "Edit", "Write", "apply_patch"}:
-        return 0
-    if not isinstance(tool_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,160}", tool_id):
-        return 1
-    key = hashlib.sha256(json.dumps([payload.get("session_id"), tool_id]).encode()).hexdigest()
-    directory = state / "rtl-tool-snapshots"
-    if directory.is_symlink():
-        return 1
-    path = directory / (key + ".json")
-    paths = candidates(root, tool, payload)
-    if paths is None:
-        return 0
-    if event == "PreToolUse":
-        current = snapshot(paths, root, identity=tool != "Bash")
-        # Old snapshots can remain after a tool call is denied or a session is killed.
-        for old in directory.glob("*.json"):
-            try:
-                if time.time() - old.stat().st_mtime > 86400:
-                    old.unlink(missing_ok=True)
-            except FileNotFoundError:
-                continue
-        atomic_json(path, current)
-        return 0
-    if not path.is_file() or path.is_symlink():
-        return 1
-    before = json.loads(path.read_text())
-    after = snapshot(paths, root)
-    path.unlink(missing_ok=True)
-    # Raw hash -> identity of earlier contents, so a comment-only Bash edit of a file
-    # seen before is not a change. An unknown earlier identity counts as a change.
-    cache_path = state / "hdl-identity-cache.json"
-    try:
-        cache = json.loads(cache_path.read_text()) if not cache_path.is_symlink() else {}
-    except (OSError, ValueError):
-        cache = {}
-    cache = cache if isinstance(cache, dict) and len(cache) < 20000 else {}
-    learned = {}
-    for name in sorted(before.keys() | after.keys()):
-        old, new = before.get(name), after.get(name)
-        if old is None or new is None:
-            print(root / name)
-            continue
-        old_raw, old_identity = (old, None) if isinstance(old, str) else old
-        if old_raw == new[0]:
-            continue
-        new_identity = source_digest(root / name)
-        old_identity = old_identity or cache.get(old_raw)
-        learned[new[0]] = new_identity
-        if old_identity:
-            learned[old_raw] = old_identity
-        if old_identity != new_identity:
-            print(root / name)
-    if learned:
-        atomic_json(cache_path, {**cache, **learned})
-    return 0
+def initialize(root):
+    path = state_path(root)
+    if not path.exists():
+        atomic_json(path, snapshot(root))
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main(Path(sys.argv[1]).resolve(), Path(sys.argv[2])))
-    except (OSError, ValueError, TypeError, AttributeError):
-        sys.exit(1)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", required=True, type=Path)
+    args = parser.parse_args()
+    if not args.root.is_dir():
+        parser.error("project root must exist")
+    print(json.dumps({"baseline_files": len(initialize(args.root.resolve()))}))

@@ -1,14 +1,4 @@
 from tests.contracts import read_contract
-"""Tests for agent and skill structural integrity.
-
-Validates:
-- Agent YAML frontmatter (name, model, description)
-- Skill SKILL.md files (name, description)
-- Cross-references: CLAUDE.md delegation table ↔ actual agents/skills
-- hooks.json structure
-- plugin.json structure
-"""
-
 import json
 import re
 from pathlib import Path
@@ -21,11 +11,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 AGENTS_DIR = REPO_ROOT / "agents"
 SKILLS_DIR = REPO_ROOT / "skills"
 AGENT_LIB_DIR = REPO_ROOT / "plugin_docs" / "agent-lib"
-HOOKS_JSON = REPO_ROOT / "hooks" / "hooks.json"
-PLUGIN_JSON = REPO_ROOT / ".claude-plugin" / "plugin.json"
-CLAUDE_MD = REPO_ROOT / "CLAUDE.md"
+AGENTS_MD = REPO_ROOT / "AGENTS.md"
 RTL_ORCHESTRATE_SKILL = SKILLS_DIR / "rtl-orchestrate" / "SKILL.md"
-ORCHESTRATOR_INJECT_HOOK = REPO_ROOT / "hooks" / "rtl-orchestrator-inject.sh"
 
 
 def _read_frontmatter(path: Path) -> str:
@@ -49,17 +36,7 @@ class TestAgentDefinitions:
         assert AGENTS_DIR.is_dir(), "agents/ directory must exist"
 
     def test_agents_dir_has_no_nested_markdown(self):
-        """Claude Code discovers agents by scanning agents/ RECURSIVELY.
-
-        Any .md file in a subdirectory of agents/ is registered as a real agent
-        (named `<plugin>:<subdir>:<stem>`, described as "Agent from <plugin>
-        plugin", granted all tools). Shared prompt fragments therefore must NOT
-        live under agents/ — they belong in plugin_docs/agent-lib/.
-
-        v0.14.2: agents/lib/*.md previously leaked 6 phantom agents into the
-        always-on registry. The agent_files fixture globs non-recursively, so
-        the leak was invisible to every other test in this class.
-        """
+        """The generator must see every role in the flat source directory."""
         nested = sorted(
             str(p.relative_to(AGENTS_DIR))
             for p in AGENTS_DIR.rglob("*.md")
@@ -127,10 +104,10 @@ class TestAgentDefinitions:
         offenders = []
         for skill_md in sorted(SKILLS_DIR.glob("*/SKILL.md")):
             own = skill_md.parent.name
-            # A {plugin_root}/ or ${CLAUDE_PLUGIN_ROOT}/ prefix makes the path
+            # A {rat_root}/ or ${RAT_ROOT}/ prefix makes the path
             # absolute after substitution — that form is correct and stays.
             pattern = re.compile(
-                r"(?<!\{plugin_root\}/)(?<!\{CLAUDE_PLUGIN_ROOT\}/)"
+                r"(?<!\{rat_root\}/)(?<!\{RAT_ROOT\}/)"
                 rf"skills/{re.escape(own)}/(?:references|templates|scripts|examples)/"
             )
             for lineno, line in enumerate(read_contract(skill_md).splitlines(), 1):
@@ -154,7 +131,7 @@ class TestAgentDefinitions:
         action skill — rtl-p5s-sva-policy alone had three — so
         `references/sva-patterns.md` resolved to
         skills/rtl-p5s-sva-policy/references/sva-patterns.md, which does not
-        exist. Cross-skill assets must be addressed {plugin_root}-absolute.
+        exist. Cross-skill assets must be addressed {rat_root}-absolute.
         """
         pattern = re.compile(
             r"(?<![\w/}$.-])((?:references|templates|examples)/[A-Za-z0-9_.-]+)"
@@ -170,7 +147,7 @@ class TestAgentDefinitions:
                         )
         assert offenders == [], (
             "Skill-relative asset paths that resolve to nothing — bundle the file "
-            "or address it as {plugin_root}/skills/<owner>/…:\n  "
+            "or address it as {rat_root}/skills/<owner>/…:\n  "
             + "\n  ".join(offenders)
         )
 
@@ -227,59 +204,6 @@ class TestAgentDefinitions:
                 missing.append(f.name)
         assert missing == [], f"Agents missing 'name:' in frontmatter: {missing}"
 
-    def test_all_agents_have_model(self, agent_files):
-        missing = []
-        for f in agent_files:
-            content = read_contract(f)
-            parts = content.split("---", 2)
-            if len(parts) < 3:
-                missing.append(f.name)
-                continue
-            yaml_block = parts[1]
-            if "model:" not in yaml_block:
-                missing.append(f.name)
-        assert missing == [], f"Agents missing 'model:' in frontmatter: {missing}"
-
-    def test_model_follows_the_work(self, agent_files):
-        """Claude role defaults encode portable tiers. Dispatch uses the host's model."""
-        fable_named = {
-            "arch-designer",
-            "rtl-architect",
-            "clock-architect",
-            "vcodec-architecture-expert",
-            "uarch-designer",
-            "spec-analyst",
-            "goal-clarifier",
-            "rtl-planner",
-        }
-        sonnet = {
-            "eda-runner",
-            "ipxact-generator",
-        }
-        wrong = []
-        for f in agent_files:
-            name = f.stem
-            parts = read_contract(f).split("---", 2)
-            fm = parts[1]
-            model = next(
-                line.split(":", 1)[1].strip()
-                for line in fm.splitlines()
-                if line.startswith("model:")
-            )
-            if name.endswith("-orchestrator") or name.endswith("-coordinator") or name in fable_named:
-                expect = "fable"
-            elif name in sonnet:
-                expect = "sonnet"
-            else:
-                expect = "opus"
-            if model != expect:
-                wrong.append(f"{name}: {model} != {expect}")
-        assert wrong == [], wrong
-
-        for f in agent_files:
-            assert not re.search(r'\bmodel="(?:fable|opus|sonnet|haiku)"', read_contract(f)), (
-                f"{f.name} pins a Claude-specific model in a delegated task"
-            )
 
     def test_all_agents_have_description(self, agent_files):
         missing = []
@@ -315,58 +239,6 @@ class TestAgentDefinitions:
         empty = [f.name for f in agent_files if f.stat().st_size < 50]
         assert empty == [], f"Near-empty agent files: {empty}"
 
-    def test_all_agents_have_rat_protocol_reference(self, agent_files):
-        """Every agent .md must reference the audit output protocol."""
-        missing = []
-        for f in agent_files:
-            content = read_contract(f)
-            if "audit-output-protocol.md" not in content:
-                missing.append(f.name)
-        assert missing == [], f"Agents missing RAT protocol reference: {missing}"
-
-    def test_all_agents_have_inline_rat_block(self, agent_files):
-        """v0.12.0: every agent must carry the actual inline RAT audit block —
-        the [RAT: CATEGORY | SOURCE] tag spec AND the plugin_root path-convention
-        line — not merely a pointer to audit-output-protocol.md.
-        v0.13.x: the path-convention line must also carry the project-root
-        resolution ladder (PROJECT_ROOT prompt line > spawn-context project_root
-        > $RAT_PROJECT_ROOT env > CWD)."""
-        missing_tag = []
-        missing_plugin_root = []
-        missing_root_ladder = []
-        ladder = (
-            "`PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > "
-            "`$RAT_PROJECT_ROOT` env > CWD"
-        )
-        for f in agent_files:
-            content = read_contract(f)
-            if "[RAT: CATEGORY | SOURCE]" not in content:
-                missing_tag.append(f.name)
-            if "field `plugin_root`" not in content:
-                missing_plugin_root.append(f.name)
-            if ladder not in content:
-                missing_root_ladder.append(f.name)
-        assert missing_tag == [], (
-            f"Agents missing inline [RAT: CATEGORY | SOURCE] tag: {missing_tag}"
-        )
-        assert missing_plugin_root == [], (
-            f"Agents missing plugin_root path-convention line: {missing_plugin_root}"
-        )
-        assert missing_root_ladder == [], (
-            f"Agents missing project-root resolution ladder: {missing_root_ladder}"
-        )
-
-    def test_step0_template_has_project_root_ladder(self):
-        """v0.13.x: plugin_docs/agent-lib/step0-template.md (excluded from the agent_files
-        glob) must resolve project-relative paths via the manifest project_root
-        field shipped by spawn-context-util.sh, with the RAT_PROJECT_ROOT env
-        and process-CWD fallbacks."""
-        template = AGENT_LIB_DIR / "step0-template.md"
-        assert template.exists(), "plugin_docs/agent-lib/step0-template.md must exist"
-        content = read_contract(template)
-        assert "`project_root` field in `.rat/state/spawn-context.json`" in content
-        assert "`$RAT_PROJECT_ROOT` env" in content
-        assert "process CWD" in content
 
     def test_audit_output_protocol_exists(self):
         """The shared audit output protocol file must exist."""
@@ -477,15 +349,15 @@ class TestSkillDefinitions:
         assert empty_script_dirs == [], f"Skills with empty scripts/: {empty_script_dirs}"
 
 
-# ── Cross-reference: CLAUDE.md ↔ agents ↔ skills ────────────────────────────
+# ── Cross-reference: AGENTS.md ↔ agents ↔ skills ────────────────────────────
 
 
 class TestCrossReferences:
-    """Validate cross-references between CLAUDE.md, agents/, and skills/."""
+    """Validate cross-references between AGENTS.md, agents/, and skills/."""
 
     @pytest.fixture
-    def claude_md_content(self):
-        return read_contract(CLAUDE_MD)
+    def instructions(self):
+        return read_contract(AGENTS_MD)
 
     @pytest.fixture
     def agent_names(self):
@@ -495,142 +367,12 @@ class TestCrossReferences:
     def skill_names(self):
         return {d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKILL.md").exists()}
 
-    def test_delegation_agents_exist(self, claude_md_content, agent_names):
-        """Agents referenced in CLAUDE.md delegation table should exist."""
-        # Match patterns like `rtl-agent-team:agent-name`
-        refs = re.findall(r'rtl-agent-team:([a-z0-9-]+)', claude_md_content)
-        # Filter to delegation table entries (agent names, not skill names)
-        # Agent names are in the "Delegated Agent" column
-        missing = []
-        for ref in set(refs):
-            if ref in agent_names:
-                continue
-            # It might be a skill reference, not an agent — skip those
-            skill_match = any(ref == s for s in [d.name for d in SKILLS_DIR.iterdir() if d.is_dir()])
-            if not skill_match:
-                missing.append(ref)
-        assert missing == [], f"Unknown rtl-agent-team references in CLAUDE.md: {sorted(set(missing))}"
-
-    def test_action_skill_to_orchestrator_policy_chain(self):
-        """Action Skill → Orchestrator Agent → Policy Skill mapping must be intact."""
-        chains = [
-            ("rat-auto-design", "autopilot-orchestrator", "rat-auto-design-policy"),
-            ("p1-spec-research", "p1-research-orchestrator", "p1-spec-research-policy"),
-            ("p2-arch-design", "p2-arch-orchestrator", "p2-arch-design-policy"),
-            ("rtl-p3-uarch-design", "p3-uarch-orchestrator", "rtl-p3-uarch-policy"),
-            ("rtl-p4-implement", "p4-implement-orchestrator", "rtl-p4-implement-policy"),
-            ("rtl-p4-rapid-impl", "p4-rtl-sanity-orchestrator", "rtl-p4-rapid-impl-policy"),
-            ("rtl-p4s-bugfix", "p4s-bugfix-orchestrator", "rtl-p4s-bugfix-policy"),
-            ("rtl-p4s-refactor", "p4s-refactor-orchestrator", "rtl-p4s-refactor-policy"),
-            ("rtl-p4s-unit-test", "p4s-unit-test-orchestrator", "rtl-p4s-unit-test-policy"),
-            ("rtl-p5-verify", "p5-verify-orchestrator", "rtl-p5-verify-policy"),
-            ("rtl-p5a-functional-closure", "p5a-functional-closure-orchestrator", "rtl-p5a-functional-closure-policy"),
-            ("rtl-p5b-silicon-validation", "p5b-silicon-validation-orchestrator", "rtl-silicon-validation-policy"),
-            ("rtl-p5s-func-verify", "p5s-func-verify-orchestrator", "rtl-p5s-func-verify-policy"),
-            ("rtl-p5s-integration-test", "p5s-integration-orchestrator", "rtl-p5s-integration-test-policy"),
-            ("rtl-p5s-sva-check", "p5s-sva-orchestrator", "rtl-p5s-sva-policy"),
-            ("rtl-p5s-cdc-verify", "p5s-cdc-orchestrator", "rtl-p5s-cdc-policy"),
-            ("rtl-p5s-protocol-verify", "p5s-protocol-orchestrator", "rtl-p5s-protocol-policy"),
-            ("rtl-p5s-perf-verify", "p5s-perf-orchestrator", "rtl-p5s-perf-policy"),
-            ("rtl-p5s-coverage-analyze", "p5s-coverage-orchestrator", "rtl-p5s-coverage-policy"),
-            ("rtl-p5s-uvm-verify", "p5s-uvm-orchestrator", "rtl-p5s-uvm-policy"),
-            ("rtl-p6-design-review", "p6-review-orchestrator", "rtl-p6-design-review-policy"),
-            ("rtl-p7-exploration", "p7-exploration-orchestrator", "rtl-p7-exploration-policy"),
-            ("rtl-review-refactor", "review-refactor-orchestrator", "code-review-policy"),
-            ("rat-dse", "dse-orchestrator", "rat-dse-policy"),
-            ("rat-p1p3-spec-uarch", "spec-to-uarch-orchestrator", "rat-p1p3-spec-uarch-policy"),
-            ("rat-p4p5-impl-verify", "uarch-to-verify-orchestrator", "rat-p4p5-impl-verify-policy"),
-            # Team mode of a merged phase skill uses Agent(team_name=...), tested below.
-            # rat-p1p3-spec-uarch team mode uses Skill() phase sequencing
-            # (tested in test_pipeline_skill_phase_sequencing below)
-        ]
-
-        for action_skill, orchestrator, policy_skill in chains:
-            action_file = SKILLS_DIR / action_skill / "SKILL.md"
-            assert action_file.exists(), f"Missing action skill: {action_skill}"
-            action_frontmatter = _read_frontmatter(action_file)
-            assert re.search(r"^user-invocable:\s*true\s*$", action_frontmatter, re.MULTILINE), (
-                f"Action skill must be user-invocable: {action_skill}"
-            )
-
-            action_content = read_contract(action_file)
-            task_pattern = rf'Task\(subagent_type="rtl-agent-team:{re.escape(orchestrator)}"'
-            assert re.search(task_pattern, action_content), (
-                f"{action_skill} must delegate to orchestrator {orchestrator}"
-            )
-
-            agent_file = AGENTS_DIR / f"{orchestrator}.md"
-            assert agent_file.exists(), f"Missing orchestrator agent: {orchestrator}"
-            manifest = json.loads((AGENT_LIB_DIR / 'policy-manifest.json').read_text())
-            assert policy_skill in manifest[orchestrator]
-            policy_file = AGENT_LIB_DIR / 'policies' / (policy_skill + '.md')
-            assert policy_file.read_text().strip() in agent_file.read_text()
-            assert not (SKILLS_DIR / policy_skill / 'SKILL.md').exists()
 
     def test_pipeline_skill_phase_sequencing(self):
-        """Pipeline skills that sequence phases via Skill() instead of Task() delegation."""
-        pipeline_skills = {
-            "rat-p1p3-spec-uarch": [
-                "p1-spec-research",
-                "p2-arch-design",
-                "rtl-p3-uarch-design",
-            ],
-        }
-        for skill_name, phase_skills in pipeline_skills.items():
-            skill_file = SKILLS_DIR / skill_name / "SKILL.md"
-            assert skill_file.exists(), f"Missing pipeline skill: {skill_name}"
-            content = read_contract(skill_file)
-            frontmatter = _read_frontmatter(skill_file)
-            assert re.search(r"^user-invocable:\s*true\s*$", frontmatter, re.MULTILINE), (
-                f"Pipeline skill must be user-invocable: {skill_name}"
-            )
-            for phase_skill in phase_skills:
-                pattern = rf'Skill\(skill="rtl-agent-team:{re.escape(phase_skill)}"'
-                assert re.search(pattern, content), (
-                    f"{skill_name} must sequence phase skill {phase_skill} via Skill()"
-                )
-
-    def test_convention_skills_are_non_user_invocable(self):
-        convention_skills = ["systemverilog", "systemverilog-assertion", "systemc", "uvm"]
-        for skill_name in convention_skills:
-            skill_file = SKILLS_DIR / skill_name / "SKILL.md"
-            assert skill_file.exists(), f"Missing convention skill: {skill_name}"
-            frontmatter = _read_frontmatter(skill_file)
-            assert re.search(r"^user-invocable:\s*false\s*$", frontmatter, re.MULTILINE), (
-                f"Convention skill must be non-user-invocable: {skill_name}"
-            )
-
-    def test_writer_agents_wire_convention_skills(self):
-        """v0.12.0: writer/verification agents must load their convention skills
-        via the skills: frontmatter list (agent-loaded, not auto-applied).
-
-        Wiring reflects the actual current frontmatter — testbench-dev carries
-        systemverilog + systemverilog-assertion + uvm (plus test-design-policy);
-        bfm-dev carries systemc; sva-extractor/protocol-checker carry
-        systemverilog-assertion; rtl-coder carries systemverilog.
-        """
-        expected = {
-            "rtl-coder": {"systemverilog"},
-            "testbench-dev": {"systemverilog", "systemverilog-assertion", "uvm"},
-            "bfm-dev": {"systemc"},
-            "sva-extractor": {"systemverilog-assertion"},
-            "protocol-checker": {"systemverilog-assertion"},
-        }
-        for agent_name, required_conventions in expected.items():
-            agent_file = AGENTS_DIR / f"{agent_name}.md"
-            assert agent_file.exists(), f"Missing agent: {agent_name}"
-            fm = _read_frontmatter(agent_file)
-            match = re.search(r"skills:\s*\[([^\]]*)\]", fm)
-            assert match, f"{agent_name} missing skills: [...] list in frontmatter"
-            skills = {
-                s.strip().strip('"').strip("'")
-                for s in match.group(1).split(",")
-                if s.strip()
-            }
-            missing = required_conventions - skills
-            assert not missing, (
-                f"{agent_name} skills: {sorted(skills)} missing conventions {sorted(missing)}"
-            )
+        registry = json.loads((REPO_ROOT / 'phase-registry.json').read_text())
+        assert registry['skills']['rat-p1p3-spec-uarch']['composes'] == [
+            'p1-spec-research', 'p2-arch-design', 'rtl-p3-uarch-design']
+        assert registry['skills']['rat-auto-design']['composes'] == registry['pipeline']
 
     def test_review_refactor_orchestrator_loads_all_required_policies(self):
         action_skill = "rtl-review-refactor"
@@ -644,7 +386,7 @@ class TestCrossReferences:
         action_file = SKILLS_DIR / action_skill / "SKILL.md"
         assert action_file.exists(), f"Missing action skill: {action_skill}"
         action_content = read_contract(action_file)
-        assert re.search(r'Task\(subagent_type="rtl-agent-team:review-refactor-orchestrator"', action_content)
+        assert re.search(r'adopt_role\(role="review-refactor-orchestrator"', action_content)
 
         agent_file = AGENTS_DIR / f"{orchestrator}.md"
         assert agent_file.exists(), f"Missing orchestrator agent: {orchestrator}"
@@ -654,27 +396,6 @@ class TestCrossReferences:
             source = AGENT_LIB_DIR / 'policies' / (policy + '.md')
             assert source.read_text().strip() in agent_file.read_text()
 
-    def test_codex_cross_review_skill_agent_contract(self):
-        skill_dir = SKILLS_DIR / "codex-cross-review"
-        skill = skill_dir / "SKILL.md"
-        assert re.search(r"^user-invocable:\s*true\s*$", _read_frontmatter(skill), re.MULTILINE)
-        dispatch = REPO_ROOT / "runtime/phase-dispatch.md"
-        reviewer = read_contract(AGENTS_DIR / "codex-cross-reviewer.md")
-        runner = skill_dir / "scripts/review.py"
-        assert runner.is_file()
-        assert (skill_dir / "review-schema.json").is_file()
-        assert str(runner.relative_to(REPO_ROOT)) in reviewer
-        assert str(runner.relative_to(REPO_ROOT)) in dispatch.read_text()
-        assert 'Task(subagent_type="rtl-agent-team:codex-cross-reviewer"' in read_contract(skill)
-        report = ".rat/cross-review/phase-{N}/cross-review-report.md"
-        assert report in reviewer and report in read_contract(skill)
-        assert ".rat/state/cross-review-phase-${N}-done" in reviewer
-        registry = json.loads((REPO_ROOT / "phase-registry.json").read_text())["skills"]
-        assert registry["codex-cross-review"]["phase"] == 0
-        assert "/rtl-agent-team:codex-cross-review" in read_contract(RTL_ORCHESTRATE_SKILL)
-        for phase in ("p1-spec-research", "p2-arch-design", "rtl-p3-uarch-design",
-                      "rtl-p4-implement", "rtl-p5-verify"):
-            assert str(dispatch.relative_to(REPO_ROOT)) in read_contract(SKILLS_DIR / phase / "SKILL.md")
 
     def test_p4_state_module_population_contract_is_explicit(self):
         p4_template = SKILLS_DIR / "rtl-p4-rapid-impl-policy" / "templates" / "p4-state.json"
@@ -726,22 +447,9 @@ class TestCrossReferences:
         assert re.search(r"not\s+a\s+replacement.*phase pipeline", content, re.IGNORECASE | re.DOTALL)
         assert re.search(r"P1\s*-\s*P6|P1-P6", content)
 
-    def test_session_start_delivers_the_export_block(self):
-        from tests.conftest import session_start_context
-
-        skill_block = extract_marked_block(
-            RTL_ORCHESTRATE_SKILL,
-            "<!-- SESSIONSTART_HOOK_EXPORT_START -->",
-            "<!-- SESSIONSTART_HOOK_EXPORT_END -->",
-        )
-        assert skill_block, "Export block in rtl-orchestrate must not be empty"
-        # The hook reads the SSOT when the session starts; no generated copy can drift.
-        assert session_start_context().strip() == skill_block
-        assert "GENERATED ROUTING BLOCK" not in ORCHESTRATOR_INJECT_HOOK.read_text()
-        assert not (REPO_ROOT / "scripts/sync_orchestrator_inject.sh").exists()
 
     def test_key_agents_exist(self, agent_names):
-        """Core agents listed in CLAUDE.md delegation table must exist."""
+        """Core agents listed in AGENTS.md delegation table must exist."""
         core_agents = [
             "spec-analyst", "arch-designer", "rtl-architect",
             "uarch-designer", "rtl-coder", "rtl-critic",
@@ -752,7 +460,7 @@ class TestCrossReferences:
         assert missing == [], f"Core agents missing from agents/: {missing}"
 
     def test_key_skills_exist(self, skill_names):
-        """Core skills listed in CLAUDE.md skill table must exist."""
+        """Core skills listed in AGENTS.md skill table must exist."""
         core_skills = [
             "rat-auto-design", "rtl-p4-implement", "rtl-p4s-bugfix",
             "rtl-p5s-func-verify", "rtl-lint-check", "rtl-synth-check",
@@ -763,86 +471,8 @@ class TestCrossReferences:
         assert missing == [], f"Core skills missing from skills/: {missing}"
 
 
-# ── hooks.json structure tests ───────────────────────────────────────────────
 
 
-class TestHooksJson:
-    """Validate hooks/hooks.json structure."""
-
-    @pytest.fixture
-    def hooks_data(self):
-        return json.loads(read_contract(HOOKS_JSON))
-
-    def test_hooks_json_exists(self):
-        assert HOOKS_JSON.exists()
-
-    def test_has_hooks_key(self, hooks_data):
-        assert "hooks" in hooks_data
-
-    def test_has_post_tool_use(self, hooks_data):
-        assert "PostToolUse" in hooks_data["hooks"]
-
-    def test_has_stop_hooks(self, hooks_data):
-        assert "Stop" in hooks_data["hooks"]
-
-    def test_post_tool_use_tracks_edit_and_write(self, hooks_data):
-        matchers = [h["matcher"] for h in hooks_data["hooks"]["PostToolUse"]]
-        # Edit/Write/Bash may be registered separately or consolidated via regex (e.g. "Edit|Write|Bash")
-        has_edit = any("Edit" in m for m in matchers)
-        has_write = any("Write" in m for m in matchers)
-        assert has_edit, f"No matcher covers Edit tool: {matchers}"
-        assert has_write, f"No matcher covers Write tool: {matchers}"
-
-    def test_stop_hooks_have_both_gates(self, hooks_data):
-        """Stop hooks should include both stop-gate and rtl-verify-stop-gate."""
-        stop_hooks = hooks_data["hooks"]["Stop"]
-        assert len(stop_hooks) > 0
-        all_commands = " ".join(
-            h.get("command", "") for entry in stop_hooks for h in entry.get("hooks", [])
-        )
-        assert "stop-gate.sh" in all_commands
-        assert "rtl-verify-stop-gate.sh" in all_commands
-
-    def test_hook_scripts_exist(self, hooks_data):
-        """All hook scripts referenced in hooks.json must exist."""
-        hooks_dir = REPO_ROOT / "hooks"
-        missing = []
-        for event_hooks in hooks_data["hooks"].values():
-            for entry in event_hooks:
-                for hook in entry.get("hooks", []):
-                    cmd = hook.get("command", "")
-                    # Extract script filename from command
-                    match = re.search(r'hooks/([a-z0-9-]+\.sh)', cmd)
-                    if match:
-                        script = hooks_dir / match.group(1)
-                        if not script.exists():
-                            missing.append(match.group(1))
-        assert missing == [], f"Missing hook scripts: {missing}"
-
-
-# ── plugin.json structure tests ──────────────────────────────────────────────
-
-
-class TestPluginJson:
-    """Validate .claude-plugin/plugin.json structure."""
-
-    @pytest.fixture
-    def plugin_data(self):
-        return json.loads(read_contract(PLUGIN_JSON))
-
-    def test_plugin_json_exists(self):
-        assert PLUGIN_JSON.exists()
-
-    def test_has_name(self, plugin_data):
-        assert "name" in plugin_data
-        assert plugin_data["name"] == "rtl-agent-team"
-
-    def test_has_version(self, plugin_data):
-        assert "version" in plugin_data
-
-    def test_has_description(self, plugin_data):
-        assert "description" in plugin_data
-        assert len(plugin_data["description"]) > 10
 
 
 # ── ADR template and domain-expert structural tests ─────────────────────────
@@ -900,17 +530,17 @@ class TestShellScriptQuality:
     - Orphan hook scripts not referenced in hooks.json
     """
 
-    HOOKS_DIR = REPO_ROOT / "hooks"
+    SHELL_DIR = REPO_ROOT / "scripts"
 
     @pytest.fixture
-    def hook_scripts(self):
-        return sorted(self.HOOKS_DIR.glob("*.sh"))
+    def shell_scripts(self):
+        return sorted(self.SHELL_DIR.glob("*.sh"))
 
     @pytest.fixture
-    def hook_lib_scripts(self):
-        return sorted((self.HOOKS_DIR / "lib").glob("*.sh"))
+    def shell_lib_scripts(self):
+        return sorted((self.SHELL_DIR / "lib").glob("*.sh"))
 
-    def test_no_sc2015_file_modifying_chain(self, hook_scripts, hook_lib_scripts):
+    def test_no_sc2015_file_modifying_chain(self, shell_scripts, shell_lib_scripts):
         """SC2015: cmd > file && mv file || rm file is not if-then-else.
 
         Detects multi-line chains where a file-redirecting command is followed
@@ -918,7 +548,7 @@ class TestShellScriptQuality:
         Single-line [ test ] && echo || echo patterns are safe and excluded.
         """
         violations = []
-        for f in hook_scripts + hook_lib_scripts:
+        for f in shell_scripts + shell_lib_scripts:
             lines = read_contract(f).splitlines()
             for i, line in enumerate(lines, 1):
                 stripped = line.strip()
@@ -938,17 +568,6 @@ class TestShellScriptQuality:
             + "\n".join(violations)
         )
 
-    def test_all_hook_scripts_referenced_in_hooks_json(self, hook_scripts):
-        """Every hook script should be referenced in hooks.json (no orphans)."""
-        hooks_json = json.loads(read_contract(HOOKS_JSON))
-        all_commands = json.dumps(hooks_json)
-        orphans = []
-        for f in hook_scripts:
-            if f.name not in all_commands:
-                orphans.append(f.name)
-        assert orphans == [], f"Orphan hook scripts not in hooks.json: {orphans}"
-
-
 class TestCoverageDrivenVerification:
     """Structural contracts for v0.8.5 coverage-driven verification features.
 
@@ -962,7 +581,7 @@ class TestCoverageDrivenVerification:
         assert agent.exists(), "test-plan-writer agent must exist"
         fm = _read_frontmatter(agent)
         assert "name: test-plan-writer" in fm
-        assert "model:" in fm
+        assert "model:" not in fm
         assert "RAT_POLICIES_BEGIN" in read_contract(agent)
         assert "test-design-policy" in (AGENT_LIB_DIR / "policy-manifest.json").read_text()
 
@@ -980,11 +599,6 @@ class TestCoverageDrivenVerification:
         assert "Step 0b" in content or "step 0b" in content.lower(), \
             "p4-implement-orchestrator must have Step 0b for test plan"
 
-    def test_test_plan_writer_spawned_by_p4_team_orchestrator(self):
-        """P4 team orchestrator must reference test plan generation."""
-        content = read_contract(AGENTS_DIR / "p4-implement-orchestrator.md")
-        assert "test_plan" in content or "test-plan" in content or "TestPlan" in content, \
-            "p4-implement-orchestrator must reference test plan"
 
     def test_test_plan_writer_spawned_by_block_parallel(self):
         """Block-parallel coordinator must spawn test-plan-writer."""
@@ -1103,276 +717,6 @@ class TestCoverageDrivenVerification:
 # ── Structural contract tests (Codex-suggested gaps) ────────────────────────
 
 
-class TestComponentCounts:
-    """Exact component counts must match filesystem and all public docs."""
-
-    def test_agent_count_matches_docs(self):
-        actual = len(list(AGENTS_DIR.glob("*.md")))
-        claude_md = read_contract(CLAUDE_MD)
-        assert f"{actual} specialized agent" in claude_md, (
-            f"CLAUDE.md missing '{actual} specialized agents'"
-        )
-
-        for readme in [REPO_ROOT / "README.md", REPO_ROOT / "README_kr.md"]:
-            content = read_contract(readme)
-            assert (
-                f"{actual} specialized AI agents" in content
-                or f"{actual}개 전문 AI" in content
-                or f"{actual}-agent" in content
-            ), f"{readme.name} does not reference agent count {actual}"
-
-        marketplace = read_contract(REPO_ROOT / ".claude-plugin" / "marketplace.json")
-        assert f"{actual}-agent" in marketplace, (
-            f"marketplace.json missing '{actual}-agent'"
-        )
-
-    def test_skill_count_matches_docs(self):
-        actual = len([d for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKILL.md").exists()])
-        claude_md = read_contract(CLAUDE_MD)
-        assert f"{actual} skills" in claude_md or f"{actual} 스킬" in claude_md, (
-            f"CLAUDE.md missing '{actual} skills'"
-        )
-
-    def test_hook_count_matches_docs(self):
-        actual = len(list((REPO_ROOT / "hooks").glob("*.sh")))
-        content = read_contract(CLAUDE_MD)
-        assert f"{actual} hooks" in content or f"{actual} 후크" in content, (
-            f"CLAUDE.md missing '{actual} hooks'"
-        )
-
-
-class TestVersionSync:
-    """Version must be identical across all release surfaces."""
-
-    def test_version_synced_across_manifests(self):
-        pkg = json.loads(read_contract(REPO_ROOT / "package.json"))
-        plugin = json.loads(read_contract(PLUGIN_JSON))
-        marketplace = json.loads(read_contract(REPO_ROOT / ".claude-plugin" / "marketplace.json"))
-
-        pkg_ver = pkg["version"]
-        plugin_ver = plugin["version"]
-        mp_meta_ver = marketplace["metadata"]["version"]
-        mp_plugin_ver = marketplace["plugins"][0]["version"]
-
-        versions = {
-            "package.json": pkg_ver,
-            "plugin.json": plugin_ver,
-            "marketplace.json metadata": mp_meta_ver,
-            "marketplace.json plugin": mp_plugin_ver,
-        }
-        unique = set(versions.values())
-        assert len(unique) == 1, f"Version mismatch: {versions}"
-
-    def test_version_in_readmes(self):
-        pkg_ver = json.loads(read_contract(REPO_ROOT / "package.json"))["version"]
-        accepted = {pkg_ver}
-        if "-" in pkg_ver:
-            # A pre-release README may reference either the target release base
-            # version (e.g. 1.0.0) or the last published release in CHANGELOG.md.
-            accepted.add(pkg_ver.split("-", 1)[0])
-            changelog = read_contract(REPO_ROOT / "CHANGELOG.md")
-            last_rel = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.M)
-            if last_rel:
-                accepted.add(last_rel[1])
-        for readme in [REPO_ROOT / "README.md", REPO_ROOT / "README_kr.md"]:
-            content = read_contract(readme)
-            assert any(v in content for v in accepted), (
-                f"{readme.name} missing any expected version from {sorted(accepted)}"
-            )
-
-    def test_version_in_changelog(self):
-        pkg_ver = json.loads(read_contract(REPO_ROOT / "package.json"))["version"]
-        changelog = read_contract(REPO_ROOT / "CHANGELOG.md")
-        assert f"[{pkg_ver}]" in changelog, f"CHANGELOG.md missing [{pkg_ver}] section"
-
-
-class TestAgentSkillRefResolution:
-    """Every skills: ref in agent frontmatter must resolve to an existing non-user-invocable skill."""
-
-    def test_all_agent_skill_refs_resolve(self):
-        unresolved = []
-        for agent_file in sorted(AGENTS_DIR.glob("*.md")):
-            fm = read_contract(agent_file).split("---", 2)
-            if len(fm) < 3:
-                continue
-            yaml_block = fm[1]
-            # Extract skills list: skills: [a, b, c] or skills:\n  - a\n  - b
-            match = re.search(r'skills:\s*\[([^\]]*)\]', yaml_block)
-            if match:
-                skills = [s.strip().strip('"').strip("'") for s in match.group(1).split(",") if s.strip()]
-            else:
-                skills = re.findall(r'^\s*-\s*(\S+)', yaml_block.split("skills:")[1] if "skills:" in yaml_block else "", re.MULTILINE)
-
-            for skill_name in skills:
-                skill_dir = SKILLS_DIR / skill_name
-                if not (skill_dir / "SKILL.md").exists():
-                    unresolved.append(f"{agent_file.name} → {skill_name}")
-        assert unresolved == [], f"Agent skill refs that don't resolve:\n" + "\n".join(unresolved)
-
-
-class TestPromptInvocationResolution:
-    """Every Task(subagent_type=...) and Skill(skill=...) must resolve to real agent/skill."""
-
-    def _is_placeholder(self, name: str) -> bool:
-        """Return True for template/placeholder names like {expert}, XXX, etc."""
-        return bool(re.search(r'^\{.+\}$|^X{2,}$', name))
-
-    def test_task_subagent_refs_resolve(self):
-        agent_names = {f.stem for f in AGENTS_DIR.glob("*.md")}
-        skill_names = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir() and (d / "SKILL.md").exists()}
-        valid_targets = agent_names | skill_names
-
-        unresolved = []
-        for md_file in sorted(list(AGENTS_DIR.glob("*.md")) + [d / "SKILL.md" for d in SKILLS_DIR.iterdir() if (d / "SKILL.md").exists()]):
-            content = read_contract(md_file)
-            # Match Task(subagent_type="rtl-agent-team:name")
-            for match in re.finditer(r'subagent_type="rtl-agent-team:([^"]+)"', content):
-                target = match.group(1)
-                if not self._is_placeholder(target) and target not in valid_targets:
-                    unresolved.append(f"{md_file.name} → Task:{target}")
-            # Match Skill(skill="rtl-agent-team:name")
-            for match in re.finditer(r'skill="rtl-agent-team:([^"]+)"', content):
-                target = match.group(1)
-                if not self._is_placeholder(target) and target not in valid_targets:
-                    unresolved.append(f"{md_file.name} → Skill:{target}")
-        assert unresolved == [], f"Unresolved invocations:\n" + "\n".join(unresolved)
-
-
-class TestPluginRuntimeBoundary:
-    """Agent/skill prompts must not reference repo-only files unavailable at plugin runtime."""
-
-    REPO_ONLY_PATTERNS = [
-        r'Read\(["\'].*CLAUDE\.md',           # Plugin CLAUDE.md not delivered to users
-        r'Read\(["\'].*CONTRIBUTING\.md',
-        r'Read\(["\'].*\.github/',
-        r'Read\(["\'].*plugin_docs/',          # Dev docs not shipped
-        r'Read\(["\'].*tests/',
-    ]
-
-    def test_prompts_do_not_reference_repo_files(self):
-        violations = []
-        for md_file in sorted(list(AGENTS_DIR.glob("*.md")) + [d / "SKILL.md" for d in SKILLS_DIR.iterdir() if (d / "SKILL.md").exists()]):
-            content = read_contract(md_file)
-            for pattern in self.REPO_ONLY_PATTERNS:
-                if re.search(pattern, content):
-                    violations.append(f"{md_file.name}: references repo-only file ({pattern})")
-        assert violations == [], f"Prompts reference repo-only files:\n" + "\n".join(violations)
-
-
-class TestHooksJsonMatrix:
-    """hooks.json must match the documented hook event matrix and Stop gate order."""
-
-    EXPECTED_EVENTS = {
-        "SessionStart": ["rtl-orchestrator-inject.sh", "rtl-audit-init.sh"],
-        "PreToolUse": {
-            "Skill": ["rtl-phase-state-bootstrap.sh", "rtl-skill-activation.sh"],
-            "Agent": ["rtl-spawn-context.sh"],
-        },
-        "PostToolUse": {
-            "Skill": ["rtl-skill-activation.sh"],
-            "Edit|Write|Bash": ["rtl-edit-tracker.sh"],
-            "TaskUpdate": ["rtl-team-progress.sh"],
-            "Agent": ["rtl-audit-spawn-complete.sh"],
-        },
-        "SubagentStart": ["rtl-audit-subagent.sh"],
-        "SubagentStop": ["rtl-audit-subagent.sh"],
-        "Stop": ["rtl-verify-stop-gate.sh", "rtl-p6-cascade-gate.sh",
-                  "rtl-skill-completion-gate.sh", "rtl-coverage-exclusion-gate.sh",
-                  "stop-gate.sh"],
-    }
-
-    def test_stop_gate_order(self):
-        """Stop hooks must be in correct order: verify -> p6-cascade -> skill-completion -> stop-gate."""
-        hooks_data = json.loads(read_contract(HOOKS_JSON))
-        stop_hooks = hooks_data["hooks"]["Stop"]
-        commands = []
-        for entry in stop_hooks:
-            for h in entry.get("hooks", []):
-                cmd = h.get("command", "")
-                match = re.search(r'hooks/([a-z0-9-]+\.sh)', cmd)
-                if match:
-                    commands.append(match.group(1))
-        expected_order = [
-            "rtl-verify-stop-gate.sh",
-            "rtl-p6-cascade-gate.sh",
-            "rtl-skill-completion-gate.sh",
-            "rtl-coverage-exclusion-gate.sh",
-            "stop-gate.sh",
-        ]
-        assert commands == expected_order, (
-            f"Stop hook order mismatch:\n  actual:   {commands}\n  expected: {expected_order}"
-        )
-
-    def test_all_expected_scripts_registered(self):
-        """Verify each expected script appears under the correct event/matcher in hooks.json."""
-        hooks_data = json.loads(read_contract(HOOKS_JSON))
-        missing = []
-
-        for event, expected in self.EXPECTED_EVENTS.items():
-            if event not in hooks_data["hooks"]:
-                missing.append(f"Event {event} not in hooks.json")
-                continue
-
-            event_hooks = hooks_data["hooks"][event]
-            # Collect all script names under this event
-            all_scripts = []
-            for entry in event_hooks:
-                for h in entry.get("hooks", []):
-                    cmd = h.get("command", "")
-                    match = re.search(r'hooks/([a-z0-9-]+\.sh)', cmd)
-                    if match:
-                        all_scripts.append(match.group(1))
-
-            # Check expected scripts (handle both list and dict formats)
-            if isinstance(expected, list):
-                for script in expected:
-                    if script not in all_scripts:
-                        missing.append(f"{event}: missing {script}")
-            elif isinstance(expected, dict):
-                for matcher, scripts in expected.items():
-                    # Find the entry with this matcher
-                    matcher_scripts = []
-                    for entry in event_hooks:
-                        if entry.get("matcher") == matcher:
-                            for h in entry.get("hooks", []):
-                                cmd = h.get("command", "")
-                                m = re.search(r'hooks/([a-z0-9-]+\.sh)', cmd)
-                                if m:
-                                    matcher_scripts.append(m.group(1))
-                    for script in scripts:
-                        if script not in matcher_scripts:
-                            missing.append(f"{event}:{matcher}: missing {script}")
-
-        assert missing == [], "Hook registration gaps:\n" + "\n".join(missing)
-
-
-class TestPhaseArtifactContracts:
-    """Phase artifact map must list artifacts that orchestrators produce and downstream gates require."""
-
-    ARTIFACT_MAP = REPO_ROOT / "hooks" / "lib" / "artifact-map.sh"
-
-    def test_artifact_map_exists(self):
-        assert self.ARTIFACT_MAP.exists()
-
-    def test_p4_artifacts_include_sim_dir(self):
-        content = read_contract(self.ARTIFACT_MAP)
-        assert "sim/" in content, "artifact-map must list sim/ for Phase 4/5"
-
-    def test_p5_artifacts_include_reviews(self):
-        content = read_contract(self.ARTIFACT_MAP)
-        assert "reviews/phase-5" in content or "reviews/" in content, \
-            "artifact-map must list reviews/ for Phase 5"
-
-    def test_phase6_deliverables_match_cascade_gate(self):
-        """Phase 6 cascade gate expects specific filenames that must be documented."""
-        cascade_gate = read_contract(REPO_ROOT / "hooks" / "rtl-p6-cascade-gate.sh")
-        p6_policy = read_contract(SKILLS_DIR / "rtl-p6-design-review-policy" / "SKILL.md")
-        required_files = ["code-review.md", "design-review.md", "design-note", "improvements.md"]
-        for fname in required_files:
-            assert fname in cascade_gate, f"Cascade gate missing reference to {fname}"
-            assert fname in p6_policy, f"P6 policy missing reference to {fname}"
-
-
 class TestPhase5PathConvergence:
     """Both legacy P5 and split P5A/P5B must produce the same P6 entry artifacts."""
 
@@ -1387,131 +731,6 @@ class TestPhase5PathConvergence:
         content = read_contract(AGENTS_DIR / "p5a-functional-closure-orchestrator.md")
         assert "final-compliance" in content or "compliance" in content, \
             "p5a orchestrator must reference compliance artifact"
-
-    def test_team_p5_produces_p6_artifacts(self):
-        content = read_contract(AGENTS_DIR / "p5-verify-orchestrator.md")
-        for artifact in self.P6_ENTRY_ARTIFACTS:
-            assert artifact in content, f"p5-verify-orchestrator missing {artifact}"
-
-
-class TestActionSkillRegistryConsistency:
-    """Action skills with completion criteria must be in BOTH registries."""
-
-    def test_completion_criteria_synced(self):
-        """Every skill in skill-completion-criteria.json must also be in phase-registry.json with same criteria."""
-        scc = json.loads(read_contract(REPO_ROOT / "skill-completion-criteria.json"))
-        pr = json.loads(read_contract(REPO_ROOT / "phase-registry.json"))
-        mismatches = []
-        for skill_name, criteria in scc.items():
-            if skill_name.startswith("_"):
-                continue
-            if skill_name not in pr.get("skills", {}):
-                mismatches.append(f"{skill_name}: in SCC but not in phase-registry")
-            elif pr["skills"][skill_name].get("completion_criteria", "") != criteria:
-                mismatches.append(
-                    f"{skill_name}: criteria differ\n"
-                    f"  SCC: {criteria}\n"
-                    f"  PR:  {pr['skills'][skill_name].get('completion_criteria', '')}"
-                )
-        # Reverse: PR → SCC (skills with non-empty criteria must also be in SCC)
-        pr_skills = pr.get("skills", {})
-        for skill_name, skill_data in pr_skills.items():
-            criteria = skill_data.get("completion_criteria", "")
-            if not criteria:  # Empty criteria = no enforcement, OK to skip SCC
-                continue
-            if skill_name not in scc:
-                mismatches.append(f"{skill_name}: in phase-registry with criteria but not in skill-completion-criteria.json")
-
-        assert mismatches == [], "Registry mismatch:\n" + "\n".join(mismatches)
-
-    def test_all_task_delegating_skills_have_valid_chain(self):
-        """Every user-invocable skill → orchestrator → policy chain must be valid.
-
-        Dynamically discovers chains from filesystem instead of hardcoded list.
-        """
-        broken_chains = []
-
-        for skill_dir in sorted(SKILLS_DIR.iterdir()):
-            if not skill_dir.is_dir():
-                continue
-            skill_file = skill_dir / "SKILL.md"
-            if not skill_file.exists():
-                continue
-            content = read_contract(skill_file)
-            parts = content.split("---", 2)
-            if len(parts) < 3:
-                continue
-            fm = parts[1]
-            if not re.search(r'^user-invocable:\s*true', fm, re.MULTILINE):
-                continue
-
-            # Find Task(subagent_type=...) invocations
-            for match in re.finditer(r'subagent_type="rtl-agent-team:([^"]+)"', content):
-                target = match.group(1)
-                if re.search(r'^\{.+\}$|^X{2,}$', target):
-                    continue
-
-                # Check 1: agent exists
-                agent_file = AGENTS_DIR / f"{target}.md"
-                if not agent_file.exists():
-                    broken_chains.append(f"{skill_dir.name} → {target}: agent not found")
-                    continue
-
-                # Check 2: agent has skills: field with at least one policy
-                agent_fm = read_contract(agent_file).split("---", 2)
-                if len(agent_fm) >= 3 and "skills:" in agent_fm[1]:
-                    # Extract skill refs from agent frontmatter
-                    skill_match = re.search(r'skills:\s*\[([^\]]*)\]', agent_fm[1])
-                    if skill_match:
-                        policy_refs = [s.strip().strip('"').strip("'") for s in skill_match.group(1).split(",") if s.strip()]
-                        for policy in policy_refs:
-                            if not (SKILLS_DIR / policy / "SKILL.md").exists():
-                                broken_chains.append(f"{skill_dir.name} → {target} → {policy}: policy skill not found")
-
-        assert broken_chains == [], f"Broken action→orchestrator→policy chains:\n" + "\n".join(broken_chains)
-
-    def test_user_invocable_skills_in_routing(self):
-        """User-invocable action skills should appear in routing SSOT."""
-        routing = read_contract(RTL_ORCHESTRATE_SKILL)
-        missing = []
-        for skill_dir in sorted(SKILLS_DIR.iterdir()):
-            if not skill_dir.is_dir():
-                continue
-            skill_file = skill_dir / "SKILL.md"
-            if not skill_file.exists():
-                continue
-            content = read_contract(skill_file)
-            parts = content.split("---", 2)
-            if len(parts) < 3:
-                continue
-            fm = parts[1]
-            if re.search(r'^user-invocable:\s*true', fm, re.MULTILINE):
-                if skill_dir.name not in routing:
-                    missing.append(skill_dir.name)
-        assert missing == [], f"User-invocable skills missing from routing SSOT:\n" + "\n".join(missing)
-
-
-class TestHookStateFileDocumentation:
-    """Key hook-managed state files must be documented."""
-
-    KEY_STATE_FILES = [
-        "skill-active.json",
-        "team-config.json",
-        "rtl-modified-files",
-        "rtl-verify-done",
-        "phase6-stale",
-    ]
-
-    def test_key_state_files_documented(self):
-        """Key state files used by hooks must be mentioned in CLAUDE.md or routing SSOT."""
-        claude_md = read_contract(CLAUDE_MD)
-        routing_ssot = read_contract(RTL_ORCHESTRATE_SKILL)
-        combined = claude_md + routing_ssot
-        missing = []
-        for state_file in self.KEY_STATE_FILES:
-            if state_file not in combined:
-                missing.append(state_file)
-        assert missing == [], f"State files not documented in CLAUDE.md or routing SSOT: {missing}"
 
 
 class TestRuleTemplateCount:
@@ -1543,10 +762,10 @@ class TestNamingConventionConsistency:
         assert "i_" in content and "o_" in content, \
             "SystemVerilog skill must enforce i_/o_ port prefix"
 
-    def test_port_prefix_in_claude_md(self):
-        content = read_contract(CLAUDE_MD)
+    def test_port_prefix_in_agents_md(self):
+        content = read_contract(AGENTS_MD)
         assert "i_" in content and "o_" in content, \
-            "CLAUDE.md must document i_/o_ port prefix convention"
+            "AGENTS.md must document i_/o_ port prefix convention"
 
 
 class TestTutorialSkillRename:

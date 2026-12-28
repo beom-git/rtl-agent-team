@@ -1,12 +1,9 @@
 ---
 name: rtl-p5b-silicon-validation
 description: "Phase 5B silicon validation: synthesis, constraints, timing/CDC signoff posture, top integration checks. Run after P5A functional closure passes."
-user-invocable: true
-argument-hint: "[--top <name>]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run silicon-readiness validation after functional closure PASS.
@@ -28,8 +25,8 @@ Focus: constraints, synthesis, CDC/STA signoff posture, and precise top integrat
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p5b-silicon-validation-orchestrator",
-     prompt="Execute Phase 5B silicon validation. User input: $ARGUMENTS")
+adopt_role(role="p5b-silicon-validation-orchestrator",
+     prompt="Execute Phase 5B silicon validation. User input: <user request>")
 
 Do not perform work directly.
 The orchestrator enforces signoff-oriented gates.

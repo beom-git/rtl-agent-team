@@ -1,10 +1,9 @@
 ---
 name: rtl-p4s-bugfix
 description: "P4 RTL bug fix enforcing full cycle through TB update and functional simulation; lint-only is never complete. Use for 'fix RTL bug' or Phase 5-to-4 feedback."
-user-invocable: true
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 A workflow skill that enforces the design-to-verification flow when fixing RTL bugs.
@@ -12,7 +11,6 @@ A fix is only considered complete after TB generation and functional simulation 
 
 **Core principle: lint is only a syntax check, not evidence of functional correctness.**
 
-This skill integrates with the PostToolUse:Edit hook tracking system.
 Modified .sv files are automatically tracked, and session termination is blocked without functional verification.
 </Purpose>
 
@@ -49,8 +47,8 @@ in the rtl-p4s-bugfix-policy skill (loaded via the orchestrator's skills: field)
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:p4s-bugfix-orchestrator",
-     prompt="Execute RTL bug fix cycle. Bug description: $ARGUMENTS")
+adopt_role(role="p4s-bugfix-orchestrator",
+     prompt="Execute RTL bug fix cycle. Bug description: <user request>")
 
 Do not perform any work directly.
 The orchestrator agent manages the full analyze → fix → lint → TB → simulation cycle.

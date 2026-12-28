@@ -1,19 +1,15 @@
 ---
 name: rat-ultraloop
 description: "Autonomous implement-review-improve loop wrapping a target skill (e.g. rtl-p4-block-parallel) for unattended runs. Triggers: 'ultraloop', 'autonomous loop'."
-user-invocable: true
-argument-hint: "<target-skill-name>"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob, Skill, AskUserQuestion
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Execute an autonomous implement-review-improve loop that wraps a target skill (typically
 rtl-p4-block-parallel) for unattended long-running execution. Each cycle: execute/continue
 the target skill, dispatch an ultraloop-reviewer for quality assessment, apply improvements,
-run contract tests, and verify design freeze integrity. Supports 30-minute auto-continue
-via stop-gate.sh escalation pattern.
+run contract tests, and verify design freeze integrity. Resume from the last saved cycle when requested.
 </Purpose>
 
 <Use_When>
@@ -33,7 +29,7 @@ via stop-gate.sh escalation pattern.
 ## Invocation
 
 ```
-/rtl-agent-team:rat-ultraloop rtl-p4-block-parallel
+$rat-ultraloop rtl-p4-block-parallel
 ```
 
 The argument specifies the target skill to wrap in the autonomous loop.
@@ -43,9 +39,9 @@ The argument specifies the target skill to wrap in the autonomous loop.
 Before starting the loop, capture a hash of all frozen artifacts:
 
 ```python
-frozen_hash = Bash("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
+frozen_hash = run_command("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
 
-Write(".rat/state/design-freeze.json", json.dumps({
+write_file(".rat/state/design-freeze.json", json.dumps({
     "frozen_hash": frozen_hash,
     "frozen_paths": ["rtl/pkg/", "rtl/intf/", "docs/phase-3-uarch/"],
     "created_at": ISO_TIMESTAMP
@@ -60,14 +56,14 @@ max_cycles = 10
 
 # Initialize ultraloop state
 # last_cycle_timestamp: Unix epoch seconds (date +%s)
-Write(".rat/state/ultraloop-state.json", json.dumps({
+write_file(".rat/state/ultraloop-state.json", json.dumps({
     "mode": "ultraloop",
     "target_skill": target_skill,
     "cycle": 0,
     "max_cycles": max_cycles,
     "frozen_hash": frozen_hash,
     "last_cycle_timestamp": int(time.time()),
-    "auto_continue_minutes": 30
+    "resume": "explicit"
 }))
 
 for cycle in range(1, max_cycles + 1):
@@ -76,14 +72,14 @@ for cycle in range(1, max_cycles + 1):
     # Update state
     ultraloop_state["cycle"] = cycle
     ultraloop_state["last_cycle_timestamp"] = int(time.time())  # Unix epoch seconds (date +%s)
-    Write(".rat/state/ultraloop-state.json", json.dumps(ultraloop_state))
+    write_file(".rat/state/ultraloop-state.json", json.dumps(ultraloop_state))
 
     # --- (a) Execute/continue target skill ---
-    Skill(skill=f"rtl-agent-team:{target_skill}", prompt="--resume")
+    use_skill(skill=f"{target_skill}", prompt="--resume")
 
     # --- (b) Dispatch ultraloop-reviewer (READ-ONLY subagent) ---
-    review_result = Task(
-        subagent_type="rtl-agent-team:ultraloop-reviewer",
+    review_result = adopt_role(
+        role="ultraloop-reviewer",
         description=f"Ultraloop review cycle {cycle}",
         prompt=f"Review cycle {cycle} of ultraloop targeting {target_skill}. "
                f"Assess RTL quality, contract test coverage, and design freeze integrity. "
@@ -103,19 +99,17 @@ for cycle in range(1, max_cycles + 1):
 
     # --- (d) Run contract tests ---
     for block in active_blocks:
-        Bash(f"cd sim/{block}/contract && make run_contract 2>&1")
+        run_command(f"cd sim/{block}/contract && make run_contract 2>&1")
 
     # --- (e) Freeze verification ---
-    current_hash = Bash("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
+    current_hash = run_command("find rtl/pkg/ rtl/intf/ docs/phase-3-uarch/ -name '*.sv' -o -name '*.md' 2>/dev/null | sort | xargs sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1").strip()
 
     if current_hash != frozen_hash:
-        # FAIL-CLOSED: stash violations, do not destructively revert
-        Bash(f"git stash push -m 'freeze-violation-cycle-{cycle}'")
-        print(f"FREEZE VIOLATION detected in cycle {cycle}. Changes stashed.")
+        print("FREEZE VIOLATION: preserve changes and report affected paths.")
         print("Halting ultraloop. User review required.")
 
-        # Clean up ultraloop state so stop-gate.sh stops blocking
-        Bash("rm -f .rat/state/ultraloop-state.json")
+        # Record the freeze violation and halt this loop
+        run_command("rm -f .rat/state/ultraloop-state.json")
         generate_user_report(cycle, "FREEZE_VIOLATION")
         break
 
@@ -124,41 +118,37 @@ for cycle in range(1, max_cycles + 1):
 
     # --- (g) Check auto-termination conditions ---
     # Condition 1: All blocks merged + contract tests PASS
-    block_state = Read(".rat/state/block-parallel-state.json")
+    block_state = read_file(".rat/state/block-parallel-state.json")
     all_merged = all(b["status"] == "merged" for b in block_state["blocks"].values())
     all_contracts_pass = all(b["contract_test_pass"] for b in block_state["blocks"].values())
     if all_merged and all_contracts_pass:
         print("All blocks merged and contract tests PASS. Ultraloop complete.")
-        Bash("rm -f .rat/state/ultraloop-state.json")
+        run_command("rm -f .rat/state/ultraloop-state.json")
         generate_user_report(cycle, "COMPLETE")
         break
 
     # Condition 2: Clean review (no improvements found)
     if review_result.verdict == "CLEAN":
         print("Clean review — no further improvements needed. Ultraloop complete.")
-        Bash("rm -f .rat/state/ultraloop-state.json")
+        run_command("rm -f .rat/state/ultraloop-state.json")
         generate_user_report(cycle, "CLEAN")
         break
 
     # Condition 3: Max cycles reached
     if cycle == max_cycles:
         print(f"Max cycles ({max_cycles}) reached. Saving state for manual review.")
-        Bash("rm -f .rat/state/ultraloop-state.json")
+        run_command("rm -f .rat/state/ultraloop-state.json")
         generate_user_report(cycle, "MAX_CYCLES")
         break
 
     # Condition 4: Token exhaustion imminent
     # (Detect via context window usage or explicit signal)
     if token_budget_low():
-        Bash("rm -f .rat/state/ultraloop-state.json")
+        run_command("rm -f .rat/state/ultraloop-state.json")
         generate_user_report(cycle, "TOKEN_EXHAUSTION")
         break
 
-    # --- (h) Wait for user input (30-min auto-continue) ---
-    # Leverages stop-gate.sh escalation pattern:
-    # The ultraloop-state.json with auto_continue_minutes=30 signals
-    # stop-gate.sh to auto-continue after 30 minutes of inactivity.
-    # If user returns within 30 minutes, they can provide input or cancel.
+    # Persist the cycle report and check the remaining budget before continuing.
 ```
 
 ## Auto-Termination Conditions
@@ -168,17 +158,11 @@ The loop terminates when any of these conditions is met:
 1. **All blocks merged + contract tests PASS** -- target skill completed successfully
 2. **Clean review** -- ultraloop-reviewer reports no improvements needed
 3. **Max cycles reached** -- default 10 cycles, configurable via state
-4. **Freeze violation** -- frozen artifacts modified, stash + halt (FAIL-CLOSED)
+4. **Freeze violation** -- frozen artifacts modified, preserve edits and halt (FAIL-CLOSED)
 5. **Token exhaustion imminent** -- clean up ultraloop state, save progress, exit gracefully
 
-On token exhaustion detection, the skill MUST remove `ultraloop-state.json` before exiting
-to prevent `stop-gate.sh` from treating the next session as an active ultraloop:
-```python
-Bash("rm -f .rat/state/ultraloop-state.json")
-generate_user_report(cycle, "TOKEN_EXHAUSTION")
-```
-If the session terminates abruptly without cleanup, `stop-gate.sh` will detect a stale
-timestamp (elapsed > threshold) and allow normal stopping in the next session.
+Save partial progress and the remaining cycle budget before a session ends.
+Resume only from verified state, after checking the freeze hash.
 
 ## State Persistence
 
@@ -192,7 +176,7 @@ Maintained at `.rat/state/ultraloop-state.json`:
   "max_cycles": 10,
   "frozen_hash": "sha256:deadbeef...",
   "last_cycle_timestamp": 1742064600,
-  "auto_continue_minutes": 30
+  "resume": "explicit"
 }
 ```
 
@@ -229,20 +213,6 @@ Generated at `.rat/state/ultraloop-report.md` on loop completion or halt:
 - me block unit test failure: SAD computation mismatch (needs user review)
 ```
 
-## 30-Min Auto-Continue
+## Resume
 
-The auto-continue mechanism leverages the existing `stop-gate.sh` escalation pattern:
-
-1. The `ultraloop-state.json` file contains `auto_continue_minutes: 30`
-2. When `stop-gate.sh` fires and detects ultraloop mode, it checks:
-   - If `last_cycle_timestamp` + `auto_continue_minutes` > current time: auto-continue
-   - If user has returned (interactive input detected): yield to user
-3. This avoids idle sessions while allowing user override at any time
-
-Every auto-continue is a blocked Stop, so `stop-gate.sh` bounds it. Per user message it
-auto-continues at most `STOPU_CHAIN_CAP` times: 6 by default; when
-`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` is set, two under it (at least 1), and no bound when
-it is 0. It also pauses the loop after `RAT_STOP_BLOCK_LIMIT` (default 3) automatic
-continuations without a new cycle (a refreshed `last_cycle_timestamp`). Either way the
-user sees a pause notice: say continue to resume, or end the loop with
-`rm .rat/state/ultraloop-state.json`.
+Save progress and resume from the last verified checkpoint on user request.

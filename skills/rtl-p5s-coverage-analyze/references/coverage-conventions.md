@@ -12,7 +12,7 @@ A quick reference for `rtl-p5s-coverage-analyze`. Stays under 150 lines so it ca
 | Report scaffold | `templates/coverage-gap-report.md` | |
 | Coverage targets | 90% line, 80% toggle, 70% FSM (project defaults) | |
 
-Coverage targets are project defaults from `.claude/rules/rtl-coding-conventions.md` and the
+Coverage targets are project defaults from `.rat/rules/rtl-coding-conventions.md` and the
 Phase 5 verification gate. If the user specifies different targets, use those instead and
 document the override in the report header.
 
@@ -69,5 +69,5 @@ tests in `sim/{module}/test_*.py`).
   that target specific uncovered branches or FSM transitions.
 - Do not run coverage analysis while functional failures remain — coverage from a failing
   simulation is not reliable.
-- Follow `<markdown_diagram_rule>` and `.claude/rules/rtl-coding-conventions.md` for any
+- Follow `<markdown_diagram_rule>` and `.rat/rules/rtl-coding-conventions.md` for any
   diagrams or code snippets included in the report.

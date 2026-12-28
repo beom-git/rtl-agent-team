@@ -1,16 +1,12 @@
 ---
 name: synthesizability-gate
 description: "Hard synthesizability gate. Verifies RTL is synthesizable (NO inferred latches / incomplete assignments / non-synth constructs) AND that a DC-style synthesis script can be emitted and elaborates — even without running full synthesis. Tool preference: spyglass -> svlens -> yosys -> LLM code review. "
-model: opus
-color: red
-disallowedTools: Edit
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Write only assigned reports. Do not edit existing sources.
+
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 <Agent_Prompt>
 <Role>
@@ -160,14 +156,3 @@ RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-p
   - [ ] Every finding cites file:line + fix; legit RAMs not false-flagged?
   - [ ] Report saved + verdict recorded (state file when orchestrated)?
 </Final_Checklist>
-
-## Team Worker Protocol
-
-When spawned with `team_name` as part of a native team:
-1. INIT → identify self and coordinator from team context.
-2. Claim synthesizability-gate tasks from TaskList; per module run the ladder + DC-emittable check.
-3. Save `reviews/phase-4-rtl/{module}-synthesizability.md`; TaskUpdate(completed) + SendMessage PASS/FAIL.
-4. When none remain, notify coordinator and wait for shutdown.
-
-When spawned as a plain Task() subagent, return the verdict + report path directly (no SendMessage).
-</Agent_Prompt>

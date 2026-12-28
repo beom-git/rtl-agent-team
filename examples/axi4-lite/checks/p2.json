@@ -1,0 +1,51 @@
+{
+  "verdict": "PASS",
+  "summary": "Independent slots satisfy ordering and resource limits.",
+  "checks": {
+    "arch-review-complete": {
+      "verdict": "PASS",
+      "basis": "Checked slot lifetime and aliasing.",
+      "evidence": [
+        "reviews/phase-2-architecture/architecture-review.md"
+      ]
+    },
+    "ref-model-built": {
+      "verdict": "PASS",
+      "basis": "C11 tests verify sparse byte merges, decode and preservation.",
+      "evidence": [
+        "refc/regs.c",
+        "refc/test.c",
+        "results/ref.txt"
+      ]
+    },
+    "artifacts-written": {
+      "verdict": "PASS",
+      "basis": "Recorded dataflow and sustainable bandwidth.",
+      "evidence": [
+        "docs/phase-2-architecture/architecture.md",
+        "docs/phase-2-architecture/bandwidth_report.json"
+      ]
+    },
+    "open-resolved": {
+      "verdict": "PASS",
+      "basis": "No new architectural dependencies.",
+      "evidence": [
+        "docs/phase-2-architecture/open-requirements.json"
+      ]
+    },
+    "compliance-pass": {
+      "verdict": "PASS",
+      "basis": "Architecture obligations preserve the P1 IDs.",
+      "evidence": [
+        "docs/phase-2-architecture/iron-requirements.json"
+      ]
+    },
+    "ambiguity-pass": {
+      "verdict": "PASS",
+      "basis": "Timing is evaluated separately from the functional model.",
+      "evidence": [
+        "reviews/phase-2-architecture/architecture-review.md"
+      ]
+    }
+  }
+}

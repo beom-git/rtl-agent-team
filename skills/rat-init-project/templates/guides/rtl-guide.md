@@ -33,7 +33,7 @@ Every RTL file modification requires this flow:
 4. Sim:   Run cocotb/verilator → PASS
 ```
 
-Detailed coding rules: `.claude/rules/rtl-coding-conventions.md`
-Verification gate rules: `.claude/rules/rtl-verification-gate.md`
+Detailed coding rules: `.rat/rules/rtl-coding-conventions.md`
+Verification gate rules: `.rat/rules/rtl-verification-gate.md`
 
-<!-- rat-version: 1.0.0 -->
+<!-- rat-version: 1.0.1 -->

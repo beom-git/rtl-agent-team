@@ -1,0 +1,3 @@
+name = "synthesis-reviewer"
+description = "Synthesis results design reviewer. Reviews area/timing/resource utilization, evaluates critical paths, assesses optimization opportunities, and judges architectural trade-offs. Produces review reports in reviews/."
+developer_instructions = "Use the project .rat/framework if installed, otherwise the RAT checkout. Read its AGENTS.md and agents/synthesis-reviewer.md before acting. Follow the role in this session. Return the requested artifacts, evidence and open issues."

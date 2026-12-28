@@ -44,15 +44,14 @@ All overridable via `requirements.json["ppa_targets"]["convergence"]`.
 
 **State cleanup (all tiers).** Every terminal tier — plus the rollback halts
 (equivalence / smoke / timing FAIL) — removes `.rat/state/ppa-loop-state.json`
-so the project exits `ppa-loop` mode and `hooks/rtl-edit-tracker.sh` resumes
-normal verify-gate staleness tracking. This removal is performed by the
+after checking changed sources with scripts/verify_gate.py --rtl. This removal is performed by the
 skill/wrapper layer (`rtl-ppa-optimize-dc`, `rat-ultraloop-ppa`) and, on
 rollback, defensively by the orchestrator's Rollback Cleanup Protocol.
 
 **`ppa-opt-done` ownership.** `.rat/state/ppa-opt-done` is emitted ONLY by the
 auto-loop wrapper (`rat-ultraloop-ppa`) after the mandatory final full Phase 5
 regression on normal convergence. The one-shot `rtl-ppa-optimize-dc` does NOT
-emit `ppa-opt-done` (it writes only the Rule 5 `rtl-verify-done` marker). This
+emit `ppa-opt-done`. This
 keeps a terminated loop's state unambiguous: `ppa-loop-state.json` absent =
 loop finished; `ppa-opt-done` present = true convergence declared (triggers the
 Phase 6 cascade re-review).
@@ -116,10 +115,9 @@ the loop starting, the skill asserts a clean working tree.
 
 ## DC Tcl Fragment
 
-See `{plugin_root}/skills/ppa-optimizer-dc-policy/templates/dc-compile-ppa.tcl`
-(`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`).
+See `{rat_root}/skills/ppa-optimizer-dc-policy/templates/dc-compile-ppa.tcl`
 The PPA orchestrator composes a thin wrapper Tcl that performs DC
-setup/analyze/elaborate/link, `source`s this fragment (with `{plugin_root}`
+setup/analyze/elaborate/link, `source`s this fragment (with `{rat_root}`
 expanded to the absolute path, since `dc_shell` runs in the user project CWD),
 then runs it via `run_syn.sh --tool dc_shell --script <wrapper.tcl>` (the
 `--script` path bypasses run_syn.sh auto-generation). The
@@ -128,8 +126,7 @@ then runs it via `run_syn.sh --tool dc_shell --script <wrapper.tcl>` (the
 ## PPA Brief Scaffold
 
 When `requirements.json` is missing `ppa_targets`, the skill writes back the
-content of `{plugin_root}/skills/ppa-optimizer-dc-policy/templates/ppa-brief-scaffold.json`
-(`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`)
+content of `{rat_root}/skills/ppa-optimizer-dc-policy/templates/ppa-brief-scaffold.json`
 and halts with user prompt.
 
 ## Early-Plateau Escalation Report Template

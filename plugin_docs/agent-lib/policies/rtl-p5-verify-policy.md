@@ -202,8 +202,8 @@ This enables resume: re-read state and continue from next pending sub-phase.
 ## Functional Regression Framework (V5)
 
 Run V5 in the project's configured framework. With a commercial `preferences.simulator` (xrun, vcs,
-questa), V5 is UVM regression through `/rtl-agent-team:rtl-p5s-uvm-verify`. Use cocotb regression
-(`/rtl-agent-team:rtl-p5s-func-verify`) when the configured simulator is open-source and cocotb is
+questa), V5 is UVM regression through `$rtl-p5s-uvm-verify`. Use cocotb regression
+(`$rtl-p5s-func-verify`) when the configured simulator is open-source and cocotb is
 installed on the execution host, or when the user chooses cocotb. Do not add a second framework
 unless the user asks.
 

@@ -2,7 +2,7 @@
 
 ## UVM Naming Conventions
 
-UVM environment code MUST follow the project coding conventions (CLAUDE.md):
+UVM environment code MUST follow the project coding conventions (AGENTS.md):
 - DUT port connections in driver/monitor: `i_` prefix for inputs, `o_` prefix for outputs
 - Clock: `clk` (single domain) or `{domain}_clk` (multiple domains, e.g., `sys_clk`) — NOT `clk_i`
 - Reset: `rst_n` (single domain) or `{domain}_rst_n` (multiple domains, e.g., `sys_rst_n`) — NOT `rst_ni`
@@ -76,9 +76,8 @@ before running additional iterations.
 
 ## Regression Runner
 
-Use the UVM regression runner (`{plugin_root}` = plugin root resolved from `.rat/state/spawn-context.json`) for multi-seed regression:
 ```bash
-bash {plugin_root}/skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh --sim vcs --seeds "42 123 456 789 1337" --module {module}
+bash {rat_root}/skills/rtl-p5s-uvm-verify/scripts/run_regression_uvm.sh --sim vcs --seeds "42 123 456 789 1337" --module {module}
 ```
 - Compiles once, runs seeds in parallel with failure halt logic
 - Per-seed result JSON under `sim/uvm/regression/run_{timestamp}/`, merged coverage, and `sim/uvm/regression/regression_{module}_{timestamp}.json`
@@ -163,5 +162,5 @@ imc -exec merge_script.tcl   # merge -run seed_*/cov_work → report
 - Xcelium: using `-R` without matching `-xmlibdirname` → snapshot not found
 - All tools: merging before all seeds complete → partial coverage report
 
-See `{plugin_root}/skills/rtl-p5s-uvm-verify/references/uvm-architecture.md` for complete UVM class hierarchy, phase order,
+See `{rat_root}/skills/rtl-p5s-uvm-verify/references/uvm-architecture.md` for complete UVM class hierarchy, phase order,
 and common UVM mistakes to avoid.

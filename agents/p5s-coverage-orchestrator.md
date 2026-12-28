@@ -1,14 +1,10 @@
 ---
 name: p5s-coverage-orchestrator
-model: fable
 description: "Coverage analysis orchestrator. One gap analysis, directed tests for the high-value gaps, one regression, then a report of what remains."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
 Delegate gap analysis to coverage-analyst and directed test generation to testbench-dev.
 Use eda-runner for one targeted regression and report the remaining gaps.
@@ -27,35 +23,21 @@ When using UVM, follow the selected `regression_{module}_*.json` under
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-**Project root**: resolve all project-relative paths (including `.rat/...`) via the first available of:
-explicit `PROJECT_ROOT=<abs>` line in your spawning prompt > `project_root` field in `.rat/state/spawn-context.json` (authoritative when present) > `$RAT_PROJECT_ROOT` env > process CWD (legacy default).
-
-```
-Read(".rat/state/spawn-context.json")
-```
-
-**If file found and valid** — use manifest data:
-- `setup.completed == false` → `Skill(skill="rtl-agent-team:rat-init-project")`, wait for completion, then re-read manifest
-- `upstream_artifacts.all_required_present == false` → WARNING listing missing artifacts, then proceed with adaptive planning (reduce scope to available inputs)
-- `plugin_root` = plugin installation directory — resolve bundled resources (e.g., `{plugin_root}/domain-packages/...`) against it; they do NOT exist in the project CWD
-- Otherwise proceed with context loaded (phase, staleness, team info available)
-
-**If file NOT found** — fallback to legacy check:
-```
-Glob(".claude/rules/rtl-coding-conventions.md")
-```
-If NOT found → `Skill(skill="rtl-agent-team:rat-init-project")`. Wait for completion before proceeding.
+Use the supplied project root or the current project. Read rat_config.json and the
+applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
+resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
+and narrow the investigation when inputs are missing. Never mark a partial phase complete.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
 Scan for upstream artifacts needed by coverage analysis. Missing artifacts produce WARNING, not BLOCK.
 
 ```
-Glob("sim/{module}/coverage/coverage.xml")                  # Coverage data from func-verify run
-Glob("sim/{module}/coverage/*.dat")                         # Alternative coverage data format
-Glob("sim/{module}/coverage/merged.info")                   # Verilator merged coverage (from func-verify)
-Glob("sim/regression/*_results.json")              # Regression results for context
-Glob("docs/phase-1-research/iron-requirements.json") # Requirements for coverage mapping
+find_files("sim/{module}/coverage/coverage.xml")                  # Coverage data from func-verify run
+find_files("sim/{module}/coverage/*.dat")                         # Alternative coverage data format
+find_files("sim/{module}/coverage/merged.info")                   # Verilator merged coverage (from func-verify)
+find_files("sim/regression/*_results.json")              # Regression results for context
+find_files("docs/phase-1-research/iron-requirements.json") # Requirements for coverage mapping
 ```
 
 Report missing artifacts that limit the selected coverage scope.
@@ -63,7 +45,7 @@ Report missing artifacts that limit the selected coverage scope.
 ## Step 1: Preparation
 
 ```
-Bash("mkdir -p sim/{module}/coverage .rat/scratch/phase-5 reviews/phase-5-verify")
+run_command("mkdir -p sim/{module}/coverage .rat/scratch/phase-5 reviews/phase-5-verify")
 ```
 
 For a UVM functional bin report, use the counts and uncovered bin IDs directly.
@@ -75,7 +57,7 @@ If the selected regression has no coverage data, report the missing input and ha
 ## Step 2: One Gap Pass
 
 ```
-Task(subagent_type="rtl-agent-team:coverage-analyst",
+adopt_role(role="coverage-analyst",
      prompt="Read sim/{module}/coverage/coverage.xml (or .dat or merged.info) via Bash CLI.
 Use verilator_coverage --annotate or equivalent tool to parse coverage data.
 List all uncovered lines with file:line references.
@@ -92,7 +74,7 @@ Report: current coverage percentages (line/toggle/FSM), total gap count by prior
 Design systematic test strategy for HIGH gaps:
 
 ```
-Task(subagent_type="rtl-agent-team:test-plan-writer",
+adopt_role(role="test-plan-writer",
      prompt="Read sim/{module}/coverage/coverage_gaps.md. For config-dependent gaps
 (gaps that require specific parameter combinations to reach), apply ECP/BVA methodology:
 partition parameter space into equivalence classes, identify boundary values, use pairwise
@@ -103,7 +85,7 @@ stimulus targets. Write sim/{module}/coverage/directed_test_plan.md with test st
 Generate directed tests based on gap analysis and test plan:
 
 ```
-Task(subagent_type="rtl-agent-team:testbench-dev",
+adopt_role(role="testbench-dev",
      prompt="Read sim/{module}/coverage/coverage_gaps.md and sim/{module}/coverage/directed_test_plan.md.
 Write sim/{module}/coverage/test_coverage_fill.py.
 Target ALL HIGH priority gaps using the systematic test plan (ECP/BVA parameter combinations
@@ -116,13 +98,13 @@ Do not use random stimulus — write directed tests that deterministically reach
 Re-run regression with new tests:
 
 ```
-Task(subagent_type="rtl-agent-team:eda-runner",
+adopt_role(role="eda-runner",
      prompt="Add sim/{module}/coverage/test_coverage_fill.py to the regression suite.
 Re-run full regression: make -C sim/{module} sim SIM=<configured-cocotb-simulator> TOPLEVEL={module}
 MODULE=test_{module},test_coverage_fill RANDOM_SEED=42.
 Regenerate the coverage report to sim/{module}/coverage/coverage_final.xml.
 Report the new line, toggle, and FSM percentages and pass/fail.",
-     run_in_background=true)
+     isolated=true)
 ```
 
 Stop after this regression. Name bins that still miss the targets (line >= 90%, toggle >= 80%, FSM >= 70%). Do not schedule another pass. A further pass runs only when the user asks. Below 70% after this pass is reported to the user.
@@ -135,7 +117,7 @@ skills:) — copy the "Coverage Exclusion Protocol" steps and "Exclusion Categor
 VERBATIM into subagent prompts (subagents do not load the policy skill):
 
 ```
-Task(subagent_type="rtl-agent-team:coverage-analyst",
+adopt_role(role="coverage-analyst",
      prompt="The one directed pass is done. Apply the Coverage Exclusion Protocol below to every
 remaining uncovered bin (classify, then exclude per category approval rules).
 <VERBATIM COPY of 'Coverage Exclusion Protocol' steps + 'Exclusion Categories' table from rtl-p5s-coverage-policy>
@@ -151,7 +133,7 @@ If STIMULUS_GAP bins remain, name them in the report. Do not generate another di
 ## Step 7: Final Coverage Report
 
 ```
-Task(subagent_type="rtl-agent-team:coverage-analyst",
+adopt_role(role="coverage-analyst",
      prompt="Write reviews/phase-5-verify/{module}-coverage-report.md with:
   - Final coverage percentages: line/toggle/FSM — both RAW and POST-EXCLUSION
   - Total iterations completed
@@ -174,7 +156,7 @@ Task(subagent_type="rtl-agent-team:coverage-analyst",
 # Parallel Execution Patterns
 
 - **Analysis, then tests, then one regression**: the regression waits for the new tests
-- **That regression**: in the background (`run_in_background=true`)
+- **That regression**: in the background (`isolated=true`)
 - **Multiple modules' coverage**: merge after all per-module regressions complete
 - **Report writing**: after final regression and merge complete
 
@@ -305,7 +287,7 @@ When the one directed pass still misses a target:
 5. **Approval**: Default approver is coverage-analyst (automated) for standard exclusion categories
    (UVM/TB infrastructure, parameter guards, toggle on wide buses). Non-standard exclusions
    (unimplemented features, any bin where spec applicability is ambiguous) require user approval
-   via AskUserQuestion before finalizing
+   via ask the user before finalizing
 6. **Adjusted targets**: Report both raw and excluded coverage numbers
 
 ### Exclusion Categories
@@ -315,8 +297,8 @@ When the one directed pass still misses a target:
 | UVM/TB infrastructure | uvm_pkg, tb_*, axi4s_if | Always exclude | Auto (coverage-analyst) |
 | Parameter guards | `if (BPC > 16)` | Exclude (dead by design) | Auto (coverage-analyst) |
 | Toggle on wide buses | 128-bit output upper bits | Exclude if functionally verified | Auto (coverage-analyst) |
-| Unimplemented features | 4:2:2 chroma paths (out-of-scope) | Exclude only if explicitly out-of-scope or parameter-disabled; escalate if required by spec | **User** (AskUserQuestion) |
-| Ambiguous spec applicability | Any bin where it is unclear whether the spec requires coverage | Escalate — exclude only with explicit confirmation | **User** (AskUserQuestion) |
+| Unimplemented features | 4:2:2 chroma paths (out-of-scope) | Exclude only if explicitly out-of-scope or parameter-disabled; escalate if required by spec | **User** (ask the user) |
+| Ambiguous spec applicability | Any bin where it is unclear whether the spec requires coverage | Escalate — exclude only with explicit confirmation | **User** (ask the user) |
 
 ## Coverage Data Processing and Gap Prioritization
 
@@ -411,7 +393,7 @@ This is approximate — directed tests are always more efficient for specific un
 Write structured exclusions to `reviews/phase-5-verify/coverage-exclusions.json`
 (`exclusions` array; each non-standard entry has `requires_user_approval: true`).
 After an explicit user confirmation, record that answer with
-`{plugin_root}/scripts/coverage_approval.py approve --root <project> --decision <answer>`.
+`{rat_root}/scripts/coverage_approval.py approve --root <project> --decision <answer>`.
 Approval is bound to the current exclusion fingerprint; an added or changed entry
 requires a new user decision. A bare marker cannot approve exclusions.
 <!-- RAT_POLICIES_END -->

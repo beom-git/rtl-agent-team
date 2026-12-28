@@ -1,12 +1,9 @@
 ---
 name: rtl-review-refactor
 description: "LLM code review + controlled refactor with mandatory re-validation gates; cross-cutting support for P4-P6, not a phase step. Trigger: 'review and refactor'."
-user-invocable: true
-argument-hint: "[scope: module|block|top]"
-allowed-tools: Read, Write, Edit, Task, Grep, Glob
 ---
 
-Delegate using the current host as described in `{plugin_root}/runtime/model-selection.md`.
+Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>
 Run structured review/refactor workflow with explicit severity and re-validation policy.
@@ -28,5 +25,5 @@ Run structured review/refactor workflow with explicit severity and re-validation
 
 ## Execution
 
-Task(subagent_type="rtl-agent-team:review-refactor-orchestrator",
-     prompt="Run review/refactor workflow for scope: $ARGUMENTS")
+adopt_role(role="review-refactor-orchestrator",
+     prompt="Run review/refactor workflow for scope: <user request>")

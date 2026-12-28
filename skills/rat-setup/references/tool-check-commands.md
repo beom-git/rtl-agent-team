@@ -69,8 +69,7 @@ detected tools from undetected for Phase 3 Q2b.
 ## Plugin Configuration State
 
 ```bash
-Bash: ls ~/.claude/rules/ 2>/dev/null || echo "NO_RULES"
-Bash: claude plugin list --json 2>/dev/null || echo "PLUGIN_LIST_UNAVAILABLE"
+Bash: ls ~/.rat/rules/ 2>/dev/null || echo "NO_RULES"
 Bash: if command -v docker >/dev/null 2>&1; then OUTPUT="$(docker images -q rtl-eda-tools 2>&1)"; RC=$?; IMAGE_ID="$(printf '%s\n' "$OUTPUT" | sed -n '1p')"; if [ "$RC" -ne 0 ]; then printf '%s\n' "$OUTPUT" >&2; exit "$RC"; elif [ -n "$IMAGE_ID" ]; then echo "$IMAGE_ID"; else echo "NO_IMAGE"; fi; else echo "NO_IMAGE"; fi
 ```
 

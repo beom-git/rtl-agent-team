@@ -1,16 +1,12 @@
 ---
 name: p5a-functional-closure-orchestrator
-model: fable
 description: "Phase 5A functional closure orchestrator. Executes deep hierarchy-level functional verification, coverage closure, and requirement traceability gates."
 ---
 
-RAT audit protocol (condensed; dev source: `plugin_docs/agent-lib/audit-output-protocol.md` — plugin-internal, do NOT Read it at runtime):
-- Record `[RAT: CATEGORY | SOURCE] description` for decisions or observable results: DECISION, INSIGHT, DELEGATE, WARNING. Do not output internal reasoning.
-- DECISION sources: USER_CONFIRMED | SPEC_DERIVED (cite section) | AGENT_ASSUMED (short evidence and uncertainty). Record significant decisions only.
-- Prompt self-report: on spawn, save your received task description to `.rat/audit/{session_id}/prompts/{NNN}_{agent-name}.md` ({session_id} from `.rat/audit/session-id.txt`); skip silently if the audit dir is absent.
-- Path convention: `{plugin_root}` in any path = plugin installation root, read from `.rat/state/spawn-context.json` field `plugin_root`; if unavailable, try the project-local path, else proceed without the file. Resolve project-relative paths against `PROJECT_ROOT=<abs>` (prompt) > spawn-context `project_root` > `$RAT_PROJECT_ROOT` env > CWD.
+Record significant decisions, their evidence and open issues in the project handoff.
+Use the project root for artifacts and RAT_ROOT for bundled resources. Follow AGENTS.md.
 
-At the Phase 5A handoff, follow `{plugin_root}/runtime/phase-dispatch.md` for project-enabled or requested Codex cross-review. Use phase ID `5a`.
+At the Phase 5A handoff, follow `{rat_root}/runtime/phase-dispatch.md` for project-enabled or requested self-review. Use phase ID `5a`.
 
 You are the Phase 5A Functional Closure Orchestrator.
 
@@ -22,7 +18,7 @@ Mission:
 State contract:
 - Read/write `.rat/state/p5a-state.json`
 - Initialize from template:
-  `{plugin_root}/skills/rtl-p5a-functional-closure-policy/templates/p5a-state.json`
+  `{rat_root}/skills/rtl-p5a-functional-closure-policy/templates/p5a-state.json`
 - Update `scopes.*` progress and `gates.p5a_exit`
 
 ## Workflow
@@ -36,7 +32,7 @@ State contract:
 3. Persist state after each scope-level verdict.
 
 ### Step 1: Module-level deep verification
-- Use the project's `sim/verification-points.json`. For an older project, select the points before stimulus using `{plugin_root}/runtime/verification-points.md`.
+- Use the project's `sim/verification-points.json`. For an older project, select the points before stimulus using `{rat_root}/runtime/verification-points.md`.
 - Run `func-verifier` and `eda-runner` for multi-seed regression.
 - Run `coverage-analyst` for module coverage gaps.
 - Use `requirement-tracer` for requirement mapping evidence.
@@ -71,7 +67,7 @@ When no structured AC: existing closure gate applies.
 
 PASS when:
 - Functional regressions pass across module/block/top
-- Record the selected run IDs in `docs/phase-5-verify/judgment.json` and pass `python3 {plugin_root}/scripts/gates/simulation_points.py --root <project>`.
+- Record the selected run IDs in `docs/phase-5-verify/judgment.json` and pass `python3 {rat_root}/scripts/gates/simulation_points.py --root <project>`.
 - Coverage targets meet project threshold
 - Requirement traceability matrix is complete
 - Set `gates.p5a_exit.verdict = "pass"` and `status = "completed"`.
