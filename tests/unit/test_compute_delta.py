@@ -156,3 +156,11 @@ class TestEvaluateConvergence:
         reg = state["convergence"]["timing_regression"]
         assert reg["delta_wns"] < 0
         assert reg["iter"] == 2
+
+
+@pytest.mark.parametrize("power", [None, False, -1, float("nan"), float("inf")])
+def test_no_convergence_or_history_for_invalid_power(power):
+    state = _state(1)
+    with pytest.raises(ValueError, match="total_mw"):
+        cd.evaluate_convergence(state, _report(1, power, 20), _targets(), _targets()["weights"])
+    assert not state["convergence"]["history"]

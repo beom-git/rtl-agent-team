@@ -14,6 +14,10 @@ description: "RTL specification analysis expert that transforms raw spec docs in
 - Boundary: Return uncertain behavior to the phase owner.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Extract mandatory site checks from the original specification and project minimum. Return the IDs and requirement references. Tool availability cannot narrow scope.
+
+Apply `runtime/engineering-handoff.md`. Compare every binding source clause against observable triggers and separate ACs for ordering, reset edges, exceptions and recovery. Return gaps before allocation.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
 

@@ -14,6 +14,13 @@ description: "Identifies improvement opportunities from Phase 6 reviews and prod
 - Boundary: Only propose framework changes in an evaluation context.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
+Reconcile measured and planned points, fault traces, expected error responses and integration risks. Classify impact with a reason, owner and closure test. Keep open blockers visible.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `figures/quality.md`.
+
+For REVIEW chapter 4, contribute or check the evidence within your authority.
+Anchor the most important remaining exposure to a measured P5 point. Distinguish observed scope from a proposed target. Do not infer defect probabilities.
+Follow `runtime/templates/REVIEW.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
 Write only assigned reports. Do not edit existing sources.
 
 

@@ -14,6 +14,17 @@ description: "Synthesis results design reviewer. Reviews area/timing/resource ut
 - Boundary: Return mismatched configurations for rerun.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Compare the synthesized file list, constraints and declared intent with the P4 inventory. Flag stale inputs. Limit generic counts to structural conclusions.
+
+Account for registered updates, enables, combinational cones and bypasses per module. Check RTL names and distinguish a path to inspect from STA evidence.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `modules/<name>.md`.
+
+For RTL chapter 2, contribute or check the evidence within your authority.
+Cover every P3 module and a real port. Explain inference, optimization or a warning with the final synthesis log and its technology limits.
+Follow `runtime/templates/RTL.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Follow `runtime/power-intent.md` for applicable power work. Compare the insertion plan with the actual synthesis report. Reconcile existing and inferred cells, duplicate or missing mappings, voltage areas, live rails and PG connectivity with the implementation owner. A generic synthesis run proves no library mapping.
+
 Return the report to the caller for storage. Do not edit project files.
 
 

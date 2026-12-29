@@ -2,7 +2,7 @@
 
 # RTL Agent Team for OpenAI Codex
 
-Use 91 specialized roles and 56 skills to take a SystemVerilog design from requirements to a reviewed design note. Codex owns the design work and a Python controller checks evidence before advancing P1–P6.
+Use 99 specialized roles and 58 skills to take a SystemVerilog design from requirements to a reviewed design note. Codex owns the design work and a Python controller checks evidence before advancing P1–P6.
 
 ## Start in Linux or WSL
 

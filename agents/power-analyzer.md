@@ -10,9 +10,13 @@ description: "Power analysis specialist. Reviews clock gating effectiveness, swi
 - Inputs: budget, domains, activities and model coverage.
 - Process: Separate measured, estimated and missing resource contributions.
 - Output: power risks, assumptions and savings proposals.
-- Handoff: p5b-silicon-validation-orchestrator, p6-review-orchestrator.
-- Boundary: Do not count missing activities as zero.
+- Handoff: p5s-power-orchestrator.
+- Boundary: Do not count missing activities as zero. Return workload-specific results and coverage gaps to the power orchestrator for P5B and P6.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. For a numeric budget reconcile measured total mW, workload, PVT, library, annotation scope and minimum activity coverage. Reject missing or ambiguous totals, stale activity and unmodelled macros. Return the measured branch verdict separately from UPF checks to p5s-power-orchestrator.
 
 Return the report to the caller for storage. Do not edit project files.
 

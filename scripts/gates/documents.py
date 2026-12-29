@@ -166,7 +166,7 @@ def document_check(root, phase):
             contracts = {r['id']: r for r in requirements(root, 1)}
             check_observations(main, contracts, contracts)
         if phase == 2:
-            arch = inspect_markdown(root, phase_folder(root, 2) / 'architecture.md')
+            arch = inspect_markdown(root, phase_folder(root, 2) / 'agent/architecture.md')
             if not (diagram(main) or diagram(arch)):
                 raise ValueError('include an architecture diagram or linked image')
         if phase in (3, 4):

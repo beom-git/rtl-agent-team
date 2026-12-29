@@ -3,6 +3,16 @@ name: rtl-p6-design-review
 description: "Phase 6: design review and design-note documentation with consistency checks after P5 PASS. Triggers: 'design review', 'design note', 'Phase 6'."
 ---
 
+Apply `runtime/release-scope.md`. Reconcile the DV release table with `figures/quality.md` and current evidence. State RTL approval limits, deferred site owners and outstanding risks.
+
+Apply `runtime/engineering-handoff.md`. Challenge each conclusion against raw evidence and initial failures. Resolve findings with named owners and retest evidence. Keep separate CC1 and CC2 decisions and state release limits. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
+For power work read `runtime/power-intent.md`. Reconcile the selected power flow and controller with signoff, disclose unverified mapping and physical checks, and withhold any unsupported approval.
+
+
+Apply `runtime/domain-contract.md`. Recheck P5 domain evidence and require `domain-signoff.json` for active branches. Compare path IDs and report digests. Disclose any unavailable tools and withhold release for incomplete checks.
+
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
 

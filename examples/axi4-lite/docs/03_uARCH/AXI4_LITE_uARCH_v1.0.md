@@ -6,6 +6,14 @@
 
 ## 2. 상태와 데이터 경로
 
+[쓰기 슬롯 상태 전이도](timing/sequence.md) · [WaveDrom](metadata/wavedrom.json)
+
+![모델 응답](timing/sequence.svg)
+
+첫 칸은 모델의 수락, 두 번째 칸은 응답이 처음 보이는 시점이다. 응답 보존은 정체를 가정한 예시다. 상태도는 쓰기 경로에 한정하며 읽기 슬롯은 독립적으로 동작한다.
+
+[슬롯과 레지스터 상세](modules/axi_lite_regs.md)
+
 | 현재 상태 | 입력 수락 조건 | 다음 동작 |
 |---|---|---|
 | 쓰기 경로가 비어 있음 | AW 또는 W 수락 가능 | 한쪽만 도착하면 보관하고 둘 다 도착하면 확정한다. |
@@ -16,12 +24,26 @@
 
 ## 3. 사이클 경계와 리셋
 
+| 벡터 | 지연 | 단위 | 시작 | 관측 |
+|---|---:|---|---|---|
+| response | 1 | ns | 모델이 요청을 전달 | 한 모델 주기 후 응답 확인 |
+
+[기준 벡터](timing/reference.txt)의 1 ns는 모델의 시간 척도다. 실제 구현 주파수는 별도 제약과 STA로 판단한다.
+
+| 상승 에지 | 쓰기 | 읽기 | 에지 직후 |
+|---|---|---|---|
+| T0 | 같은 주소에 새 값 확정 | AR 수락 | 뱅크는 새 값, RDATA는 이전 값 |
+| T1 | B 수락 | R 수락 | 두 응답 슬롯이 비어 있음 |
+| T2 | 추가 쓰기 없음 | 같은 주소 다시 수락 | RDATA에 새 값 저장 |
+
 REQ-U-011에서 T0에 AR 수락과 같은 워드의 쓰기 확정이 겹치면 읽기 응답부는 갱신 전 값을 캡처한다. T1에 B와 R을 모두 수락할 수 있다. T2에 다음 AR을 수락하면 T3의 응답에는 변경된 값이 담긴다. 리셋은 모든 상태 전이보다 우선한다.
 
-[클록 도메인](clock-domain-map.md) · [프로토콜](protocol-assignments.md) · [요구사항 대응](metadata/iron-requirements.json)
+[클록 도메인](agent/clock-domain-map.md) · [프로토콜](agent/protocol-assignments.md) · [요구사항 대응](metadata/iron-requirements.json)
 
 ## 4. BFM 검증
 
 [SystemC BFM](../../bfm/transactions.cpp)을 빌드해 C 모델과 20,736건을 비교했다. 불일치는 0건이고 응답 지연은 1클록, 재발행 간격은 2클록이었다. 이 모델은 거래를 순차 실행한다. 채널 간 중첩과 응답 정체는 [검증 지점](../../sim/verification-points.json)에 따라 RTL에서 확인한다.
 
 [마이크로아키텍처 검토](../../reviews/phase-3-uarch/uarch-review.md)
+
+실제 동작 주파수와 경로 지연은 통합 SDC와 대상 라이브러리로 검증해야 한다.

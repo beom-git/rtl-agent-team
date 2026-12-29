@@ -70,10 +70,10 @@ For each RTL module in `rtl/*/`:
 
 ### 7. Stream B Artifact Completeness
 Verify Stream B artifacts from P4 are present for P5 consumption:
-- `docs/04_RTL/stream-b-sva-skeletons.md` → contains `property`/`assert` per module
-- `docs/04_RTL/stream-b-cdc-preliminary.md` → references clock domain names
-- `docs/04_RTL/stream-b-tb-skeletons.md` → references REQ tags per module
-- `docs/04_RTL/stream-b-synth-estimate.md` → no inferred latches
+- `docs/04_RTL/agent/stream-b-sva-skeletons.md` → contains `property`/`assert` per module
+- `docs/04_RTL/agent/stream-b-cdc-preliminary.md` → references clock domain names
+- `docs/04_RTL/agent/stream-b-tb-skeletons.md` → references REQ tags per module
+- `docs/04_RTL/agent/stream-b-synth-estimate.md` → no inferred latches
 - Missing or empty → MAJOR
 
 ### 8. Coverage Infrastructure Readiness

@@ -9,11 +9,11 @@
   "gates": {
     "all": {
       "verdict": "PASS",
-      "checks": 208
+      "checks": 252
     },
     "auto-design": {
       "verdict": "PASS",
-      "checks": 208
+      "checks": 252
     },
     "p1-entry": {
       "verdict": "PASS",
@@ -21,43 +21,43 @@
     },
     "p1-handoff": {
       "verdict": "PASS",
-      "checks": 31
+      "checks": 37
     },
     "p1-skill": {
       "verdict": "PASS",
-      "checks": 31
+      "checks": 37
     },
     "p2-entry": {
       "verdict": "PASS",
-      "checks": 5
+      "checks": 7
     },
     "p2-handoff": {
       "verdict": "PASS",
-      "checks": 36
+      "checks": 43
     },
     "p2-skill": {
       "verdict": "PASS",
-      "checks": 36
+      "checks": 43
     },
     "p3-entry": {
       "verdict": "PASS",
-      "checks": 4
+      "checks": 5
     },
     "p3-handoff": {
       "verdict": "PASS",
-      "checks": 36
+      "checks": 43
     },
     "p3-skill": {
       "verdict": "PASS",
-      "checks": 36
+      "checks": 43
     },
     "p4-entry": {
       "verdict": "PASS",
-      "checks": 4
+      "checks": 5
     },
     "p4-handoff": {
       "verdict": "PASS",
-      "checks": 23
+      "checks": 30
     },
     "p4-rtl": {
       "verdict": "PASS",
@@ -65,15 +65,15 @@
     },
     "p4-skill": {
       "verdict": "PASS",
-      "checks": 23
+      "checks": 30
     },
     "p5-entry": {
       "verdict": "PASS",
-      "checks": 7
+      "checks": 8
     },
     "p5-handoff": {
       "verdict": "PASS",
-      "checks": 34
+      "checks": 41
     },
     "p5-rtl": {
       "verdict": "PASS",
@@ -81,19 +81,19 @@
     },
     "p5-skill": {
       "verdict": "PASS",
-      "checks": 34
+      "checks": 41
     },
     "p6-entry": {
       "verdict": "PASS",
-      "checks": 14
+      "checks": 24
     },
     "p6-handoff": {
       "verdict": "PASS",
-      "checks": 48
+      "checks": 58
     },
     "p6-skill": {
       "verdict": "PASS",
-      "checks": 48
+      "checks": 58
     }
   },
   "unit": {

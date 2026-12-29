@@ -231,10 +231,10 @@ ALL of the following must be true before Phase 5:
 - [ ] reviews/phase-4-rtl/lint-report.md saved
 
 **Stream B (content quality verified):**
-- [ ] docs/04_RTL/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
-- [ ] docs/04_RTL/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
-- [ ] docs/04_RTL/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
-- [ ] docs/04_RTL/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
+- [ ] docs/04_RTL/agent/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
+- [ ] docs/04_RTL/agent/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
+- [ ] docs/04_RTL/agent/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
+- [ ] docs/04_RTL/agent/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
 
 **Naming Conventions:**
 - [ ] All port names use `i_`/`o_`/`io_` prefix (NOT suffix `_i`/`_o`)

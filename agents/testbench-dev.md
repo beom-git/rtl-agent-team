@@ -14,6 +14,15 @@ description: "SV testbench and cocotb testbench developer. Designs coverage mode
 - Boundary: Return ambiguous expectations to the planner.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
+Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `testcases/index.md`.
+
+Apply `runtime/engineering-handoff.md`. Bind each AC to the exact test run. Separate valid stimulus and deliberate faults. Count reset guards on actual clock edges. Require an adverse experiment and explain exclusions.
+
+Follow `runtime/power-intent.md` for applicable power work. Keep behavioral corruption and clamp models in sim/power/ only. For switchable supplies exercise device stop, delayed feedback, shutdown under load, restart and first service. For ppu_pcsm capture every request and accept edge. For behavioral isolation, derive a simulation view from the delivered wrapper and observe separate driver and receiver nets. Inject X only upstream and assert both corruption and downstream clamp.
+
+Separate two-state payload checks from four-state unknown propagation. For a switchable output inject an unknown at its source, observe the live receiver before, during and after isolation, and check first service after wake. Supply a self-checking execution for every HDL bench.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 

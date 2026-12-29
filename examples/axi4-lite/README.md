@@ -5,6 +5,8 @@ let maintainers reproduce the pipeline. They do not set a documentation
 standard or measure fresh agent generation. See the [agent evaluation
 procedure](../../evals/README.md) for testing a change to a role.
 
+The interface, timing and logic pages are versioned design examples. The replay regenerates them. Open the DV testcase index and review metrics under the output project after execution. Their evidence depends on newly selected simulator runs.
+
 This example implements four 32-bit read/write scratch registers behind an
 8-bit local byte address. AW and W arrive independently. The slave holds
 stalled responses, preserves unstrobed bytes and permits an independent
@@ -14,7 +16,7 @@ read alongside a write. A same-edge collision returns the previous value.
 
 Start with the [P1 functional specification](docs/01_SPEC/AXI4_LITE_SPEC_v1.0.md)
 and the [original input](specs/original/design.md). The numbered folders contain
-both the readable documents and the JSON used by the gates in `metadata/`.
+the reader documents, internal handoffs under `agent/` and gate JSON under `metadata/`.
 P5 generates its tracker and judgment in the replay project, bound to that run.
 
 ## 문서별 책임과 인계
@@ -62,15 +64,18 @@ project. The source tree includes the [measurement summary](measurements.json).
 
 | Phase | Artifact | Entry | Handoff | Result |
 |---|---|---:|---:|---|
-| P1 | [Requirements](docs/01_SPEC/feature-coverage.md) | 1 | 31 | PASS |
-| P2 | [Architecture](docs/02_ARCH/architecture.md) and [C11 model](refc/regs.c) | 5 | 36 | PASS |
-| P3 | [Microarchitecture](docs/03_uARCH/modules/axi_lite_regs.md) and [SystemC BFM](bfm/transactions.cpp) | 4 | 36 | PASS |
-| P4 | [RTL](rtl/axi_lite_top_wrapper.sv) and [scoreboard](sim/tb_axi_lite_regs.cpp) | 4 | 23 | PASS |
-| P5 | [Verification report](reviews/phase-5-verify/final-compliance.md) and [protocol assertions](formal/protocol.sv) | 7 | 34 | PASS |
-| P6 | [Design note](reviews/phase-6-review/design-note.md) and [improvements](reviews/phase-6-review/improvements.md) | 14 | 48 | PASS |
+| P1 | [Requirements](docs/01_SPEC/agent/feature-coverage.md) | 1 | 37 | PASS |
+| P2 | [Architecture](docs/02_ARCH/agent/architecture.md) and [C11 model](refc/regs.c) | 7 | 43 | PASS |
+| P3 | [Microarchitecture](docs/03_uARCH/modules/axi_lite_regs.md) and [SystemC BFM](bfm/transactions.cpp) | 5 | 43 | PASS |
+| P4 | [RTL](rtl/axi_lite_top_wrapper.sv) and [scoreboard](sim/tb_axi_lite_regs.cpp) | 5 | 30 | PASS |
+| P5 | [Verification report](reviews/phase-5-verify/final-compliance.md) and [protocol assertions](formal/protocol.sv) | 8 | 41 | PASS |
+| P6 | [Design note](reviews/phase-6-review/design-note.md) and [improvements](reviews/phase-6-review/improvements.md) | 24 | 58 | PASS |
 
-The full gate evaluates 208 handoff checks, including repeated evidence
+The full gate evaluates 252 handoff checks, including repeated evidence
 checks across phases. The separate skill gates check the same obligations.
 The unit seed is 7. Regression seeds are 42, 123, 456, 789 and 1337.
 The 12-step SAT bound covers the modeled control properties. No process-specific
 timing, power, physical closure or exhaustive protocol certification is claimed.
+
+The RTL verdict defers technology mapping, place and route, STA and physical PPA.
+See the [site plan](docs/02_ARCH/metadata/physical-plan.json) and [release status](docs/05_DV/metadata/release-status.json).

@@ -14,6 +14,17 @@ description: "Cross-phase design consistency auditor with objective traceability
 - Boundary: Preserve evidence and return corrections upstream.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Compare the current inventory and decisions to the implementation constraints. Report every outstanding site obligation and any unsupported approval.
+
+Reconcile measured and planned points, fault traces, expected error responses and integration risks. Classify impact with a reason, owner and closure test. Keep open blockers visible.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `figures/quality.md`.
+
+For REVIEW chapter 4, contribute or check the evidence within your authority.
+Anchor the most important remaining exposure to a measured P5 point. Distinguish observed scope from a proposed target. Do not infer defect probabilities.
+Follow `runtime/templates/REVIEW.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Apply `runtime/engineering-handoff.md`. Challenge each conclusion against raw evidence and initial failures. Resolve findings with named owners and retest evidence. Keep separate CC1 and CC2 decisions and state release limits.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
 
@@ -100,7 +111,7 @@ FAIL:        Any traceability FAIL (coverage <100%, drift >0, missing >0)
 <Investigation_Protocol>
   1. **Full hierarchical traversal** (read in order):
      a. `docs/01_SPEC/metadata/iron-requirements.json` — extract all REQ-XXXX items
-     b. `docs/02_ARCH/architecture.md` — extract block decomposition, feature allocation
+     b. `docs/02_ARCH/agent/architecture.md` — extract block decomposition, feature allocation
      c. `docs/03_uARCH/modules/*.md` — extract per-block detailed design
      d. the expanded `rtl/filelist_top.f` sources — examine module interfaces and key logic
 

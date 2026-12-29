@@ -2,7 +2,7 @@
 
 # OpenAI Codex용 RTL Agent Team
 
-전문 역할 91개와 스킬 56개로 요구사항 분석부터 SystemVerilog 구현, 기능 검증, 설계 검토까지 진행한다. Codex가 설계하고 Python 제어기가 단계별 검증 증거를 확인한 뒤 P1~P6을 진행한다.
+전문 역할 99개와 스킬 58개로 요구사항 분석부터 SystemVerilog 구현, 기능 검증, 설계 검토까지 진행한다. Codex가 설계하고 Python 제어기가 단계별 검증 증거를 확인한 뒤 P1~P6을 진행한다.
 
 ## Linux 또는 WSL에서 시작하기
 

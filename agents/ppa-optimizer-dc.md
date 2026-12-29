@@ -14,6 +14,10 @@ description: "DC-based PPA optimization RTL patcher. Reads ppa-report.json + RTL
 - Boundary: Never apply changes or touch frozen packages, wrappers or models.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Use measured total_mw for comparisons. Missing totals are INCOMPLETE. Never rank a partial estimate as a measured saving or infer low-power intent conformance from PPA.
+
 Load convention skills before writing: systemverilog.
 
 

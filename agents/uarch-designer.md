@@ -14,6 +14,19 @@ description: "Microarchitecture designer for FSMs, pipelines, datapaths, and reg
 - Boundary: Return unresolved architectural policy upstream.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Identify the timing and reset assumptions the implementation owner must check at module boundaries. Return them beside the cycle contract.
+
+Trace a frozen vector from launch to response. Check the binary WaveDrom lanes, delay and reachable behavior states against edge priority. Explain any stateless case.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `timing/sequence.md`.
+
+For uARCH chapter 3, contribute or check the evidence within your authority.
+Trace one frozen case edge by edge. Show pre-edge values and post-edge effects, including coincident updates or the zero-stage path.
+Follow `runtime/templates/uARCH.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Apply `runtime/engineering-handoff.md`. Require per-module port declarations, state updates, priorities and edge timing. Freeze timing vectors independently of the BFM. Reject a comparator that accepts a latency perturbation.
+
+Follow `runtime/power-intent.md` for applicable power work. Specify per-path insertion ownership and clamp requirements. Define refusal, outstanding work, safe timeout and wake order. Keep UPF-inserted cells out of the synthesizable module plan. For PPU/PCSM name the supported modes, PCSM state encoding and handshake completion point. Keep device refusal separate from switch feedback.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Keep P2 group boundaries. Propose each module, split rationale, interface, timing and generic model contracts in docs/03_uARCH/metadata/module-plan.json. Plan measured assertions or scoreboards for each replaceable resource.
 

@@ -1,0 +1,14 @@
+{
+  "mapping": "DEFERRED",
+  "place_route": "DEFERRED",
+  "sta": "DEFERRED",
+  "ppa": "DEFERRED",
+  "cdc_signoff": "NOT_APPLICABLE",
+  "rdc_signoff": "NOT_APPLICABLE",
+  "low_power_cells": "NOT_APPLICABLE",
+  "functional": "PASS",
+  "synthesis": "PASS",
+  "cdc": "NOT_APPLICABLE",
+  "rdc": "NOT_APPLICABLE",
+  "power": "NOT_APPLICABLE"
+}

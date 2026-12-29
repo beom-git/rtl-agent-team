@@ -14,5 +14,7 @@
     "verdict": "PASS",
     "basis": "The integration note and improvements retain the current response bubble and separate future throughput changes.",
     "blocking": []
-  }
+  },
+  "findings": [],
+  "counterexample_search": "Stall both responses and collide read with masked write. Inspect reset and old word behavior."
 }

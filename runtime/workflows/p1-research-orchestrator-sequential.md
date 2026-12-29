@@ -7,7 +7,7 @@ expectations open. Research a normative reference or consult a domain
 expert only for a concrete uncertainty; do not commission tutorials or alternatives
 when the selected approach already fits.
 
-Deliver docs/01_SPEC/domain-analysis.md and feature-coverage.md. Under
+Deliver docs/01_SPEC/agent/domain-analysis.md and feature-coverage.md. Under
 docs/01_SPEC/metadata/ write iron-requirements.json, open-requirements.json,
 io_definition.json, timing_constraints.json and spec-feature-inventory.json. Empty open requirements are valid. Every feature
 identified in the source must map to a requirement or an explicit scope decision;

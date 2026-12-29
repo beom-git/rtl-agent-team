@@ -23,7 +23,7 @@
       "verdict": "PASS",
       "basis": "Recorded dataflow and sustainable bandwidth.",
       "evidence": [
-        "docs/02_ARCH/architecture.md",
+        "docs/02_ARCH/agent/architecture.md",
         "docs/02_ARCH/metadata/bandwidth_report.json"
       ]
     },

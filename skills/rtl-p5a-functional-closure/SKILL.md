@@ -3,6 +3,8 @@ name: rtl-p5a-functional-closure
 description: "Phase 5A functional closure: deep multi-seed regression, coverage, traceability at module/block/top. First stage of split P5, before P5B silicon validation."
 ---
 
+Apply `runtime/release-scope.md`. Return measured functional outcomes to P5B. Do not convert a missing run or mismatch into a site transfer.
+
 Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>

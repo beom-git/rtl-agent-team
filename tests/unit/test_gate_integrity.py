@@ -18,6 +18,8 @@ def scripts(monkeypatch):
     'Verdict: PASS\nAC1 nonexistent run compared 0 vectors.'])
 def test_audit_required_for_release(tmp_path, audit):
     from gates.phase_gate import evaluate
+    from tests.structure_fixture import scope
+    scope(tmp_path)
     put(tmp_path, 'reviews/phase-5-verify/final-compliance.md', 'Verdict: PASS')
     put(tmp_path, 'docs/03_uARCH/metadata/iron-requirements.json',
         [dict(id='R1', acceptance_criteria=[dict(ac_id='AC1')])])
@@ -40,9 +42,11 @@ def test_split_gate_cannot_promote_partial_or_missing_closure(tmp_path, monkeypa
     from gates.skill_completion import CRITERIA
     from self_review import record
     a, b = 'rtl-p5a-functional-closure', 'rtl-p5b-silicon-validation'
+    from tests.structure_fixture import scope
+    scope(tmp_path)
     # Isolate the split policy. The real simulator path has separate integration tests.
     ok = {'check': 'fixture', 'passed': True}
-    for fn in ['verify', 'coverage', 'structure_check']:
+    for fn in ['verify', 'coverage', 'structure_check', 'release_check']:
         monkeypatch.setattr(gate, fn, lambda *args, **kwargs: ok)
     monkeypatch.setattr(gate, 'simulation_point_checks', lambda root: [ok])
     put(tmp_path, 'docs/03_uARCH/metadata/iron-requirements.json',
@@ -51,7 +55,7 @@ def test_split_gate_cannot_promote_partial_or_missing_closure(tmp_path, monkeypa
     state = '.rat/state/p5a-state.json'
     def bind():
         for skill in [a, b]:
-            checks = {k: dict(basis='fixture', verdict='PASS', evidence=[tracker])
+            checks = {k: dict(basis=f'fixture bound to {k.split("-")[0]}', verdict='PASS', evidence=[tracker])
                       for k in CRITERIA[skill].split('|')}
             record(tmp_path, skill, dict(verdict='PASS', summary='fixture', checks=checks, findings=[]))
     def verdict(name):
@@ -217,5 +221,10 @@ def test_sampling_reviewer_checks_correction_and_owner():
 
 def test_standalone_p6_entry_requires_bound_p5_review(tmp_path, monkeypatch):
     import verify_gate as gate
+    from tests.structure_fixture import scope
+    scope(tmp_path)
     monkeypatch.setattr(gate, 'evaluate', lambda *a, **k: {'checks': [{'check': 'audit', 'passed': True}]})
+    # A missing release record fails independently of the missing P5 review.
+    assert gate.verdict(gate.phase_checks(tmp_path, 6, entry=True))[0] == 'FAIL'
+    monkeypatch.setattr(gate, 'release_check', lambda *a: {'check': 'release scope', 'passed': True})
     assert gate.verdict(gate.phase_checks(tmp_path, 6, entry=True))[0] == 'BLOCKED'

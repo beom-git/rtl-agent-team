@@ -11,6 +11,9 @@ from document_paths import REGISTRY, metadata, phase_folder
 from verify_evidence import atomic_json, POINT_PLAN
 from gates.design_structure import structure_check
 from gates.documents import document_check
+from gates.engineering import check_phase
+from gates.release import release_check
+from gates.domains import domain_check
 from trace_audit import validate_audit
 from gates.verdicts import report_passes
 from gates.simulation_points import check_p3_criteria, simulation_point_checks
@@ -33,6 +36,9 @@ def nonempty_text(value):
 def evaluate(root, phase, entry=False):
     folder = phase_folder(root, phase)
     checks = []
+    completed = phase - 1 if entry else phase
+    if completed:
+        checks.append(domain_check(root, completed))
     for path in folder.rglob('*.json'):
         if path.is_file() and path.relative_to(folder).parts[0] != 'metadata':
             checks.append({'check': 'phase JSON location', 'passed': False,
@@ -115,7 +121,9 @@ def evaluate(root, phase, entry=False):
         except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError) as exc:
             check('P5 traceability audit', False, str(exc))
     if not entry:
+        checks.append(release_check(root, phase))
         checks.append(document_check(root, phase))
+        checks.append(check_phase(root, phase, observations))
         checks.append(structure_check(root, phase, checks))
     return {'schema_version':1,'phase':phase,'scope':'entry' if entry else 'handoff',
             'verdict':'PASS' if all(c['passed'] for c in checks) else 'FAIL','checks':checks}

@@ -34,12 +34,12 @@
       "sha256": "7941d027715520ecdd0280d782db493a440a9cd72a779d0e15830ba4126ad7cb"
     },
     "skills/rat-init-project/templates/guides/docs-guide.md": {
-      "version": "1.5.1",
-      "sha256": "e16c68a2aa686e2b8446cc21e4e0263437f826f9206638996a2f69a3132b435d"
+      "version": "1.10.0",
+      "sha256": "54358aecfab835577e61dd80eda973efa34a47f1635754dd216454a7a1c68884"
     },
     "skills/rat-init-project/templates/guides/models-guide.md": {
-      "version": "1.0.0",
-      "sha256": "ecb9769722aafefb095aa0f3570c9d3d2d5d91de1118bf73fca16dde7541d749"
+      "version": "1.1.0",
+      "sha256": "af8d98f7a4910683e2362a8a59adc70f67ede260d9a446ddcd75d1a80da861a3"
     },
     "skills/rat-init-project/templates/guides/refc-guide.md": {
       "version": "1.0.0",

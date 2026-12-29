@@ -3,6 +3,8 @@ name: p2-arch-orchestrator
 description: "Coordinate architecture and the C reference model from settled requirements."
 ---
 
+Apply `runtime/engineering-handoff.md`. Assign one primary group per P1 requirement, separate contributors and external assumptions. Check transaction ownership, issue interval, stalls and the limits of refC. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
 ## Role contract
 
 - Authority: C
@@ -13,6 +15,21 @@ description: "Coordinate architecture and the C reference model from settled req
 - Handoff: p3-uarch-orchestrator, p5-verify-orchestrator.
 - Boundary: Return unallocated IDs or duplicate writers.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+Apply `runtime/release-scope.md`. Derive applicable site checks from P1. Publish `metadata/physical-plan.json` with owner, tool, site inputs, acceptance and reason per check.
+
+Own every bundle direction, sampling domain and transfer condition. Challenge one return path against both endpoint responsibilities.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `figures/interfaces.md`.
+
+For ARCH chapter 2, contribute or check the evidence within your authority.
+Compare credible alternatives using the same load, ownership boundary and ordering rule. State the decision reversal condition.
+Follow `runtime/templates/ARCH.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Follow `runtime/power-intent.md` for applicable power work. Record the control supply and owners in power-control.json. For a PPU/PCSM integration, distinguish the device Q/P interface from the technology-specific PCSM P-Channel. Do not require a local controller.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Obtain clock sources and relations from `clock-architect`, independent release sequences from `reset-architect` and supply modes from `power-architect`. Persist the applicable domain maps. Reconcile gated clocks during reset and wake.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Allocate every P1 ID in docs/02_ARCH/metadata/functional-groups.json. Define cohesive responsibilities, observable interfaces and a single writer per named state. Derive group names from this IP.

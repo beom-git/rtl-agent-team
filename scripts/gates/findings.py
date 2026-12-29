@@ -78,7 +78,23 @@ def check_retest(root, row, revision, evidence_file):
     return run_id, log
 
 
+def distinct_decisions(checks):
+    """A generic approval repeated under every criterion is not a review."""
+    seen = set()
+    for name, item in checks.items():
+        if item['verdict'] != 'PASS':
+            continue
+        basis = re.sub(r'(?<![\w-])' + re.escape(name.casefold()) + r'(?![\w-])',
+                       '', item['basis'].casefold())
+        key = re.sub(r'[\W_]+', '', basis)
+        if not key or key in seen or key in {'pass', 'ok', 'verified', 'done'}:
+            raise ValueError(f'{name}: provide a distinct observation for this criterion')
+        seen.add(key)
+
+
 def validate(root, report, criteria, evidence_file, bind=False):
+    if 'checks' in report:
+        distinct_decisions(report['checks'])
     findings = report.get('findings')
     if not isinstance(findings, list):
         raise ValueError('expected an explicit findings list')

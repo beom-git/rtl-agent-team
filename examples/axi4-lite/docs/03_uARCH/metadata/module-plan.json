@@ -19,8 +19,76 @@
         "REQ-U-010",
         "REQ-U-011",
         "REQ-U-012"
-      ]
+      ],
+      "ports": {
+        "clk": "input logic",
+        "rst_n": "input logic",
+        "i_awaddr": "input logic [7:0]",
+        "i_awprot": "input logic [2:0]",
+        "i_awvalid": "input logic",
+        "o_awready": "output logic",
+        "i_wdata": "input logic [31:0]",
+        "i_wstrb": "input logic [3:0]",
+        "i_wvalid": "input logic",
+        "o_wready": "output logic",
+        "o_bresp": "output logic [1:0]",
+        "o_bvalid": "output logic",
+        "i_bready": "input logic",
+        "i_araddr": "input logic [7:0]",
+        "i_arprot": "input logic [2:0]",
+        "i_arvalid": "input logic",
+        "o_arready": "output logic",
+        "o_rdata": "output logic [31:0]",
+        "o_rresp": "output logic [1:0]",
+        "o_rvalid": "output logic",
+        "i_rready": "input logic"
+      },
+      "priority": "Reset wins over transfers",
+      "reset": "rst_n clears bank and both slots",
+      "latency": "one edge"
     }
   ],
-  "models": []
+  "models": [],
+  "transitions": [
+    [
+      "[*]",
+      "Empty",
+      "reset"
+    ],
+    [
+      "Empty",
+      "Address",
+      "AW only"
+    ],
+    [
+      "Empty",
+      "Data",
+      "W only"
+    ],
+    [
+      "Empty",
+      "Response",
+      "AW and W"
+    ],
+    [
+      "Address",
+      "Response",
+      "W arrives"
+    ],
+    [
+      "Data",
+      "Response",
+      "AW arrives"
+    ],
+    [
+      "Response",
+      "Response",
+      "B stalled"
+    ],
+    [
+      "Response",
+      "Empty",
+      "B accepted"
+    ]
+  ]
 }

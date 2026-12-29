@@ -15,6 +15,8 @@ from tests.conftest import REPO_ROOT
 
 
 def setup_trace_audit(root):
+    from tests.structure_fixture import scope
+    scope(root)
     from tests.structure_fixture import put
     put(root, 'reviews/phase-5-verify/traceability-audit.md', 'Verdict: PASS')
     put(root, 'docs/03_uARCH/metadata/iron-requirements.json',
@@ -56,11 +58,15 @@ def p1(root, judgment):
     judgment = dict(judgment, implementation_constraints="Generic, single clock")
     docs = root / 'docs/01_SPEC'
     (docs / 'metadata').mkdir(parents=True)
-    for name,data in {'iron-requirements.json':{'requirements':[{'id':'REQ-F-001','acceptance_criteria':'sum includes carry'}]},
+    from tests.structure_fixture import scope
+    scope(root)
+    for name,data in {'iron-requirements.json':{'requirements':[{'id':'REQ-F-001','source':'specs/add.md','clause':'carry','trigger':'overflow','acceptance_criteria':[{'ac_id':'AC1','expected_result':'carry'}]}]},
                       'open-requirements.json':[], 'io_definition.json':{},'judgment.json':judgment}.items():
         (docs / 'metadata' / name).write_text(json.dumps(data))
-    (docs/'CHIP_SPEC_v1.0.md').write_text("REQ-F-001: output includes carry.")
-    (docs/'feature-coverage.md').write_text('REQ-F-001: covered')
+    from tests.structure_fixture import handoff, put
+    put(root, 'specs/add.md', 'include carry')
+    handoff(root, 1)
+    (docs/'agent/feature-coverage.md').write_text('REQ-F-001: covered')
     review=root/'reviews/phase-1-research';review.mkdir(parents=True)
     (review/'research-review.md').write_text('Verdict: PASS')
 

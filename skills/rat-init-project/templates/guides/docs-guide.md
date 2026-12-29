@@ -2,6 +2,11 @@
 
 ## Phase documents
 
+Follow `runtime/release-scope.md` in RAT_ROOT for required_physical, the P2 physical plan,
+P3 timing assumptions, P4 input hashes and P5/P6 release tables. State the scope of approval.
+
+For P2–P6 run `python3 "$RAT_ROOT/scripts/render_details.py" --root . --phase N` before review.
+Use the chapter tables in `runtime/templates/` under RAT_ROOT. Check the first table in each designated chapter against `runtime/engineering-handoff.md` before publishing.
 Use one folder per phase. Save the main document as `<project>_<type>_v<version>.md`.
 Keep the existing handoff artifacts beside it and link to them. Write each phase's
 JSON directly under its `metadata/` directory. Keep non-JSON source data in `data/`.
@@ -22,6 +27,17 @@ Keep each main document specific to its phase. Omit empty sections, repeated
 summaries and administrative checklists. Link detailed evidence instead of
 copying it. Use the paths in `phase-registry.json` for all gate inputs.
 
+## Two readers in one phase folder
+
+Use `runtime/templates/<type>.md` from the installed framework for the reader.
+Localize the headings, retain their numbers and add a concrete design decision
+and local evidence link in each chapter. Keep detailed module notes, diagrams
+and timing under their original folders. Put internal handoff Markdown in
+`agent/`, including `handoff.md` per `runtime/templates/handoff.md`, the
+coverage inventory, architecture working notes and Stream B files. In this
+guide bare internal filenames resolve under `agent/`. Keep the original
+review verdicts in `reviews/`. See `runtime/engineering-handoff.md`.
+
 ## Chapter ownership
 
 The phase owner in `phase-registry.json` assembles the main document from the
@@ -29,8 +45,7 @@ listed roles' work, checks upstream IDs and links the original evidence. These
 are responsibilities within the existing workflow. Use the roles selected for
 the job. Do not start extra agents or claim that a reviewer signed off by name.
 
-Use the numbered topics below as headings in the project's language. Combine
-closely related topics and omit inapplicable topics. Keep required handoff
+Use the numbered topics below as headings in the project's language. Keep the numbered headings. Explain inapplicable topics using design constraints. Keep required handoff
 artifacts even when a topic needs only one sentence. Each requirement has one
 source. Link downstream decisions and results by ID instead of restating it.
 
@@ -171,4 +186,11 @@ phase summary when the context manifest requires one. Use `.rat/scratch/` for
 temporary work. Keep editable figure sources beside rendered figures. Label
 waveforms as examples or measured traces and specify the sampling edge.
 
-<!-- rat-version: 1.5.1 -->
+<!-- rat-version: 1.10.0 -->
+
+## Clock, reset and power evidence
+
+Follow `.rat/framework/runtime/domain-contract.md`. In the existing phase chapters
+record scope in SPEC, maps in ARCH, crossing policies and timing in uARCH, bindings
+in RTL, measured runs in DV and release disposition in REVIEW. Store JSON only in
+the corresponding `metadata/` directory. Use the P1 scope to select later artifacts.

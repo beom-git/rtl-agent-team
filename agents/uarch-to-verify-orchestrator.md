@@ -146,7 +146,7 @@ adopt_role(role="p4-implement-orchestrator",
 adopt_role(role="sva-extractor",
      prompt="Generate SVA property skeletons from docs/03_uARCH/modules/*.md.
 Each property must reference μArch source: // Source: docs/03_uARCH/modules/{module}.md, Section: {section}.
-Save to docs/04_RTL/stream-b-sva-skeletons.md and formal/.",
+Save to docs/04_RTL/agent/stream-b-sva-skeletons.md and formal/.",
      isolated=true)
 
 adopt_role(role="cdc-checker",
@@ -159,7 +159,7 @@ adopt_role(role="testbench-dev",
      prompt="Generate cocotb TB skeletons from docs/03_uARCH/modules/*.md.
 Each test scenario must reference requirement: # REQ-{NNN}: {description}.
 Mark as SKELETON — full execution deferred to Phase 5c.
-Save to docs/04_RTL/stream-b-tb-skeletons.md and sim/.
+Save to docs/04_RTL/agent/stream-b-tb-skeletons.md and sim/.
 
 REQUIREMENT COVERAGE — reference requirements for traceability:
 Read docs/01_SPEC/metadata/iron-requirements.json (or docs/03_uARCH/metadata/iron-requirements.json if available).
@@ -169,7 +169,7 @@ Include a comment '# Covers: REQ-NNN' (or '# Covers: REQ-U-NNN.AC-M' if acceptan
 ```
 
 Wait for BOTH Stream A and Stream B to complete at merge point. Write the returned CDC
-inventory to `docs/04_RTL/stream-b-cdc-preliminary.md` before the phase gate.
+inventory to `docs/04_RTL/agent/stream-b-cdc-preliminary.md` before the phase gate.
 
 ### Phase 4→5 Quality Gate
 ```
@@ -187,9 +187,9 @@ verdict: PASS or FAIL + findings[]")
 
 **Stream B Artifact Gate** (G1: mandatory before Phase 5 entry):
 ```
-find_files("docs/04_RTL/stream-b-sva-skeletons.md")
-find_files("docs/04_RTL/stream-b-cdc-preliminary.md")
-find_files("docs/04_RTL/stream-b-tb-skeletons.md")
+find_files("docs/04_RTL/agent/stream-b-sva-skeletons.md")
+find_files("docs/04_RTL/agent/stream-b-cdc-preliminary.md")
+find_files("docs/04_RTL/agent/stream-b-tb-skeletons.md")
 ```
 ALL 3 files must exist. If any missing: FAIL + "Stream B artifacts missing, re-run Phase 4 Stream B generation"
 with list of specific missing files.
@@ -440,9 +440,9 @@ Do NOT proceed to Phase 6.
 - sim/*/*_results.txt exist and all PASS
 - Basic integration smoke test PASS
 - Stream B artifacts exist:
-  - docs/04_RTL/stream-b-sva-skeletons.md
-  - docs/04_RTL/stream-b-cdc-preliminary.md
-  - docs/04_RTL/stream-b-tb-skeletons.md
+  - docs/04_RTL/agent/stream-b-sva-skeletons.md
+  - docs/04_RTL/agent/stream-b-cdc-preliminary.md
+  - docs/04_RTL/agent/stream-b-tb-skeletons.md
 
 **Quality Gate**:
 - rtl-critic: functional coverage matrix (every requirement traced to RTL). Any MISSING → FAIL
@@ -470,9 +470,9 @@ Do NOT proceed to Phase 6.
 ## Stream B Rules (Phase 4)
 
 Stream B artifacts generated concurrently with Stream A (RTL implementation):
-- B1. SVA property skeletons → `docs/04_RTL/stream-b-sva-skeletons.md`
-- B2. Preliminary CDC topology → `docs/04_RTL/stream-b-cdc-preliminary.md`
-- B3. cocotb TB skeletons → `docs/04_RTL/stream-b-tb-skeletons.md`
+- B1. SVA property skeletons → `docs/04_RTL/agent/stream-b-sva-skeletons.md`
+- B2. Preliminary CDC topology → `docs/04_RTL/agent/stream-b-cdc-preliminary.md`
+- B3. cocotb TB skeletons → `docs/04_RTL/agent/stream-b-tb-skeletons.md`
 
 **Traceability Convention**:
 - SVA: `// Source: docs/03_uARCH/modules/{module}.md, Section: {section}`

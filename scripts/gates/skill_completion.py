@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from gates.findings import validate
+from gates.domains import KINDS, REVIEW
 from document_paths import REGISTRY, phase_folder
 from rtl_change_snapshot import snapshot
 from verify_evidence import digest
@@ -18,7 +19,7 @@ def load(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def inputs(root, phase):
+def inputs(root, phase, skill=None):
     """Bind the decision to project inputs and outputs, excluding transient builds."""
     paths = {'specs/**/*', 'rat_config.json'}
     for number in range(1, phase + 1):
@@ -38,9 +39,17 @@ def inputs(root, phase):
         # inputs invalidate P4. Runtime evidence independently hashes its own TB.
         if phase == 4:
             values = {name: value for name, value in values.items() if not name.startswith('sim/')}
+    # Domain reports are independent P5B outputs. They do not mutate P5A or
+    # another specialist's work. Explicitly cited files are still checked below.
+    ignored = set()
+    if skill == P5A or skill in {f'rtl-p5s-{k}-verify' for k in KINDS}:
+        for kind in KINDS:
+            if skill != f'rtl-p5s-{kind}-verify':
+                ignored.add(root / REVIEW / f'{kind}-report.md')
+                ignored.add(phase_folder(root, 5) / 'metadata' / f'{kind}-results.json')
     for pattern in paths:
         for p in sorted(root.glob(pattern)):
-            if p.is_file() and not p.is_symlink() and 'build' not in p.relative_to(root).parts:
+            if p not in ignored and p.is_file() and not p.is_symlink() and 'build' not in p.relative_to(root).parts:
                 values[p.relative_to(root).as_posix()] = digest(p)
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
 
@@ -120,7 +129,7 @@ def check_review(root, skill):
         return [{'check': 'self-review', 'passed': False, 'pending': True,
                  'reason': str(path.relative_to(root))}]
     review = load(path)
-    current = review.get('revision') == inputs(root, scope(skill))
+    current = review.get('revision') == inputs(root, scope(skill), skill)
     checks = [{'check': 'self-review', 'passed': current and review.get('skill') == skill
                and review.get('verdict') == 'PASS' and bool(review.get('summary', '').strip()),
                'reason': 'stale review' if not current else review.get('summary', '')}]

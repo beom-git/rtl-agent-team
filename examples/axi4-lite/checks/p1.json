@@ -48,7 +48,7 @@
       "verdict": "PASS",
       "basis": "Each feature maps to one monitored obligation.",
       "evidence": [
-        "docs/01_SPEC/feature-coverage.md"
+        "docs/01_SPEC/agent/feature-coverage.md"
       ]
     },
     "implementation-constraints": {

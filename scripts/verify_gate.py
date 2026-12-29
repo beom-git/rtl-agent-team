@@ -5,7 +5,9 @@ from pathlib import Path
 
 from coverage_approval import exclusion_set
 from gates.p6_cascade import check_p6
+from gates.domains import domain_check, KINDS
 from gates.phase_gate import evaluate
+from gates.release import release_check
 from gates.design_structure import structure_check
 from gates.documents import check_tracker
 from gates.rtl_verification import verify
@@ -24,10 +26,19 @@ def coverage(root):
             'reason': f'{len(records)} nonstandard exclusions'}
 
 
+def specialist_reviews(root, checks):
+    active = {kind for item in checks if item['check'] == 'domain evidence' and item['passed']
+              for kind in item['applicable']}
+    return [dict(row, check=f"{kind} {row['check']}") for kind in sorted(active)
+            for row in check_review(root, f'rtl-p5s-{kind}-verify')]
+
+
 def phase_checks(root, number, entry=False):
     checks = evaluate(root, number, entry=True)['checks']
     if entry:
         if number == 6:
+            checks.append(release_check(root, 5))
+            checks.extend(specialist_reviews(root, checks))
             checks.extend(check_review(root, PIPELINE[4]))
         return checks
     checks.extend(evaluate(root, number)['checks'])
@@ -35,6 +46,7 @@ def phase_checks(root, number, entry=False):
     if number >= 4:
         checks.append(verify(root, full=True))
     if number >= 5:
+        checks.extend(specialist_reviews(root, checks))
         checks.append(coverage(root))
     if number == 6:
         checks.extend(check_p6(root))
@@ -62,7 +74,13 @@ def skill_checks(root, skill):
             checks.append({'check': 'P5 AC closure', 'passed': False, 'reason': str(exc)})
         checks.extend(simulation_point_checks(root))
         checks.append(structure_check(root, 5, checks))
+    for kind in KINDS:
+        if skill == f'rtl-p5s-{kind}-verify':
+            checks.append(domain_check(root, 5, kind))
     if skill == 'rtl-p5b-silicon-validation':
+        checks.append(release_check(root, 5))
+        checks.append(domain_check(root, 5))
+        checks.extend(specialist_reviews(root, checks))
         checks.extend(check_review(root, 'rtl-p5a-functional-closure'))
     return checks
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="397" height="189" viewBox="0 0 397 189" font-family="monospace" font-size="14" fill="#17324d">
+<rect width="100%" height="100%" fill="#f5f9fc"/>
+<text x="18" y="26">Model · response / 1 ns</text>
+<path d="M165 57V165" stroke="#b6ccda"/>
+<text x="165" y="50" text-anchor="middle">0</text>
+<path d="M233 57V165" stroke="#b6ccda"/>
+<text x="233" y="50" text-anchor="middle">1</text>
+<path d="M301 57V165" stroke="#b6ccda"/>
+<text x="301" y="50" text-anchor="middle">2</text>
+<text x="18" y="86">accepted</text>
+<path d="M165 73V73h68V91h68V91h68" stroke="#096976" stroke-width="2.5" fill="none"/>
+<text x="18" y="128">response</text>
+<path d="M165 133V133h68V115h68V115h68" stroke="#096976" stroke-width="2.5" fill="none"/>
+<path d="M233 56V171" stroke="#d04723" stroke-width="2" stroke-dasharray="5 4"/></svg>

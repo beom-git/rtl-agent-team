@@ -7,7 +7,8 @@
         "figures",
         "tables",
         "data",
-        "metadata"
+        "metadata",
+        "agent"
       ]
     },
     "2": {
@@ -16,7 +17,8 @@
         "figures",
         "tables",
         "data",
-        "metadata"
+        "metadata",
+        "agent"
       ]
     },
     "3": {
@@ -26,7 +28,8 @@
         "figures",
         "timing",
         "data",
-        "metadata"
+        "metadata",
+        "agent"
       ]
     },
     "4": {
@@ -35,7 +38,8 @@
         "modules",
         "figures",
         "data",
-        "metadata"
+        "metadata",
+        "agent"
       ]
     },
     "5": {
@@ -45,7 +49,8 @@
         "coverage",
         "waveforms",
         "data",
-        "metadata"
+        "metadata",
+        "agent"
       ]
     },
     "6": {
@@ -53,7 +58,8 @@
       "folders": [
         "figures",
         "data",
-        "metadata"
+        "metadata",
+        "agent"
       ]
     }
   },
@@ -230,6 +236,22 @@
       "open_requirements": "",
       "completion_criteria": "cdc-analysis-complete|artifacts-written"
     },
+    "rtl-p5s-rdc-verify": {
+      "phase": 5,
+      "phase_group": "b",
+      "primary": false,
+      "iron_upstream": [],
+      "open_requirements": "",
+      "completion_criteria": "rdc-analysis-complete|artifacts-written"
+    },
+    "rtl-p5s-power-verify": {
+      "phase": 5,
+      "phase_group": "b",
+      "primary": false,
+      "iron_upstream": [],
+      "open_requirements": "",
+      "completion_criteria": "power-analysis-complete|artifacts-written"
+    },
     "rtl-p5s-protocol-verify": {
       "phase": 5,
       "phase_group": "b",
@@ -374,6 +396,8 @@
     "p5s-integration-orchestrator": "rtl-p5s-integration-test",
     "p5s-sva-orchestrator": "rtl-p5s-sva-check",
     "p5s-cdc-orchestrator": "rtl-p5s-cdc-verify",
+    "p5s-rdc-orchestrator": "rtl-p5s-rdc-verify",
+    "p5s-power-orchestrator": "rtl-p5s-power-verify",
     "p5s-protocol-orchestrator": "rtl-p5s-protocol-verify",
     "p5s-perf-orchestrator": "rtl-p5s-perf-verify",
     "p5s-coverage-orchestrator": "rtl-p5s-coverage-analyze",
@@ -410,7 +434,11 @@
           "role": "p1-io-definition"
         },
         {
-          "path": "docs/01_SPEC/domain-analysis.md",
+          "path": "docs/01_SPEC/metadata/domain-scope.json",
+          "role": "p1-domain-scope"
+        },
+        {
+          "path": "docs/01_SPEC/agent/domain-analysis.md",
           "role": "p1-domain-analysis"
         },
         {
@@ -418,7 +446,7 @@
           "role": "p1-timing-constraints"
         },
         {
-          "path": "docs/01_SPEC/feature-coverage.md",
+          "path": "docs/01_SPEC/agent/feature-coverage.md",
           "role": "p1-feature-coverage"
         }
       ],
@@ -437,7 +465,7 @@
     "3": {
       "required": [
         {
-          "path": "docs/02_ARCH/architecture.md",
+          "path": "docs/02_ARCH/agent/architecture.md",
           "role": "p2-architecture"
         },
         {
@@ -494,15 +522,15 @@
           "role": "p3-bfm-model"
         },
         {
-          "path": "docs/03_uARCH/clock-domain-map.md",
+          "path": "docs/03_uARCH/agent/clock-domain-map.md",
           "role": "p3-clock-domain-map"
         },
         {
-          "path": "docs/03_uARCH/protocol-assignments.md",
+          "path": "docs/03_uARCH/agent/protocol-assignments.md",
           "role": "p3-protocol-assignments"
         },
         {
-          "path": "docs/02_ARCH/architecture.md",
+          "path": "docs/02_ARCH/agent/architecture.md",
           "role": "p2-architecture"
         },
         {
@@ -531,21 +559,21 @@
           "role": "p4-tier2-unit-test-results"
         },
         {
-          "path": "docs/04_RTL/stream-b-sva-skeletons.md",
+          "path": "docs/04_RTL/agent/stream-b-sva-skeletons.md",
           "role": "p4-stream-b-sva"
         },
         {
-          "path": "docs/04_RTL/stream-b-cdc-preliminary.md",
+          "path": "docs/04_RTL/agent/stream-b-cdc-preliminary.md",
           "role": "p4-stream-b-cdc"
         },
         {
-          "path": "docs/04_RTL/stream-b-tb-skeletons.md",
+          "path": "docs/04_RTL/agent/stream-b-tb-skeletons.md",
           "role": "p4-stream-b-tb"
         }
       ],
       "optional": [
         {
-          "path": "docs/04_RTL/module-descriptions.md",
+          "path": "docs/04_RTL/agent/module-descriptions.md",
           "role": "p4-module-descriptions"
         }
       ],
@@ -560,7 +588,7 @@
       ],
       "optional": [
         {
-          "path": "docs/04_RTL/module-descriptions.md",
+          "path": "docs/04_RTL/agent/module-descriptions.md",
           "role": "p4-module-descriptions"
         }
       ],
@@ -574,7 +602,7 @@
           "role": "p6-improvements"
         },
         {
-          "path": "docs/02_ARCH/architecture.md",
+          "path": "docs/02_ARCH/agent/architecture.md",
           "role": "p2-architecture"
         }
       ]
@@ -611,11 +639,12 @@
       "docs/01_SPEC/metadata/iron-requirements.json",
       "docs/01_SPEC/metadata/open-requirements.json",
       "docs/01_SPEC/metadata/io_definition.json",
-      "docs/01_SPEC/feature-coverage.md",
+      "docs/01_SPEC/metadata/domain-scope.json",
+      "docs/01_SPEC/agent/feature-coverage.md",
       "reviews/phase-1-research/research-review.md"
     ],
     "2": [
-      "docs/02_ARCH/architecture.md",
+      "docs/02_ARCH/agent/architecture.md",
       "docs/02_ARCH/metadata/iron-requirements.json",
       "docs/02_ARCH/metadata/open-requirements.json",
       "refc/*",
@@ -627,14 +656,16 @@
       "docs/03_uARCH/metadata/iron-requirements.json",
       "docs/03_uARCH/metadata/open-requirements.json",
       "bfm/*",
-      "docs/03_uARCH/metadata/module-plan.json"
+      "docs/03_uARCH/metadata/module-plan.json",
+      "reviews/phase-3-uarch/uarch-review.md"
     ],
     "4": [
       "rtl/**/*.sv",
       "sim/**/*_unit_results.json",
-      "docs/04_RTL/stream-b-sva-skeletons.md",
-      "docs/04_RTL/stream-b-cdc-preliminary.md",
-      "docs/04_RTL/stream-b-tb-skeletons.md"
+      "docs/04_RTL/agent/stream-b-sva-skeletons.md",
+      "docs/04_RTL/agent/stream-b-cdc-preliminary.md",
+      "docs/04_RTL/agent/stream-b-tb-skeletons.md",
+      "docs/04_RTL/agent/module-descriptions.md"
     ],
     "5": [
       "reviews/phase-5-verify/final-compliance.md"

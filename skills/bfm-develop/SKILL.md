@@ -10,7 +10,7 @@ Implement SystemC TLM-2.0 Bus Functional Models for each architectural block usi
 </Purpose>
 
 <Use_When>
-- Phase 2 artifacts (`docs/02_ARCH/architecture.md`, `refc/`) are complete.
+- Phase 2 artifacts (`docs/02_ARCH/agent/architecture.md`, `refc/`) are complete.
 - TLM models are needed for early performance estimation or protocol verification.
 - BFM is needed as stimulus/checker in a verification environment.
 - AMBA bus protocol modeling (AXI/AHB/APB) is required.
@@ -29,7 +29,7 @@ TLM models run orders of magnitude faster than RTL simulation, enabling early de
 
 ## Prerequisites
 
-- `docs/02_ARCH/architecture.md` and `io_definition.json` present.
+- `docs/02_ARCH/agent/architecture.md` and `io_definition.json` present.
 - `refc/` reference model built (needed for cross-phase functional consistency check).
 - SystemC 3.0+ and ARM AMBA-PV headers installed.
 

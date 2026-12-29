@@ -73,6 +73,13 @@ On FAIL → classify and fix:
 - INTEGRATION_FIX: cross-module issue → fix → re-verify affected checks
 - DESIGN_FIX: architecture issue → STOP, escalate to user
 
+## Domain evidence for P5B
+
+Follow `runtime/domain-contract.md`. Reconcile block and top paths with the
+domain maps and actual elaboration. A module tracker entry cannot close a
+design-wide CDC, RDC, UPF or power-budget obligation. Keep missing tool runs
+INCOMPLETE and preserve the independent reviewer disposition for P6.
+
 ## Per-Module Verification Tracker Schema
 
 Per-module JSON with fields: `module`, `status` (initial `"pending"`), `checks` object with

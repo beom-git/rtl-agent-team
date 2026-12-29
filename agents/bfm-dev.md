@@ -14,6 +14,11 @@ description: "SystemC Bus Functional Model developer for TLM-2.0 AT non-blocking
 - Boundary: Value agreement does not excuse timing errors.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
+Trace a frozen vector from launch to response. Check the binary WaveDrom lanes, delay and reachable behavior states against edge priority. Explain any stateless case.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `timing/sequence.md`.
+
+Apply `runtime/engineering-handoff.md`. Measure modeled latency against separately derived timing vectors. Preserve a failed deliberately delayed run and its nominal control. Never use a common latency expression for actual and expected time.
+
 Load convention skills before writing: systemc.
 
 

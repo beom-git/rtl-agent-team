@@ -18,7 +18,7 @@ def record(root, skill, report):
         raise ValueError('unsafe review path')
     if report['verdict'] not in ('PASS', 'FAIL') or not report['summary'].strip():
         raise ValueError('provide a review summary and PASS or FAIL')
-    report.update(skill=skill, revision=inputs(root, scope(skill)))
+    report.update(skill=skill, revision=inputs(root, scope(skill), skill))
     required = set(CRITERIA[skill].split('|'))
     if set(report['checks']) != required:
         raise ValueError('expected criteria: ' + ', '.join(sorted(required)))
@@ -44,7 +44,7 @@ def record(root, skill, report):
             preserve(report, load(path))
         else:
             report['history'] = []
-        if report['revision'] != inputs(root, scope(skill)):
+        if report['revision'] != inputs(root, scope(skill), skill):
             raise ValueError('inputs changed during review')
         atomic_json(path, report)
     return path
@@ -58,7 +58,7 @@ if __name__ == '__main__':
     parser.add_argument('--revision', action='store_true', help='print the active input revision')
     args = parser.parse_args()
     if args.revision:
-        print(inputs(args.root.resolve(), scope(args.skill)))
+        print(inputs(args.root.resolve(), scope(args.skill), args.skill))
     elif not args.input:
         rows = {k: {'basis': '', 'evidence': [], 'verdict': 'FAIL'}
                 for k in CRITERIA[args.skill].split('|')}

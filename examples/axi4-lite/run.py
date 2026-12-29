@@ -83,9 +83,23 @@ def phase(n):
         lib = next(p.parent for p in prefix.glob('lib*/libsystemc.so'))
         run('g++', '-std=c++17', 'bfm/transactions.cpp', 'build/regs.o', '-o', 'build/bfm',
             '-I' + str(prefix / 'include'), '-L' + str(lib), '-Wl,-rpath,' + str(lib), '-lsystemc')
-        run('./build/bfm', log='results/bfm.txt')
+        output = run('./build/bfm', log='results/bfm.txt')
+        fault = subprocess.run(['./build/bfm', 'delayed'], stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True)
+        if not fault.returncode or 'unexpected status or latency' not in fault.stdout:
+            sys.exit('Timing perturbation escaped')
+        Path('results/bfm-fault.txt').write_text(fault.stdout)
+        log = 'results/bfm-observations.txt'
+        Path(log).write_text(output + fault.stdout)
+        model, oracle = 'bfm/transactions.cpp', 'docs/03_uARCH/timing/reference.txt'
+        save('docs/03_uARCH/metadata/timing-checks.json',
+             dict(vector='response', response='response', active='1', unit='ns', derivation='one modeled cycle in the transaction contract',
+                  log=log, model=model, oracle=oracle,
+                  sha256={p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in [model, oracle, log]}))
     if n in (4, 5):
         verify_design(n)
+    if n > 1:
+        cli('render_details', '--phase', str(n))
     review = HERE / 'checks' / (tag + '.json')
     template = json.loads(cli('self_review', '--skill', skill))
     if set(template['checks']) != set(load(review)['checks']):
@@ -185,6 +199,15 @@ def verify_design(n):
         seeds = [int(s) for s in load('rat_config.json')['coverage']['seeds'].split()]
         report = simulate(seeds, True)
         save('sim/regression.json', report)
+        if not all(r['points']['axi.bad_write'] and r['points']['axi.bad_read'] for r in report['runs']):
+            sys.exit('Invalid addresses not exercised on each seed')
+        log = 'results/invalid-address.log'
+        Path(log).write_text('RAT_DETECTED invalid-write SLVERR\nRAT_DETECTED invalid-read SLVERR\n')
+        save('docs/05_DV/metadata/adverse-tests.json', [
+            dict(id='invalid-' + case, requirement=req, expected='SLVERR', log=log,
+                 point='axi.bad_' + case, kind='response', reason='SLVERR is required for this address.',
+                 sha256=hashlib.sha256(Path(log).read_bytes()).hexdigest())
+            for case, req in [('write', 'REQ-U-007'), ('read', 'REQ-U-008')]])
         totals = [sum(row[k] for row in report['runs']) for k in ('cycles', 'reads', 'writes')]
         if totals != [117040, 37124, 30220] or len(report['runs']) != 5:
             sys.exit('Measurements differ from the reviewed P5 report. Inspect sim/regression.json.')

@@ -312,19 +312,29 @@ def test_p5_handoff_needs_measured_points_even_with_a_passing_report(tmp_path):
     report.write_text("Verdict: PASS")
     from tests.unit.test_v2_handoff import setup_trace_audit
     setup_trace_audit(tmp_path)
+    from tests.structure_fixture import put, handoff
+    put(tmp_path, 'docs/03_uARCH/metadata/timing-checks.json', {'unit': 'cycles'})
+    synth = cli('run_synthesis.py', '--root', tmp_path, '--log', 'results/synthesis.log',
+                '--', sys.executable, '-c',
+                'print("RAT_SYNTH_STAGE synthesis PASS\\nRAT_SYNTH_STAGE check PASS\\n'
+                'RAT_SYNTH_TOP clip_top_wrapper\\nRAT_SYNTH_MODULE clip_limit")')
+    assert synth.returncode == 0, synth.stderr
+    handoff(tmp_path, 4)
     judgment = tmp_path / "docs/05_DV/metadata/judgment.json"
     judgment.parent.mkdir(parents=True)
     summary = {"confidence": "high", "material_ambiguities": [],
                "verification_items": [{"id": "clip.compare", "requirement": "REQ-F-001",
                                        "expected_result": "output clamps to 255"}]}
     judgment.write_text(json.dumps(summary))
-    (judgment.parent.parent / "CHIP_DV_v1.0.md").write_text("Check the clamp against 255.")
+    handoff(tmp_path, 5, "Check the clamp against 255.", req='REQ-U-1', count=3)
     gate = ("gates/phase_gate.py", "--root", tmp_path, "--phase")
     assert cli(*gate, 5).returncode != 0
     plan(tmp_path, point("clip.compare", "scoreboard"))
     run = run_record(tmp_path, "seed", "RAT_CHECK_POINT clip.compare 3 0")
     del summary["verification_items"]  # The simulation oracle already lives in the plan.
     judgment.write_text(json.dumps({**summary, "simulation_runs": [run]}))
+    from tests.structure_fixture import publish_details
+    publish_details(tmp_path, 5)
     assert cli(*gate, 5).returncode == 0
     assert cli(*gate, 6, "--entry").returncode == 0
     (tmp_path / "sim/verification-points.json").unlink()
@@ -334,6 +344,8 @@ def test_p5_handoff_needs_measured_points_even_with_a_passing_report(tmp_path):
 def test_audit_reconstructs_selected_runs_and_point_counts(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(REPO_ROOT / 'scripts'))
     from gates.phase_gate import evaluate
+    from tests.structure_fixture import scope
+    scope(tmp_path)
     from tests.structure_fixture import put
     item = point('clip.compare', 'scoreboard', requirement='AC1')
     plan(tmp_path, item)

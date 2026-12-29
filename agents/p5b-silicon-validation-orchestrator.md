@@ -14,6 +14,16 @@ description: "Phase 5B silicon validation orchestrator. Runs block/top synthesis
 - Boundary: Require renewed P5A for changed models.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Validate the full release record against the P2 plan, P4 hashes and P5A and specialist evidence. Reject required deferrals and unqualified physical PASS.
+
+Apply `runtime/engineering-handoff.md`. Check the P5A decision and all applicable specialist scopes, including unresolved adverse cases before final compliance.
+
+Follow `runtime/power-intent.md` for applicable power work. Compare P1 scope with the specialist results. Require the selected simulation, static checks, mapping and PG reports as applicable. Send missing measurements to the runner and insertion defects to P4.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Read `domain-scope.json` and run all applicable CDC, RDC and power specialists during P5B. Require original results and independent review. Return topology defects to P2, protocol defects to P3 and binding defects to P4.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 
@@ -66,7 +76,7 @@ Persist the A50 traceability audit with all applicable AC IDs and its single exp
 - Persist equivalence verdict/evidence path in state under `scopes.*.equivalence`.
 
 ### Step 2: CDC/timing signoff posture
-- Run `cdc-checker` at full integration scope.
+- Run `p5s-cdc-orchestrator`, `p5s-rdc-orchestrator` and `p5s-power-orchestrator` at full integration scope when applicable.
 - Run `timing-advisor` for timing-risk assessment.
 - Update `scopes.block.cdc/timing` and `scopes.top.cdc/timing`.
 

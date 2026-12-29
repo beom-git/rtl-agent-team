@@ -1,0 +1,22 @@
+{
+  "clocks": [
+    "clk"
+  ],
+  "resets": [
+    "rst_n"
+  ],
+  "supplies": [
+    "VDD"
+  ],
+  "power_budget_mw": null,
+  "cdc": false,
+  "rdc": false,
+  "power_intent": false,
+  "rationale": {
+    "cdc": "All AXI inputs are synchronous to clk.",
+    "rdc": "One common reset, no independently reset state.",
+    "power_intent": "One always-on supply, no switched state.",
+    "budget": "No numeric power requirement in the spec."
+  },
+  "required_physical": []
+}

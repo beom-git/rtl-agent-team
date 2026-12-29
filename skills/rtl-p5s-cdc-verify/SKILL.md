@@ -20,7 +20,7 @@ See `references/cdc-patterns.md` for synchronizer types, common violations, and 
 </Use_When>
 
 <Do_Not_Use_When>
-- Design is single-clock (CDC analysis not applicable)
+- P1 excludes CDC with a justified synchronous interface and no asynchronous inputs
 - Only functional simulation needed
 - Synthesis timing analysis needed (use rtl-synth-check instead)
 </Do_Not_Use_When>
@@ -40,6 +40,12 @@ If prerequisite is missing: WARNING — recommend running `$rtl-p4-implement`.
 Proceed with available artifacts — orchestrator will adapt scope.
 
 ## Execution
+
+Apply `runtime/domain-contract.md`. A scoped investigation may proceed with warnings.
+Full closure requires current P4 bindings, a measured engine run, review by
+`cdc-reviewer`, `docs/05_DV/metadata/cdc-results.json` and its bound report.
+Run `python3 "$RAT_ROOT/scripts/verify_gate.py" --root . --skill rtl-p5s-cdc-verify`.
+
 
 adopt_role(role="p5s-cdc-orchestrator",
      prompt="Execute CDC verification. User input: <user request>")

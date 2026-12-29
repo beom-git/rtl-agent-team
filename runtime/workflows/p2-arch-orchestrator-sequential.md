@@ -6,7 +6,7 @@ Use arch-designer and ref-model-dev where their distinct outputs justify delegat
 Consult clock-architect or a domain expert only for an unresolved clock/domain or
 standards issue. Keep upstream authority P1 above architectural preferences.
 
-Deliver docs/02_ARCH/architecture.md, docs/02_ARCH/metadata/{iron-requirements.json,
+Deliver docs/02_ARCH/agent/architecture.md, docs/02_ARCH/metadata/{iron-requirements.json,
 open-requirements.json,bandwidth_report.json,judgment.json}, the runnable model under
 refc/, and reviews/phase-2-architecture/architecture-review.md. Map each REQ-A-* to
 its upstream requirements. Record memory latency, bandwidth, interfaces, precision,

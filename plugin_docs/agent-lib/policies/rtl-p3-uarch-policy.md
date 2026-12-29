@@ -100,7 +100,7 @@ Three sub-gates in order — executable procedure owned by p3-uarch-orchestrator
   - timing-advisor or cdc-checker repeatedly flags clock relationship feasibility risks
 - **Expected clock-architect output**: review report at
   `reviews/phase-3-uarch/clock-architecture-review.md` and concrete fixes to
-  `docs/03_uARCH/clock-domain-map.md`.
+  `docs/03_uARCH/agent/clock-domain-map.md`.
 
 ## Signal Naming Conventions (MANDATORY — flow to RTL)
 
@@ -284,8 +284,8 @@ A REQ-U-* is iron when confidence is high: one micro-architecture fits the evide
 - [ ] reviews/phase-3-uarch/feature-preservation.md
 - [ ] reviews/phase-3-uarch/uarch-review.md (consolidated)
 - [ ] reviews/phase-3-uarch/pipeline-diagram.md (Mermaid — see format below)
-- [ ] docs/03_uARCH/clock-domain-map.md
-- [ ] docs/03_uARCH/protocol-assignments.md
+- [ ] docs/03_uARCH/agent/clock-domain-map.md
+- [ ] docs/03_uARCH/agent/protocol-assignments.md
 - [ ] docs/03_uARCH/phase-3-summary.md
 - [ ] module plan and module notes (100% REQ coverage)
 - [ ] docs/decisions/ADR-*.md generated (3-5 key μArch decisions)

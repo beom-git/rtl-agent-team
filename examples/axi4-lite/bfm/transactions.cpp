@@ -6,6 +6,8 @@
 using namespace sc_core;
 using namespace tlm;
 
+static unsigned extra_delay = 0;
+
 struct scratch : sc_module {
     tlm_utils::simple_target_socket<scratch> target{"target"};
     unsigned char bytes[16]{};
@@ -15,7 +17,7 @@ struct scratch : sc_module {
     }
 
     tlm_sync_enum transport(tlm_generic_payload &tx, tlm_phase &phase, sc_time &delay) {
-        delay += sc_time(1, SC_NS);
+        delay += sc_time(1 + extra_delay, SC_NS);
         if (phase == END_RESP) return TLM_COMPLETED;
         sc_assert(phase == BEGIN_REQ);
         unsigned a = tx.get_address();
@@ -56,6 +58,10 @@ struct driver : sc_module {
         sc_time delay = SC_ZERO_TIME;
         auto start = sc_time_stamp();
         auto status = bus->nb_transport_fw(tx, phase, delay);
+        if (!count) {
+            std::cout << (extra_delay ? "RAT_TIMING_FAULT " : "RAT_TIMING ")
+                      << "response " << delay / sc_time(1, SC_NS) << std::endl;
+        }
         wait(delay);
         int resp = access_reg(bank, write, addr, mask, &value);
         if (status != TLM_UPDATED || phase != BEGIN_RESP || delay != sc_time(1, SC_NS) ||
@@ -83,7 +89,8 @@ struct driver : sc_module {
     }
 };
 
-int sc_main(int, char **) {
+int sc_main(int argc, char **) {
+    extra_delay = argc > 1 ? 1 : 0;
     scratch target("target");
     driver master("master");
     master.bus.bind(target.target);

@@ -14,6 +14,8 @@ description: "Comprehensive design documentation writer. Produces reviews/phase-
 - Boundary: Return disagreements to P6 without modifying original reviews.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Name the RTL verdict, outstanding implementation checks and receiving owners. Preserve the distinction between logical evidence and site qualification.
+
 Write only assigned reports. Do not edit existing sources.
 
 

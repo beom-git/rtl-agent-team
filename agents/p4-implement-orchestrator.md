@@ -3,6 +3,8 @@ name: p4-implement-orchestrator
 description: "Coordinate RTL implementation and measured unit verification for the requested modules."
 ---
 
+Apply `runtime/engineering-handoff.md`. Compare P3 ports, reset rules and actual RTL connectivity. Link unit tests, synthesis and executable assertion checks. Reject unexplained differences and duplicate power strategies. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
 ## Role contract
 
 - Authority: C
@@ -11,8 +13,25 @@ description: "Coordinate RTL implementation and measured unit verification for t
 - Process: Assign common files once. Verify build, lint, synthesis reachability and unit evidence per module.
 - Output: RTL document, build entry, module records and DV handoff.
 - Handoff: p5-verify-orchestrator.
-- Boundary: Return untested modules to their owners.
+- Boundary: Notify p5-verify-orchestrator of blocked handoffs and retests. Keep corrective assignments inside P4. An authority letter or tool operator is never the handoff recipient.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+Apply `runtime/release-scope.md`. After generic synthesis regenerate and inspect [implementation inputs](metadata/physical-inputs.json). Link this inventory from RTL. Review changes to constraints and power intent.
+
+Account for registered updates, enables, combinational cones and bypasses per module. Check RTL names and distinguish a path to inspect from STA evidence.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `modules/<name>.md`.
+
+For RTL chapter 2, contribute or check the evidence within your authority.
+Cover every P3 module and a real port. Explain inference, optimization or a warning with the final synthesis log and its technology limits.
+Follow `runtime/templates/RTL.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Follow `runtime/power-intent.md` for applicable power work. Check both logical endpoints and UPF controls before insertion. Inspect any explicit-cell exception and reject duplicate insertion. Exclude simulation-only power models from all design filelists.
+
+For every P3 crossing reconcile the instance and explicit named port together against the actual parent and elaborated endpoint. A pin found on a peer is insufficient. Inventory every changed HDL testbench and require an executed run covering each one, including separate four-state benches.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Bind each planned path to active RTL or model instances and pins in `domain-implementation.json`. Obtain scoped UPF from `power-intent-designer` when needed. Resolve constraints and activity inputs. Preliminary structural checks remain open for P5.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Build the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
@@ -268,10 +287,10 @@ ALL of the following must be true before Phase 5:
 - [ ] reviews/phase-4-rtl/lint-report.md saved
 
 **Stream B (content quality verified):**
-- [ ] docs/04_RTL/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
-- [ ] docs/04_RTL/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
-- [ ] docs/04_RTL/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
-- [ ] docs/04_RTL/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
+- [ ] docs/04_RTL/agent/stream-b-sva-skeletons.md saved — contains `property`/`assert` per module
+- [ ] docs/04_RTL/agent/stream-b-cdc-preliminary.md saved — references clock domain names from `clock-domain-map.md`
+- [ ] docs/04_RTL/agent/stream-b-tb-skeletons.md saved — references `REQ-` tag per module + contains test function/task
+- [ ] docs/04_RTL/agent/stream-b-synth-estimate.md saved (synthesis smoke test — no inferred latches, no unmappable constructs)
 
 **Naming Conventions:**
 - [ ] All port names use `i_`/`o_`/`io_` prefix (NOT suffix `_i`/`_o`)

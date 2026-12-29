@@ -14,6 +14,19 @@ description: "SystemVerilog RTL coder (lowRISC style + project overrides). Write
 - Boundary: Request common changes from the coordinator.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
+Account for registered updates, enables, combinational cones and bypasses per module. Check RTL names and distinguish a path to inspect from STA evidence.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `modules/<name>.md`.
+
+For RTL chapter 2, contribute or check the evidence within your authority.
+Cover every P3 module and a real port. Explain inference, optimization or a warning with the final synthesis log and its technology limits.
+Follow `runtime/templates/RTL.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Apply `runtime/engineering-handoff.md`. Compare P3 ports, reset rules and actual RTL connectivity. Link unit tests, synthesis and executable assertion checks. Reject unexplained differences and duplicate power strategies.
+
+Follow `runtime/power-intent.md` for applicable power work. Implement assigned quiescence, drain or cancellation and recovery logic. Leave ordinary registers and direct cross-domain connections for UPF inference. Never invent a generic power cell or PPU/PCSM wrapper. Report any approved explicit implementation and its exclusion from insertion.
+
+Bind each domain path to an explicit nonempty .pin(signal) on its named u_ instance in the parent file. Trace nets through any intermediate resource and report ambiguous or unmatched endpoints.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 For assigned integration work, build only the granted parts of the IP-prefixed top package, wiring wrapper, group directories and generic models from the P3 plan. Isolate each independent SRAM behind a fixed wrapper in models/rams. Compile shared sources once via rtl/filelist_top.f.
 

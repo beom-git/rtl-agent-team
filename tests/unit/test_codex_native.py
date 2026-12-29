@@ -12,7 +12,7 @@ import pytest
 from tests.conftest import REPO_ROOT
 from tests.unit.test_simulation_points import cli, plan, point
 from tests.unit.test_v2_handoff import p1
-from tests.structure_fixture import architecture, partition, implement
+from tests.structure_fixture import architecture, partition, implement, handoff
 
 REGISTRY = json.loads((REPO_ROOT / 'phase-registry.json').read_text())
 CRITERIA = json.loads((REPO_ROOT / 'skill-completion-criteria.json').read_text())
@@ -44,8 +44,8 @@ def test_missing_skill_evidence_never_passes(tmp_project, name):
 
 
 def test_codex_discovery():
-    assert len(list((REPO_ROOT / '.agents/skills').glob('*/SKILL.md'))) == 56
-    assert len(list((REPO_ROOT / '.codex/agents').glob('*.toml'))) == 91
+    assert len(list((REPO_ROOT / '.agents/skills').glob('*/SKILL.md'))) == 58
+    assert len(list((REPO_ROOT / '.codex/agents').glob('*.toml'))) == 99
     assert cli('sync_codex.py', '--check').returncode == 0
     assert cli('sync_agent_policies.py', '--check').returncode == 0
     rules = (REPO_ROOT / 'AGENTS.md').read_text()
@@ -69,8 +69,8 @@ def test_codex_discovery():
 def review(root, name):
     draft = invoke(root, 'self_review', '--skill', name)
     draft.update(summary='Fixture review', verdict='PASS')
-    for row in draft['checks'].values():
-        row.update(basis='synthetic phase fixture', verdict='PASS', evidence=['specs/oracle.md'])
+    for index, row in enumerate(draft['checks'].values()):
+        row.update(basis=f'synthetic phase fixture {index}', verdict='PASS', evidence=['specs/oracle.md'])
         if 'exit_code' in row:
             row.update(command='lint fixture', exit_code=0)
     path = write(root, 'draft.json', draft)
@@ -82,8 +82,10 @@ def setup_p1(root):
     write(root, 'specs/oracle.md', 'Clip input above 255.')
     invoke(root, 'pipeline', 'start')
     p1(root, {'confidence': 'high', 'material_ambiguities': []})
-    write(root, 'docs/01_SPEC/domain-analysis.md', 'Unsigned input')
+    write(root, 'docs/01_SPEC/agent/domain-analysis.md', 'Unsigned input')
     write(root, 'docs/01_SPEC/metadata/timing_constraints.json', {'cycles': 1})
+    from tests.structure_fixture import scope
+    scope(root, clocks=[], resets=[])
     review(root, PIPELINE[0])
 
 
@@ -111,18 +113,18 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
             write(root, f"docs/{folder}/CHIP_{folder[3:]}_v1.0.md", 'Clamp at 255 for REQ-F-001.')
         if n == 2:
             architecture(root)
-            plan(root, point('clip.compare', 'scoreboard'))
-            write(root, 'docs/02_ARCH/architecture.md', 'Compare, saturate.\n```mermaid\nflowchart LR\n A --> B\n```')
+            plan(root, point('clip.compare', 'scoreboard', requirement='AC1', expected_result='255'))
+            write(root, 'docs/02_ARCH/agent/architecture.md', 'Compare, saturate.\n```mermaid\nflowchart LR\n A --> B\n```')
             write(root, 'reviews/phase-2-architecture/architecture-review.md', 'Verdict: PASS')
         if n in (2, 3):
             prefix = 'docs/02_ARCH/metadata/' if n == 2 else 'docs/03_uARCH/metadata/'
-            write(root, prefix + 'iron-requirements.json', [{'id': 'REQ-F-001', 'acceptance_criteria': 'saturate'}])
+            write(root, prefix + 'iron-requirements.json', [{'id': 'REQ-F-001', 'upstream':['REQ-F-001'], 'trigger':'overflow', 'acceptance_criteria':[dict(ac_id='AC1', expected_result='255')]}])
             write(root, prefix + 'open-requirements.json', [])
             write(root, prefix + 'judgment.json', judgment)
         if n == 3:
             partition(root)
             write(root, 'bfm/clip.cpp', 'int clip(int x){return x > 255 ? 255 : x;}')
-            write(root, 'docs/03_uARCH/modules/clip_limit.md', 'REQ-F-001 Clamp at 255')
+            write(root, 'docs/03_uARCH/modules/clip_limit.md', 'REQ-F-001 i_x above limit, clamp at 255')
         if n == 4:
             implement(root)
             invoke_synth = cli('run_synthesis.py', '--root', root, '--log', 'results/synthesis.log',
@@ -146,17 +148,22 @@ def test_six_handoffs_and_log_invalidation(tmp_project):
             assert finish.returncode == 0, finish.stderr
         if n == 5:
             write(root, 'docs/05_DV/metadata/judgment.json', dict(judgment, simulation_runs=[run.stem],
-                  verification_items=[{'id': 'clip.compare', 'requirement': 'REQ-F-001', 'expected_result': '255'}]))
+                  verification_items=[{'id': 'clip.compare', 'requirement': 'AC1', 'expected_result': '255'}]))
             write(root, 'reviews/phase-5-verify/final-compliance.md', 'Verdict: PASS')
-            write(root, 'reviews/phase-5-verify/traceability-audit.md', 'Verdict: PASS')
+            write(root, 'docs/05_DV/metadata/verification-tracker.json',
+                  [dict(req_ids=['REQ-F-001'], ac_ids=['AC1'], status='PASS')])
+            audit = cli('trace_audit.py', '--root', root)
+            assert audit.returncode == 0, audit.stderr
+            write(root, 'reviews/phase-5-verify/traceability-audit.md', 'Verdict: PASS\n' + audit.stdout)
         if n == 6:
             for pattern in REGISTRY['handoff_artifacts']['6']:
                 write(root, pattern.replace('*', ''), 'Verdict: PASS')
             cc = {'verdict': 'PASS', 'basis': 'Same clamp limit', 'blocking': []}
             write(root, 'docs/06_REVIEW/metadata/consistency.json', {
-                'cc1': cc, 'cc2': cc, 'sources': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                'cc1': cc, 'cc2': dict(cc, basis='reviewed boundary'), 'findings': [], 'counterexample_search':'overflow', 'sources': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in (root/'reviews/phase-6-review').glob('*.md')}})
         if n != 1:
+            handoff(root, n)
             review(root, name)
         invoke(root, 'verify_gate', '--phase', str(n), '--handoff')
         state = invoke(root, 'pipeline', 'advance', '--phase', str(n))
@@ -284,7 +291,8 @@ def test_old_phase_files_cannot_satisfy_handoff(tmp_project):
 def test_document_revision_and_metadata_location(tmp_project):
     root = tmp_project
     setup_p1(root)
-    doc = write(root, 'docs/01_SPEC/CHIP_SPEC_v1.0.md', 'REQ-F-001 Clip input above 255.')
+    handoff(root, 1, 'REQ-F-001 Above 255, clamp input.')
+    doc = root / 'docs/01_SPEC/CHIP_SPEC_v1.0.md'
     review(root, PIPELINE[0])
     invoke(root, 'verify_gate', '--phase', '1')
     doc.write_text('Changed value')
@@ -296,22 +304,26 @@ def test_document_revision_and_metadata_location(tmp_project):
 
 
 def test_numbered_module_glob_excludes_summaries(tmp_project):
+    from tests.structure_fixture import scope
+    scope(tmp_project)
     architecture(tmp_project)
     partition(tmp_project)
     write(tmp_project, 'docs/03_uARCH/CHIP_uARCH_v1.0.md', 'Clamp output to 255.')
     write(tmp_project, 'docs/03_uARCH/metadata/iron-requirements.json',
-          [{'id': 'REQ-U-001', 'acceptance_criteria': ['clamp at 255']}])
+          [{'id': 'REQ-U-001', 'trigger':'overflow', 'upstream':['REQ-A-001'], 'acceptance_criteria':[dict(ac_id='AC1',expected_result='255')]}])
     write(tmp_project, 'docs/03_uARCH/metadata/open-requirements.json', [])
     write(tmp_project, 'docs/03_uARCH/metadata/judgment.json',
           {'confidence': 'high', 'material_ambiguities': []})
     write(tmp_project, 'bfm/clip.cpp', 'int clamp(int);')
+    write(tmp_project, 'docs/02_ARCH/metadata/iron-requirements.json', [dict(id='REQ-A-001')])
+    handoff(tmp_project, 3)
     args = ('gates/phase_gate.py', '--root', tmp_project, '--phase', '3')
     assert cli(*args).returncode == 1
     plan_file = tmp_project / 'docs/03_uARCH/metadata/module-plan.json'
     design = json.loads(plan_file.read_text())
     design['modules'][0]['requirements'] = ['REQ-U-001']
     write(tmp_project, 'docs/03_uARCH/metadata/module-plan.json', design)
-    write(tmp_project, 'docs/03_uARCH/modules/clip_limit.md', 'REQ-U-001 Clamp to 255.')
+    write(tmp_project, 'docs/03_uARCH/modules/clip_limit.md', 'REQ-U-001 i_x overflows, clamp to 255.')
     assert cli(*args).returncode == 0
 
 def test_document_chapters_follow_registered_owners():

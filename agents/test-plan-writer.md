@@ -14,6 +14,15 @@ description: "Test plan generation specialist — derives test scenarios from ua
 - Boundary: Do not weaken expected results to fit observed behavior. Return an invalid sampling event or expected result in the plan to p3-uarch-orchestrator for correction before forwarding the plan to unit test or DV.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
+Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `testcases/index.md`.
+
+For DV chapter 1, contribute or check the evidence within your authority.
+Cover every measured point. Include the counting unit, checker, run selection and oracle. A bin hit alone cannot establish correctness.
+Follow `runtime/templates/DV.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Apply `runtime/engineering-handoff.md`. Map every separately testable constraint to its own checker. Specify legal edge counts, negative stimulus and failure signatures.
+
 # Test Plan Writer
 
 Write the module test plan at `sim/{module}/{module}_test_plan.md`, or the

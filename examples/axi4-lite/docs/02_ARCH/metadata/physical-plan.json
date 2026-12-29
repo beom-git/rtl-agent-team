@@ -1,0 +1,38 @@
+{
+  "mapping": {
+    "owner": "Synthesis owner",
+    "tool": "Technology synthesis",
+    "site_inputs": [
+      "Liberty and mapping constraints"
+    ],
+    "acceptance": "Every leaf maps to an approved cell and equivalence passes.",
+    "reason": "Technology and site signoff are outside the approved functional IP scope."
+  },
+  "place_route": {
+    "owner": "Physical design owner",
+    "tool": "ICC2 or equivalent",
+    "site_inputs": [
+      "Floorplan, LEF and routing technology"
+    ],
+    "acceptance": "All routes complete with no unresolved DRC or LVS violations.",
+    "reason": "Technology and site signoff are outside the approved functional IP scope."
+  },
+  "sta": {
+    "owner": "Timing owner",
+    "tool": "STA engine",
+    "site_inputs": [
+      "Approved SDC, Liberty corners and extracted parasitics"
+    ],
+    "acceptance": "No unconstrained endpoints or negative setup and hold slack across required corners.",
+    "reason": "Technology and site signoff are outside the approved functional IP scope."
+  },
+  "ppa": {
+    "owner": "Implementation lead",
+    "tool": "Post-route PPA flow",
+    "site_inputs": [
+      "Activity, corners and agreed implementation budgets"
+    ],
+    "acceptance": "Report calibrated area, power and timing against approved targets.",
+    "reason": "Technology and site signoff are outside the approved functional IP scope."
+  }
+}

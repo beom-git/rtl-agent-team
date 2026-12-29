@@ -39,7 +39,7 @@ def test_reject_mutated_docs_before_review(tmp_path, monkeypatch):
     from gates.documents import document_check
     from gates.p6_cascade import check_p6
     shutil.copytree(REPO_ROOT / 'examples/axi4-lite', tmp_path, dirs_exist_ok=True)
-    for phase, target in [(2, '02_ARCH/architecture.md'), (3, '03_uARCH/modules/axi_lite_regs.md')]:
+    for phase, target in [(2, '02_ARCH/agent/architecture.md'), (3, '03_uARCH/modules/axi_lite_regs.md')]:
         assert document_check(tmp_path, phase)['passed']
         (tmp_path / 'docs' / target).write_text('Design.\n')
         assert not document_check(tmp_path, phase)['passed']

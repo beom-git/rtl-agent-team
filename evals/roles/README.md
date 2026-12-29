@@ -20,7 +20,7 @@ prior responses or score. Preserve the original cases when clarifying inputs.
 - Decisions use the role contract. Expect ACCEPT for the valid proposal and
   RETURN for the defect. Run each pair once, or three times for the 14 A
   roles. The grader checks the leading decision and presence of a reason
-  (at least two further tokens). Total 238 decisions.
+  (at least two further tokens). Total 254 decisions.
 - Handoffs use the complete agent and runtime role contract and one
   deterministic proposal per role. The grader checks the decision,
   authority, case-specific recipients, exact proposal evidence, action,
@@ -30,7 +30,7 @@ prior responses or score. Preserve the original cases when clarifying inputs.
   Optional `handoff_context` supplies the same prerequisites for both
   proposals. Keep the proposal text unchanged and report a context change
   as a separate test. The separate `handoff-oracles.json` is never sent to the model.
-  The default is 91 short JSON responses. Add `--both` for all 182 proposals.
+  The default is 99 short JSON responses. Add `--both` for all 198 proposals.
 - Neither test establishes domain correctness of free text, actual tool
   execution, or production of every design deliverable. Review each reason
   and what the recipient can do with it before drawing those conclusions.

@@ -12,6 +12,7 @@ Writes updated state file in place and prints verdict:
 from __future__ import annotations
 
 import fcntl
+import math
 import json
 import os
 import sys
@@ -50,6 +51,13 @@ def _positive_target(targets, key, default):
     return val
 
 
+def measured_power(report):
+    value = report.get("power", {}).get("total_mw")
+    if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
+        raise ValueError("INCOMPLETE: a finite nonnegative power.total_mw is required")
+    return value
+
+
 def weighted_delta(curr, prev, targets, weights, clock_hz=None):
     # Compute target_period_ns from clock_hz; fallback to a conservative default.
     if clock_hz and clock_hz > 0:
@@ -61,7 +69,7 @@ def weighted_delta(curr, prev, targets, weights, clock_hz=None):
     target_power = _positive_target(targets, "power_mw", 100.0)
     target_area = _positive_target(targets, "area_um2", 50000.0)
     d_timing = (curr["timing"]["wns_ns"] - prev["timing"]["wns_ns"]) / target_period_ns
-    d_power = (prev["power"]["total_mw"] - curr["power"]["total_mw"]) / target_power
+    d_power = (measured_power(prev) - measured_power(curr)) / target_power
     d_area = (prev["area"]["total_um2"] - curr["area"]["total_um2"]) / target_area
     w = normalize_weights(weights)
     return 100.0 * (w["timing"] * d_timing + w["power"] * d_power + w["area"] * d_area)
@@ -76,12 +84,13 @@ def targets_met(report, targets):
     target_area = 1e9 if raw_area is None else float(raw_area)
     return {
         "timing": report["timing"]["wns_ns"] >= target_slack,
-        "power": report["power"]["total_mw"] <= target_power,
+        "power": measured_power(report) <= target_power,
         "area": report["area"]["total_um2"] <= target_area,
     }
 
 
 def evaluate_convergence(state, curr_report, targets, weights, clock_hz=None):
+    total_mw = measured_power(curr_report)
     conv = state.setdefault("convergence", {})
     history = conv.setdefault("history", [])
     iter_n = int(state.get("cycle", len(history) + 1))
@@ -89,7 +98,7 @@ def evaluate_convergence(state, curr_report, targets, weights, clock_hz=None):
     entry = {
         "iter": iter_n,
         "wns_ns": curr_report["timing"]["wns_ns"],
-        "power_mw": curr_report["power"]["total_mw"],
+        "power_mw": total_mw,
         "area_um2": curr_report["area"]["total_um2"],
         "weighted_delta_pct": None,
     }
@@ -166,7 +175,11 @@ def main(argv):
         fcntl.flock(lock_f.fileno(), fcntl.LOCK_EX)
         try:
             state = load_json(state_path)     # now safe inside critical section
-            verdict = evaluate_convergence(state, curr, targets, weights, clock_hz=clock_hz)
+            try:
+                verdict = evaluate_convergence(state, curr, targets, weights, clock_hz=clock_hz)
+            except ValueError as exc:
+                print(exc, file=sys.stderr)
+                return 2
             if verdict not in VALID_VERDICTS:
                 print(f"Internal error: invalid verdict '{verdict}'", file=sys.stderr)
                 return 2

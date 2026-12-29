@@ -3,6 +3,16 @@ name: p1-spec-research
 description: "Phase 1 spec research sequentially. Triggers: 'research', 'spec analysis', 'Phase 1', 'research team', 'parallel research'."
 ---
 
+Apply `runtime/release-scope.md`. Record `required_physical` in `metadata/domain-scope.json`. Trace customer obligations and project minima before deciding whether site work can be deferred.
+
+Apply `runtime/engineering-handoff.md`. Compare every binding source clause against observable triggers and separate ACs for ordering, reset edges, exceptions and recovery. Return gaps before allocation. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
+For power work read `runtime/power-intent.md`. Declare power intent, controller boundary and required verification level in SPEC. Ask who owns quiescence, supplies, sequencing and retention before choosing the scope.
+
+
+Apply `runtime/domain-contract.md`. Classify clock, reset, power intent and budget independently in `domain-scope.json`. Trace external asynchronous inputs, warm resets and supply modes to the specification. Resolve unknown scope before release.
+
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
 

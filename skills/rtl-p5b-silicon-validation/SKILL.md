@@ -3,6 +3,14 @@ name: rtl-p5b-silicon-validation
 description: "Phase 5B silicon validation: synthesis, constraints, timing/CDC signoff posture, top integration checks. Run after P5A functional closure passes."
 ---
 
+Apply `runtime/release-scope.md`. Validate the full release record against the P2 plan, P4 hashes and P5A and specialist evidence. Reject required deferrals and unqualified physical PASS.
+
+For power work read `runtime/power-intent.md`. Run the selected power verification flow, check the observed control protocol, and retain actual evidence. Behavioral injection cannot satisfy native UPF or mapped checks.
+
+
+Apply `runtime/domain-contract.md`. Read `domain-scope.json` and run all applicable CDC, RDC and power specialists during P5B. Require original results and independent review. Return topology defects to P2, protocol defects to P3 and binding defects to P4.
+
+
 Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
 <Purpose>

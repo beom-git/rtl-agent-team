@@ -15,7 +15,7 @@ For each REQ-A, see upstream identifiers in metadata/iron-requirements.json. The
 model defines transaction data and errors. Timing is defined by the hardware
 contract. No process, SRAM macro, power budget or timing library is assumed.
 
-See [functional ownership](metadata/functional-groups.json) for the P1 allocation.
+See [functional ownership](../metadata/functional-groups.json) for the P1 allocation.
 
 ## Transaction boundaries
 

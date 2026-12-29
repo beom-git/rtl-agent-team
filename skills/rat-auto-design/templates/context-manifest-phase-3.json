@@ -2,7 +2,7 @@
   "phase": 3,
   "phase_name": "uarch",
   "required_full_read": [
-    "docs/02_ARCH/architecture.md"
+    "docs/02_ARCH/agent/architecture.md"
   ],
   "required_summary_only": [
     "docs/01_SPEC/phase-1-summary.md"
@@ -11,7 +11,7 @@
     "docs/01_SPEC/metadata/iron-requirements.json",
     "docs/01_SPEC/metadata/io_definition.json",
     "docs/01_SPEC/metadata/timing_constraints.json",
-    "docs/01_SPEC/domain-analysis.md",
+    "docs/01_SPEC/agent/domain-analysis.md",
     "refc/*.c",
     "docs/decisions/ADR-*.md"
   ],

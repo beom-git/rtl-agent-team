@@ -3,6 +3,16 @@ name: p2-arch-design
 description: "Phase 2 architecture sequentially. Use for 'architecture design', 'Phase 2', 'block design', 'arch team', 'parallel architecture'."
 ---
 
+Apply `runtime/release-scope.md`. Derive applicable site checks from P1. Publish `metadata/physical-plan.json` with owner, tool, site inputs, acceptance and reason per check.
+
+Apply `runtime/engineering-handoff.md`. Assign one primary group per P1 requirement, separate contributors and external assumptions. Check transaction ownership, issue interval, stalls and the limits of refC. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
+For power work read `runtime/power-intent.md`. Record the control supply and owners in power-control.json. For a PPU/PCSM integration, distinguish the device Q/P interface from the technology-specific PCSM P-Channel. Do not require a local controller.
+
+
+Apply `runtime/domain-contract.md`. Obtain clock sources and relations from `clock-architect`, independent release sequences from `reset-architect` and supply modes from `power-architect`. Persist the applicable domain maps. Reconcile gated clocks during reset and wake.
+
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Allocate every P1 ID in docs/02_ARCH/metadata/functional-groups.json. Define cohesive responsibilities, observable interfaces and a single writer per named state. Derive group names from this IP.
 

@@ -14,6 +14,11 @@ description: "Per-module objective code quality assessment with measurable metri
 - Boundary: Return implementation fixes to P4.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+Reconcile measured and planned points, fault traces, expected error responses and integration risks. Classify impact with a reason, owner and closure test. Keep open blockers visible.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `figures/quality.md`.
+
+Apply `runtime/engineering-handoff.md`. Compare actual declarations and state changes with P3. Cite contradictory evidence and prioritize integration impact.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
 

@@ -14,6 +14,13 @@ description: "Phase 5A functional closure orchestrator. Executes deep hierarchy-
 - Boundary: Return missing tests or bins for closure.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/release-scope.md`. Return measured functional outcomes to P5B. Do not convert a missing run or mismatch into a site transfer.
+
+Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `testcases/index.md`.
+
+Apply `runtime/engineering-handoff.md`. Bind each AC to the exact test run. Separate valid stimulus and deliberate faults. Count reset guards on actual clock edges. Require an adverse experiment and explain exclusions.
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 

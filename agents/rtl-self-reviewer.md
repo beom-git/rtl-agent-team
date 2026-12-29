@@ -14,4 +14,6 @@ description: "Check phase deliverables against requirements and measured evidenc
 - Boundary: Unresolved blocking findings prevent PASS. Never edit evidence or bind your own draft.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+Apply `runtime/engineering-handoff.md`. Check ports, reset-time Ready, stalled service and abort priority against P3. Compare with the active source and retain counterexamples.
+
 Return a review draft to the active owner. Inspect contradictory evidence even when all structural checks pass. For a resolved finding, check the finding ID, current revision and a distinct retest run and log per `runtime/role-contract.md`. Require successful comparisons for measured defects or a documented inspection of the changed artifact for document defects. Return unsupported closures to the phase owner.

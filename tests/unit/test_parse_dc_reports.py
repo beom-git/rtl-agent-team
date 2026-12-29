@@ -259,3 +259,12 @@ class TestIntegration:
         assert data["qor"]["status"] == "TIMING_VIOLATION"
         assert data["clock_gating"]["total_registers"] == 3421
         assert data["vt_group"]["LVT_pct"] == pytest.approx(4.2)
+
+
+@pytest.mark.parametrize("body", ["header", "Total Dynamic Power = 0 mW",
+                                  "Total Power = 0.5 bananas", "Total Power = -1 W",
+                                  "Total Power = 1e999 W", "Total Power = 1 mW\nTotal Power = 2 mW"])
+def test_unknown_power_is_not_zero(tmp_path, body):
+    path = tmp_path / "power.rpt"
+    path.write_text(body)
+    assert pdr.parse_power(path)["total_mw"] is None

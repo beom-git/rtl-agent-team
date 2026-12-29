@@ -4,6 +4,30 @@ Linux 또는 WSL에서 Codex로 SystemVerilog 설계와 검증을 진행한다. 
 Bash로 실행한다. Codex는 설계와 판단을 담당하고 Python CLI는 단계 전환과 검증 결과를 관리한다.
 실제 시뮬레이션, 합성, CDC와 Formal에는 해당 EDA 도구와 필요한 라이선스가 있어야 한다.
 
+## RTL 승인과 물리 구현 인계
+
+[인계 기준](runtime/release-scope.md)에 따라 P1에서 필수 물리 검증 항목을 정한다.
+RTL 납품 범위라면 `domain-scope.json`에 `"required_physical": []`를 명시한다.
+P2의 `physical-plan.json`에는 담당자, 도구, 필요한 입력, 합격 조건과 이관 이유를 기록한다.
+P3에서 타이밍 가정을 검토한 뒤 P4에서 `render_details.py`로 `physical-inputs.json`을 생성한다.
+P5의 `release-status.json`을 DV와 REVIEW에서 대조한다. ICC2가 없어도 범위 밖의
+물리 구현은 `DEFERRED`로 인계할 수 있다. 필수 물리 검증이 있으면 현재 배포판은
+승인을 차단한다. 수동으로 입력한 물리 `PASS`는 인정하지 않는다.
+
+## CDC·RDC·전력 검증
+
+모든 프로젝트는 P1에서 `docs/01_SPEC/metadata/domain-scope.json`을 작성한다.
+단일 클록에서도 외부 비동기 입력과 독립 리셋을 따로 확인한다. 전력 의도와 전력 예산도
+별도로 판정한다. 적용 대상이 있으면 [단계별 도메인 규칙과 입력 예제](runtime/domain-contract.md)에
+따라 P2~P4에서 설계 근거를 연결하고, P5B에서 해당 검증 스킬을 실행한다.
+
+`scripts/domain_evidence.py`는 현장 도구의 실행 기록을 가져온다. 상용 분석 도구와
+보고서 변환 어댑터는 현장에서 준비한다. 필요한 실행 증거가 없으면 P5와 P6을 완료할 수 없다.
+
+전력 제어 방식과 검증 수준은 [Power Intent 규칙](runtime/power-intent.md)에 따라 P1에서 정한다.
+Arm PPU·PCSM 구조는 선택 사항이다. IP 외부 제어기와 연결할 때는 장치 측 Q/P-Channel과
+PCSM 측 P-Channel을 구분한다. 합성용 RTL에 전력 셀을 자동 생성하지 않는다.
+
 ## 1. 환경 확인
 
 저장소 또는 압축을 푼 배포본의 루트에서 실행한다. Python 3.9 이상, Bash, Git, GNU Make가
@@ -161,3 +185,9 @@ python3 "$RAT_ROOT/scripts/role_scope.py" check --root . --agent rtl-critic --sn
 기본은 순차 실행이다. 승인된 병렬 실행에는 [블록 인계 절차](runtime/block-handoff.md)를 따른다.
 검토 지적이 없을 때도 `findings`에 빈 배열을 기록한다. 원래 지적 ID와 근거를 유지하고
 수정 후 재시험, 반증 또는 승인된 예외를 결속한다. P6 원본 리뷰와 두 일관성 판정은 분리한다.
+
+## 설계 문서와 에이전트 인계 기록
+
+각 단계의 설계자용 본문은 [단계별 템플릿](runtime/templates/)의 번호를 유지하고 제목과 설명을 프로젝트 언어로 작성한다. 각 장에서 판단과 동작을 설명하고 로컬 근거를 연결한다. 에이전트 내부 검토는 같은 폴더의 `agent/handoff.md`에 남긴다. 기존 작업 메모도 `agent/`로 모은다. JSON은 `metadata/`, 원본 검토 판정은 `reviews/`에 유지한다.
+
+[단계별 인계 규칙](runtime/engineering-handoff.md)은 원문 추적, 단일 책임자, 독립 시간 기준, RTL 포트 대조, 결함 검출과 재검증을 정의한다. 기존 프로젝트는 경로와 근거를 갱신한 뒤 최초 영향 단계부터 다시 검토한다.

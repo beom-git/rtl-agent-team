@@ -31,6 +31,25 @@ The declared authority takes precedence over example commands and paths.
 Persist returned proposals and reviews as the caller. Never overwrite the
 reviewer's verdict. Select specialist advice using `runtime/block-handoff.md`.
 
+## Clock, reset and power responsibilities
+
+Apply `runtime/domain-contract.md` throughout P1–P6. Always declare P1 scope.
+Determine CDC, RDC, switched/voltage intent and numeric power budget independently.
+A single clock can still have asynchronous inputs or independently reset state.
+Use the applicable specialists in P5B and preserve their original decisions.
+Structural checks, unavailable tools and missing measurements cannot close these checks.
+
+Use `runtime/power-intent.md` when power intent applies. Default to unmodified
+functional paths and technology-neutral UPF. PPU policy and PCSM switch
+sequencing may reside outside the IP. Keep behavioral stand-ins in `sim/power/`.
+
+## Release boundary
+
+Apply `runtime/release-scope.md` in every phase. Freeze required physical work in P1,
+assign site owners in P2, review timing assumptions in P3 and hash the actual inputs in P4.
+Require the P5 release record and reconcile it in P6. Report deferred IDs explicitly.
+An RTL verdict cannot grant physical signoff. Never defer mandatory evidence.
+
 ## Mandatory execution contract
 
 - The project root owns specs, sources, rat_config.json, docs, reviews and .rat/state.
@@ -68,8 +87,14 @@ reviewer's verdict. Select specialist advice using `runtime/block-handoff.md`.
 
 ## Phase documents
 
+For P2–P6 run `python3 "$RAT_ROOT/scripts/render_details.py" --root . --phase N` before review.
+Use the chapter tables in `runtime/templates/` under RAT_ROOT. Check the first table in each designated chapter against `runtime/engineering-handoff.md` before publishing.
 Use one folder per phase. Save the main document as `<project>_<type>_v<version>.md`.
-Keep the existing handoff artifacts beside it and link to them. Write each phase's
+Use `runtime/templates/<type>.md` for the designer and `agent/handoff.md` for the
+producer, counterexample and next owner. Internal phase Markdown (feature coverage,
+domain analysis, architecture working notes, protocol maps, module descriptions
+and Stream B) belongs under `agent/`. Consult `runtime/engineering-handoff.md`.
+Use criterion-specific decisions and evidence. Never generate blanket approvals. Write each phase's
 JSON directly under its `metadata/` directory. Keep non-JSON source data in `data/`.
 Store original input in `specs/original/`, decisions in `docs/decisions/` and review
 evidence under `reviews/`. Keep executable inputs, run logs and controller state in
@@ -183,6 +208,8 @@ Never include .rat state, machine configuration or private reports in packages.
 | "performance verification", "throughput", "latency measurement" | `$rtl-p5s-perf-verify` | Action Skill |
 | "formal", "SVA", "assertion" | `$rtl-p5s-sva-check` | Action Skill |
 | "CDC", "clock domain" | `$rtl-p5s-cdc-verify` | Action Skill |
+| "RDC", "reset domain" | `$rtl-p5s-rdc-verify` | Action Skill |
+| Power intent, UPF, power budget verification | `$rtl-p5s-power-verify` | Action Skill |
 | "AXI", "APB", "AHB", "protocol" (RTL context) | `$rtl-p5s-protocol-verify` | Action Skill |
 | "coverage" | `$rtl-p5s-coverage-analyze` | Action Skill |
 | PPA optimize, DC PPA, power/timing/area optimize | `$rtl-ppa-optimize-dc` | Action Skill |

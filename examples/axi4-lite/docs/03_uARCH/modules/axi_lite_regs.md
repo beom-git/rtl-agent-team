@@ -41,3 +41,27 @@ The top wrapper carries the selected port names without owning state.
 | REQ-U-010 | RVALID with RREADY low | Hold RVALID, RDATA and RRESP stable and block further reads. |
 | REQ-U-011 | Read accepted at the same edge as a write commits to the same word | Return the pre-write value. Read back the new value on a later transfer. |
 | REQ-U-012 | Continuous simultaneous reads and writes with both response channels ready | Complete one read and one write every two clocks after fill. |
+
+## Port declarations
+
+- `input logic clk`
+- `input logic rst_n`
+- `input logic [7:0] i_awaddr`
+- `input logic [2:0] i_awprot`
+- `input logic i_awvalid`
+- `output logic o_awready`
+- `input logic [31:0] i_wdata`
+- `input logic [3:0] i_wstrb`
+- `input logic i_wvalid`
+- `output logic o_wready`
+- `output logic [1:0] o_bresp`
+- `output logic o_bvalid`
+- `input logic i_bready`
+- `input logic [7:0] i_araddr`
+- `input logic [2:0] i_arprot`
+- `input logic i_arvalid`
+- `output logic o_arready`
+- `output logic [31:0] o_rdata`
+- `output logic [1:0] o_rresp`
+- `output logic o_rvalid`
+- `input logic i_rready`

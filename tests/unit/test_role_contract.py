@@ -16,7 +16,7 @@ def test_all_role_contracts_and_native_permissions(monkeypatch):
     agents = {p.stem: p.read_text() for p in (REPO_ROOT / 'agents').glob('*.md')}
     groups = Counter()
     samples = list(cases())
-    assert len(samples) == 238
+    assert len(samples) == 254
     assert {r['agent'] for r, _, _ in samples} == agents.keys()
     assert len({(r['id'], trial, key) for r, trial, key in samples}) == len(samples)
     for row, trial, key in samples:
@@ -39,9 +39,9 @@ def test_all_role_contracts_and_native_permissions(monkeypatch):
             assert token not in body, (name, token)
         consumers = re.search('^- Handoff: (.*)[.]$', contract, re.M)[1].split(', ')
         assert set(consumers) <= agents.keys() | {'user', 'requester', 'phase owner'}
-    assert groups == {'R': 43, 'P': 5, 'W': 11, 'C': 28, 'E': 4}
+    assert groups == {'R': 48, 'P': 5, 'W': 12, 'C': 30, 'E': 4}
     registry = json.loads((REPO_ROOT / 'phase-registry.json').read_text())
-    assert len(registry['agents']) == 29
+    assert len(registry['agents']) == 31
     assert registry['agents'].keys() <= agents.keys()
 
 
@@ -77,8 +77,8 @@ def test_finding_history_and_identity(tmp_path, monkeypatch):
                    impact='reset polarity', point_id='reset', failed_run_id='original', owner='spec-analyst', status='open',
                    reason='contradiction', evidence=['measure.txt'])
     report = dict(verdict='FAIL', summary='initial', findings=[finding],
-                  checks={k: dict(verdict='PASS', basis='record', evidence=['measure.txt'])
-                          for k in criteria})
+                  checks={k: dict(verdict='PASS', basis=f'record {i}', evidence=['measure.txt'])
+                          for i, k in enumerate(criteria)})
     path = record(tmp_path, name, copy.deepcopy(report))
     record(tmp_path, name, copy.deepcopy(report))
     assert json.loads(path.read_text())['history'] == []

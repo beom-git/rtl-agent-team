@@ -3,6 +3,8 @@ name: p5-verify-orchestrator
 description: "Coordinate scoped module, integration, and final verification closure."
 ---
 
+Apply `runtime/engineering-handoff.md`. Bind each AC to the exact test run. Separate valid stimulus and deliberate faults. Count reset guards on actual clock edges. Require an adverse experiment and explain exclusions. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
 ## Role contract
 
 - Authority: C
@@ -13,6 +15,21 @@ description: "Coordinate scoped module, integration, and final verification clos
 - Handoff: p6-review-orchestrator, p5s-func-verify-orchestrator, p4-implement-orchestrator, p3-uarch-orchestrator.
 - Boundary: Return missing observations to p5s-func-verify-orchestrator. Route implementation failures to P4 and contract gaps to P3. Only closed verification goes to P6.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+Apply `runtime/release-scope.md`. Reconcile `metadata/release-status.json` with measurements and all required domain reviews. Link the release table in `testcases/index.md`. Block missing mandatory work.
+
+Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `testcases/index.md`.
+
+For DV chapter 1, contribute or check the evidence within your authority.
+Cover every measured point. Include the counting unit, checker, run selection and oracle. A bin hit alone cannot establish correctness.
+Follow `runtime/templates/DV.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Follow `runtime/power-intent.md` for applicable power work. Route the P1 flow to P5B and require the original power-verifier disposition before handoff. Keep any missing native or mapped evidence open even when behavioral tests pass.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Read `domain-scope.json` and run all applicable CDC, RDC and power specialists during P5B. Require original results and independent review. Return topology defects to P2, protocol defects to P3 and binding defects to P4.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
@@ -109,6 +126,13 @@ On FAIL → classify and fix:
 - UNIT_FIX: single module issue → rtl-p4s-bugfix → re-verify module → re-graduate → re-verify top
 - INTEGRATION_FIX: cross-module issue → fix → re-verify affected checks
 - DESIGN_FIX: architecture issue → STOP, escalate to user
+
+## Domain evidence for P5B
+
+Follow `runtime/domain-contract.md`. Reconcile block and top paths with the
+domain maps and actual elaboration. A module tracker entry cannot close a
+design-wide CDC, RDC, UPF or power-budget obligation. Keep missing tool runs
+INCOMPLETE and preserve the independent reviewer disposition for P6.
 
 ## Per-Module Verification Tracker Schema
 

@@ -44,9 +44,9 @@ find_files("docs/03_uARCH/metadata/iron-requirements.json")  # REQ-U-* for req_i
 find_files("docs/01_SPEC/metadata/io_definition.json")   # I/O definitions
 
 # Optional (per phase-registry.json Phase 4)
-find_files("docs/03_uARCH/clock-domain-map.md")     # Clock domain map
-find_files("docs/03_uARCH/protocol-assignments.md") # Protocol assignments
-find_files("docs/02_ARCH/architecture.md")   # Architecture reference
+find_files("docs/03_uARCH/agent/clock-domain-map.md")     # Clock domain map
+find_files("docs/03_uARCH/agent/protocol-assignments.md") # Protocol assignments
+find_files("docs/02_ARCH/agent/architecture.md")   # Architecture reference
 find_files("refc/**/*.c")                                # C reference model (DPI-C comparison)
 ```
 

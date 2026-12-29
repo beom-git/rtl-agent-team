@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import math
 import os
 import pathlib
 import re
@@ -158,7 +159,7 @@ def parse_power(path):
     text = pathlib.Path(path).read_text()
     result = {
         "analysis_effort": "high",
-        "total_mw": 0.0,
+        "total_mw": None,
         "dynamic_mw": 0.0,
         "leakage_mw": 0.0,
         "clock_mw": 0.0,
@@ -175,7 +176,6 @@ def parse_power(path):
         ("Cell Leakage Power",  "leakage_mw"),
         ("Net Switching Power", "net_mw"),
         ("Cell Internal Power", "internal_mw"),
-        ("Total Power",         "total_mw"),
     ]
     for label, key in labels:
         m = re.search(
@@ -184,6 +184,15 @@ def parse_power(path):
         )
         if m:
             result[key] = _to_mw(float(m.group(1)), m.group(2))
+    # A missing or ambiguous measurement must never compete with a measured zero.
+    totals = re.findall(r"(?m)^[ \t]*Total Power[ \t]*=(.*)$", text)
+    if len(totals) == 1:
+        match = re.fullmatch(r"\s*([+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?)\s*"
+                             r"(W|mW|uW|nW)\s*", totals[0])
+        if match:
+            total = _to_mw(float(match[1]), match[2])
+            if math.isfinite(total):
+                result["total_mw"] = total
     # Keep register_mw in sync with internal_mw for backward compatibility
     result["register_mw"] = result["internal_mw"]
 

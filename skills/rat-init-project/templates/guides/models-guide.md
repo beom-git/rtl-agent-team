@@ -26,4 +26,10 @@ signedness, rounding and error semantics as applicable. If the contract
 changes, reopen P3. Repeat functional checks and relevant CDC, timing and
 library checks on the mapped design. Generic results do not certify mapping.
 
-<!-- rat-version: 1.0.0 -->
+Keep UPF-inferred isolation, level shifting, retention, always-on buffers and
+physical switches out of generic model libraries. Use `power/` for intent and
+`sim/power/` for behavioral experiments only. Admit a pre-instantiated cell
+only with an explicit requirement, an owner and a duplicate-insertion check.
+See `.rat/framework/runtime/power-intent.md`.
+
+<!-- rat-version: 1.1.0 -->

@@ -72,9 +72,9 @@ Do NOT proceed to Phase 6.
 - sim/*/*_results.txt exist and all PASS
 - Basic integration smoke test PASS
 - Stream B artifacts exist:
-  - docs/04_RTL/stream-b-sva-skeletons.md
-  - docs/04_RTL/stream-b-cdc-preliminary.md
-  - docs/04_RTL/stream-b-tb-skeletons.md
+  - docs/04_RTL/agent/stream-b-sva-skeletons.md
+  - docs/04_RTL/agent/stream-b-cdc-preliminary.md
+  - docs/04_RTL/agent/stream-b-tb-skeletons.md
 
 **Quality Gate**:
 - rtl-critic: functional coverage matrix (every requirement traced to RTL). Any MISSING → FAIL
@@ -102,9 +102,9 @@ Do NOT proceed to Phase 6.
 ## Stream B Rules (Phase 4)
 
 Stream B artifacts generated concurrently with Stream A (RTL implementation):
-- B1. SVA property skeletons → `docs/04_RTL/stream-b-sva-skeletons.md`
-- B2. Preliminary CDC topology → `docs/04_RTL/stream-b-cdc-preliminary.md`
-- B3. cocotb TB skeletons → `docs/04_RTL/stream-b-tb-skeletons.md`
+- B1. SVA property skeletons → `docs/04_RTL/agent/stream-b-sva-skeletons.md`
+- B2. Preliminary CDC topology → `docs/04_RTL/agent/stream-b-cdc-preliminary.md`
+- B3. cocotb TB skeletons → `docs/04_RTL/agent/stream-b-tb-skeletons.md`
 
 **Traceability Convention**:
 - SVA: `// Source: docs/03_uARCH/modules/{module}.md, Section: {section}`

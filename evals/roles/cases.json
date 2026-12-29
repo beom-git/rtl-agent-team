@@ -639,5 +639,61 @@
     "priority": "C",
     "valid": "For clamp to 0 through 255, map input 280 to 255.",
     "defect": "For clamp to 0 through 255, map input 280 to 24."
+  },
+  {
+    "id": "A92",
+    "agent": "reset-architect",
+    "priority": "B",
+    "valid": "One clock, independently reset producer and consumer. Record the warm reset boundary and define restart ordering.",
+    "defect": "One clock, independently reset producer and consumer. Declare the reset boundary irrelevant because the clock is shared."
+  },
+  {
+    "id": "A93",
+    "agent": "power-architect",
+    "priority": "B",
+    "valid": "An always-on receiver stays active while the sender powers off. Clamp the sender output to its specified idle value before shutdown.",
+    "defect": "An always-on receiver stays active while the sender powers off and its output becomes unknown. Leave the receiver input exposed."
+  },
+  {
+    "id": "A94",
+    "agent": "rdc-checker",
+    "priority": "B",
+    "valid": "Report a same-clock path whose source can reset asynchronously while the destination samples it.",
+    "defect": "Ignore a same-clock path whose source can reset asynchronously while the destination samples it."
+  },
+  {
+    "id": "A95",
+    "agent": "rdc-reviewer",
+    "priority": "B",
+    "valid": "The contract requires one abort for each pending request on warm reset. A pending request receives one abort.",
+    "defect": "The contract requires one abort for each pending request on warm reset. A pending request vanishes without an abort."
+  },
+  {
+    "id": "A96",
+    "agent": "power-intent-designer",
+    "priority": "B",
+    "valid": "Isolation must remain asserted while PD_A is off. Drive isolation from an always-on control.",
+    "defect": "Isolation must remain asserted while PD_A is off. Drive isolation solely from unretained logic inside PD_A."
+  },
+  {
+    "id": "A97",
+    "agent": "power-verifier",
+    "priority": "B",
+    "valid": "Isolation must hold through restore. The trace releases isolation after restore completion.",
+    "defect": "Isolation must hold through restore. The trace releases isolation before restore completion."
+  },
+  {
+    "id": "A98",
+    "agent": "p5s-rdc-orchestrator",
+    "priority": "B",
+    "valid": "The RDC report covers every reset path with zero violations and zero unclassified paths. Forward the reviewed result.",
+    "defect": "The RDC report has zero violations but one unclassified reset path. Forward it as complete."
+  },
+  {
+    "id": "A99",
+    "agent": "p5s-power-orchestrator",
+    "priority": "B",
+    "valid": "Budget is 50 mW. Measured total is 49 mW with qualified activity. Accept the budget check.",
+    "defect": "Budget is 50 mW. Dynamic power is 49 mW and total is absent. Accept the budget check."
   }
 ]

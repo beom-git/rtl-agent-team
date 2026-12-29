@@ -54,9 +54,9 @@ Scan for upstream artifacts needed by Phase 5. Missing artifacts produce WARNING
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/04_RTL/stream-b-sva-skeletons.md") # SVA skeletons
-find_files("docs/04_RTL/stream-b-cdc-preliminary.md") # CDC preliminary
-find_files("docs/04_RTL/stream-b-tb-skeletons.md")  # TB skeletons
+find_files("docs/04_RTL/agent/stream-b-sva-skeletons.md") # SVA skeletons
+find_files("docs/04_RTL/agent/stream-b-cdc-preliminary.md") # CDC preliminary
+find_files("docs/04_RTL/agent/stream-b-tb-skeletons.md")  # TB skeletons
 find_files("docs/03_uARCH/metadata/iron-requirements.json")  # Iron requirements (preferred, AC-level)
 find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements (fallback, REQ-level)
 find_files("sim/**/*_unit_results.json")                 # Tier 2 baseline (optional — graceful degradation if absent)

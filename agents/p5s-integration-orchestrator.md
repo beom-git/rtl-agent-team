@@ -39,9 +39,9 @@ Scan for upstream artifacts needed by Phase 5. Missing artifacts produce WARNING
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files
-find_files("docs/04_RTL/stream-b-sva-skeletons.md") # SVA skeletons
-find_files("docs/04_RTL/stream-b-cdc-preliminary.md") # CDC preliminary
-find_files("docs/04_RTL/stream-b-tb-skeletons.md")  # TB skeletons
+find_files("docs/04_RTL/agent/stream-b-sva-skeletons.md") # SVA skeletons
+find_files("docs/04_RTL/agent/stream-b-cdc-preliminary.md") # CDC preliminary
+find_files("docs/04_RTL/agent/stream-b-tb-skeletons.md")  # TB skeletons
 find_files("docs/01_SPEC/metadata/iron-requirements.json") # Requirements
 ```
 
@@ -51,7 +51,7 @@ Adjust execution plan based on available artifacts.
 ## Step 1: Read System Architecture
 
 ```
-read_file("docs/02_ARCH/architecture.md")
+read_file("docs/02_ARCH/agent/architecture.md")
 read_file("docs/01_SPEC/metadata/io_definition.json")
 ```
 

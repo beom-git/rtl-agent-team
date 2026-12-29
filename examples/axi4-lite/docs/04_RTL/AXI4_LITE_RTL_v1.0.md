@@ -2,9 +2,17 @@
 
 ## 1. 소스와 계층
 
-최상위 모듈은 [axi_lite_top_wrapper](../../rtl/axi_lite_top_wrapper.sv)다. [최상위 파일 목록](../../rtl/filelist_top.f)이 [모듈 파일 목록](../../rtl/filelist_axi_lite_regs.f)을 포함한다. 내부 기능은 [단일 모듈](module-descriptions.md)에 구현했다.
+최상위 모듈은 [axi_lite_top_wrapper](../../rtl/axi_lite_top_wrapper.sv)다. [최상위 파일 목록](../../rtl/filelist_top.f)이 [모듈 파일 목록](../../rtl/filelist_axi_lite_regs.f)을 포함한다. 내부 기능은 [단일 모듈](agent/module-descriptions.md)에 구현했다.
 
 ## 2. 설계와 RTL 대응
+
+[레지스터와 조합 논리 경로](modules/axi_lite_regs.md)
+
+| 모듈 | 포트 | 구현 | 셀 수 | 해석 |
+|---|---|---|---:|---|
+| axi_lite_regs | i_wstrb | 바이트별 쓰기 허용 및 미선택 레인 보존 | 535 | 네 워드를 플립플롭으로 구현해 별도 RAM 매크로가 필요 없다 |
+
+[Yosys 최종 통계](../../results/synth.txt)는 범용 셀 기준이다. 레지스터 변환 경고는 작은 뱅크의 병렬 읽기와 부분 갱신 구조에 부합한다. 공정 면적과 클록 한계는 이 값으로 산출할 수 없다.
 
 | [uARCH 동작](../03_uARCH/modules/axi_lite_regs.md) | RTL 구현 |
 |---|---|
@@ -19,4 +27,6 @@ Verilator `--lint-only -Wall`을 통과했다. [단위 테스트벤치](../../si
 
 ## 4. 검증 인계
 
-[응답 유지 속성](stream-b-sva-skeletons.md), [CDC 사전 점검](stream-b-cdc-preliminary.md), [테스트벤치 구성](stream-b-tb-skeletons.md)을 P5에 전달한다. 후속 회귀 시험에서는 분리 쓰기와 리셋 중단을 포함한 12개 검증 지점을 확인한다.
+[응답 유지 속성](agent/stream-b-sva-skeletons.md), [CDC 사전 점검](agent/stream-b-cdc-preliminary.md), [테스트벤치 구성](agent/stream-b-tb-skeletons.md)을 P5에 전달한다. 후속 회귀 시험에서는 분리 쓰기와 리셋 중단을 포함한 12개 검증 지점을 확인한다.
+
+[물리 구현 입력 목록](metadata/physical-inputs.json)은 현재 파일 목록과 RTL, 합성 결과의 해시를 고정한다.

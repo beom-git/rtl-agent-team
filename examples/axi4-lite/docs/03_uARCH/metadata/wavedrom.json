@@ -1,0 +1,12 @@
+{
+  "signal": [
+    {
+      "name": "accepted",
+      "wave": "10."
+    },
+    {
+      "name": "response",
+      "wave": "01."
+    }
+  ]
+}

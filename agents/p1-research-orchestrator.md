@@ -3,6 +3,8 @@ name: p1-research-orchestrator
 description: "Coordinate specification research and its Phase 2 handoff sequentially."
 ---
 
+Apply `runtime/engineering-handoff.md`. Compare every binding source clause against observable triggers and separate ACs for ordering, reset edges, exceptions and recovery. Return gaps before allocation. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
 ## Role contract
 
 - Authority: C
@@ -13,6 +15,14 @@ description: "Coordinate specification research and its Phase 2 handoff sequenti
 - Handoff: p2-arch-orchestrator, p5-verify-orchestrator.
 - Boundary: Return missing clauses to the analyst. Escalate material conflicts.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+Apply `runtime/release-scope.md`. Record `required_physical` in `metadata/domain-scope.json`. Trace customer obligations and project minima before deciding whether site work can be deferred.
+
+Follow `runtime/power-intent.md` for applicable power work. Declare power intent, controller boundary and required verification level in SPEC. Ask who owns quiescence, supplies, sequencing and retention before choosing the scope.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Classify clock, reset, power intent and budget independently in `domain-scope.json`. Trace external asynchronous inputs, warm resets and supply modes to the specification. Resolve unknown scope before release.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
@@ -161,7 +171,7 @@ comes from an independent census + mechanical diff:
    - Approved → status `EXCLUDED_BY_SCOPE` + ADR with rationale and impact estimate
    - Not approved → add REQ-F-* to iron-requirements.json as MUST_IMPLEMENT, re-run diff
 
-4. **Documentation**: save `docs/01_SPEC/feature-coverage.md`:
+4. **Documentation**: save `docs/01_SPEC/agent/feature-coverage.md`:
    ```
    | Feature | Spec Source | REQ/OPEN IDs | Status |
    |---------|-------------|--------------|--------|
@@ -214,13 +224,13 @@ A second reading that is already visible is named in that same question. Do not 
 - [ ] io_definition.json port names use `i_`/`o_`/`io_` prefix (NOT suffix)
 - [ ] io_definition.json clocks use `{domain}_clk`, resets use `{domain}_rst_n`
 - [ ] `docs/01_SPEC/metadata/timing_constraints.json` exists with per-block timing targets (rough estimates)
-- [ ] `docs/01_SPEC/domain-analysis.md` exists with cross-block dependency matrix and per-block timing targets
+- [ ] `docs/01_SPEC/agent/domain-analysis.md` exists with cross-block dependency matrix and per-block timing targets
 - [ ] No unresolved requirement conflicts
 - [ ] Review coordinator (rtl-architect, or domain chief if available) declared Architecture-Ready (or gaps escalated)
 - [ ] Self-verification verdict produced (PASS or REVIEW_NEEDED)
 - [ ] Spec feature count vs iron-requirements.json + open-requirements.json count documented
 - [ ] `docs/01_SPEC/metadata/spec-feature-inventory.json` produced by independent census (clean context, no generated Phase 1 requirement artifact access)
-- [ ] `docs/01_SPEC/feature-coverage.md` saved with zero MISSING features (all EXTRACTED or EXCLUDED_BY_SCOPE with ADR)
+- [ ] `docs/01_SPEC/agent/feature-coverage.md` saved with zero MISSING features (all EXTRACTED or EXCLUDED_BY_SCOPE with ADR)
 - [ ] `reviews/phase-1-research/research-review.md` saved (consolidated)
 - [ ] `reviews/phase-1-research/research-review.md` saved
 - [ ] `docs/01_SPEC/metadata/solution-tree.json` exists (structured JSON)

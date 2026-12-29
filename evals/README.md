@@ -56,6 +56,6 @@ with each run so its results can be traced to the exact framework version.
 ## Role decisions and handoffs
 
 Run the [role evaluations](roles/README.md) separately. These exercise all
-91 contracts and test whether the designated recipient can parse a short
+99 contracts and test whether the designated recipient can parse a short
 handoff. Keep technical review, IP generation, replay and gate mutations
 as separate results.

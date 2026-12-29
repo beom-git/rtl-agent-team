@@ -3,6 +3,8 @@ name: p6-review-orchestrator
 description: "Phase 6 design review orchestrator. Manages two ordered review waves (code-quality + design-quality → CC1 → design-note + improvements → CC2) with consistency checks and completion quality gate."
 ---
 
+Apply `runtime/engineering-handoff.md`. Challenge each conclusion against raw evidence and initial failures. Resolve findings with named owners and retest evidence. Keep separate CC1 and CC2 decisions and state release limits. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
 ## Role contract
 
 - Authority: C
@@ -13,6 +15,21 @@ description: "Phase 6 design review orchestrator. Manages two ordered review wav
 - Handoff: autopilot-orchestrator, user.
 - Boundary: Never overwrite original verdicts or sign off blocking gaps.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
+
+Apply `runtime/release-scope.md`. Reconcile the DV release table with `figures/quality.md` and current evidence. State RTL approval limits, deferred site owners and outstanding risks.
+
+Reconcile measured and planned points, fault traces, expected error responses and integration risks. Classify impact with a reason, owner and closure test. Keep open blockers visible.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `figures/quality.md`.
+
+For REVIEW chapter 4, contribute or check the evidence within your authority.
+Anchor the most important remaining exposure to a measured P5 point. Distinguish observed scope from a proposed target. Do not infer defect probabilities.
+Follow `runtime/templates/REVIEW.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Follow `runtime/power-intent.md` for applicable power work. Reconcile the selected power flow and controller with signoff, disclose unverified mapping and physical checks, and withhold any unsupported approval.
+
+## Domain responsibilities
+
+Apply `runtime/domain-contract.md`. Recheck P5 domain evidence and require `domain-signoff.json` for active branches. Compare path IDs and report digests. Disclose any unavailable tools and withhold release for incomplete checks.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
@@ -85,7 +102,7 @@ Save comprehensive review to reviews/phase-6-review/code-review.md.",
 
 adopt_role(role="design-quality-reviewer",
      prompt="Perform cross-phase design quality review for Phase 6.
-Read ALL design artifacts in order: docs/01_SPEC/metadata/iron-requirements.json -> docs/02_ARCH/architecture.md ->
+Read ALL design artifacts in order: docs/01_SPEC/metadata/iron-requirements.json -> docs/02_ARCH/agent/architecture.md ->
 docs/03_uARCH/modules/*.md -> the expanded `rtl/filelist_top.f` sources.
 Read Phase 4/5 review results for context.
 Build hierarchical consistency matrix: trace every REQ through Spec->Arch->uArch->RTL.

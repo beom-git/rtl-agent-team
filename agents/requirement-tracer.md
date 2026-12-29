@@ -14,6 +14,15 @@ description: "Requirement traceability specialist. Maps every spec requirement (
 - Boundary: Never change requirements or tests to close gaps.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
+Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
+Apply `runtime/engineering-handoff.md` within your declared authority. The phase owner publishes `testcases/index.md`.
+
+For DV chapter 1, contribute or check the evidence within your authority.
+Cover every measured point. Include the counting unit, checker, run selection and oracle. A bin hit alone cannot establish correctness.
+Follow `runtime/templates/DV.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
+
+Apply `runtime/engineering-handoff.md`. Trace source excerpts through each consecutive phase. Reject ID-only links with missing behavior, repeated obligations or absent run IDs.
+
 Return the report to the caller for storage. Do not edit project files.
 
 

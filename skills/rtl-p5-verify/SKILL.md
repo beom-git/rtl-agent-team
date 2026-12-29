@@ -3,6 +3,16 @@ name: rtl-p5-verify
 description: "Phase 5 legacy bundled verification sequentially. Triggers 'verify', 'Phase 5', 'verify team'. New flows: prefer split P5A/P5B."
 ---
 
+Apply `runtime/release-scope.md`. Reconcile `metadata/release-status.json` with measurements and all required domain reviews. Link the release table in `testcases/index.md`. Block missing mandatory work.
+
+Apply `runtime/engineering-handoff.md`. Bind each AC to the exact test run. Separate valid stimulus and deliberate faults. Count reset guards on actual clock edges. Require an adverse experiment and explain exclusions. Publish the numbered designer template and a separate `agent/handoff.md`. Record a distinct observation per review criterion.
+
+For power work read `runtime/power-intent.md`. Run the selected power verification flow, check the observed control protocol, and retain actual evidence. Behavioral injection cannot satisfy native UPF or mapped checks.
+
+
+Apply `runtime/domain-contract.md`. Read `domain-scope.json` and run all applicable CDC, RDC and power specialists during P5B. Require original results and independent review. Return topology defects to P2, protocol defects to P3 and binding defects to P4.
+
+
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 

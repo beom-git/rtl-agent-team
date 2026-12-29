@@ -42,7 +42,7 @@ def current():
     files += list((folder/'rules').glob('*.md'))+list((folder/'guides').glob('*.md'))
     values={}
     for path in sorted(files):
-        text=path.read_text();match=re.search(r'rat-version:\s*(\d+\.\d+\.\d+(?:-pre\d+)?)',text)
+        text=path.read_text(encoding='utf-8');match=re.search(r'rat-version:\s*(\d+\.\d+\.\d+(?:-pre\d+)?)',text)
         if not match:raise ValueError('missing rat-version: '+path.relative_to(ROOT).as_posix())
         values[path.relative_to(ROOT).as_posix()]={'version':match[1],'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
     return values
