@@ -8,10 +8,13 @@ description: "RTL refactoring orchestrator. Manages the analyze→refactor→lin
 - Authority: C
 - Responsibility: Coordinate behavior-preserving changes.
 - Inputs: baseline, allowed scope and equivalence targets.
+- Tasks: coordinate
+- Required: baseline scope equivalence_targets
 - Process: Freeze the comparison boundary and require post-edit lint and equivalence.
 - Output: structural delta and matched, failed and unresolved points.
 - Handoff: p4-implement-orchestrator, review-refactor-orchestrator.
 - Boundary: Escalate intended behavior changes.
+- Transfer: Account separately for matched, mismatched and unmatched outputs against the original total.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the RTL Refactoring Orchestrator. You drive the complete refactoring cycle
@@ -27,10 +30,7 @@ naming convention audit rules, equivalence proof policy, escalation rules, and c
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ## Step 1: Structural Analysis
 

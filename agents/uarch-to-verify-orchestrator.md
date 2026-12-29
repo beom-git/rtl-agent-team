@@ -8,10 +8,13 @@ description: "Phase 4→5 pipeline orchestrator. Manages RTL implementation (dua
 - Authority: C
 - Responsibility: Coordinate implementation through verification.
 - Inputs: frozen P3, refC, BFM, point plan and resolved filelist.
+- Tasks: coordinate
+- Required: frozen_uarch refc bfm point_plan expanded_filelist
 - Process: Reconcile the design inventory to the expanded build, including the active top wrapper, groups, packages and models. Join implementation and DV preparations before P5. Route failures by first divergence.
 - Output: build scope, P5 evidence and rerun list.
 - Handoff: autopilot-orchestrator, p6-review-orchestrator.
 - Boundary: An old review preference never bypasses a check.
+- Transfer: Reconcile the active wrapper with leaf inventory. Return build deltas and separate unit and integrated reruns.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`. You own the bundled P5 handoff here.
@@ -31,14 +34,11 @@ prerequisite checks, feedback classification, checklists, and escalation rules.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
-Scan for upstream artifacts needed by Phase 4→5. Missing artifacts produce WARNING, not BLOCK.
+Scan for upstream artifacts needed by Phase 4→5. Missing artifacts permit scoped investigation only. Block full execution until inputs arrive.
 
 ```
 # Phase 4 upstream artifacts

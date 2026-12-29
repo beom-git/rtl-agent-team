@@ -30,6 +30,14 @@ Read `runtime/role-contract.md` and the assigned role contract before work.
 The declared authority takes precedence over example commands and paths.
 Persist returned proposals and reviews as the caller. Never overwrite the
 reviewer's verdict. Select specialist advice using `runtime/block-handoff.md`.
+Before a full assignment, draft and validate its inputs with
+`scripts/verify_agent_input.py` and use `scripts/role_scope.py` to check
+granted outputs. Apply `runtime/transfer.md` to every review. Separate report acceptance from
+permission for the original step. Notify the declared recipient and route a
+correction to its owner separately. Never promote a blocked step to PASS.
+Transfer describes a full role deliverable. For an isolated predicate, permission
+or proposed action, judge that step without demanding later outputs. Never waive
+the evidence needed for the actual decision or for a completion claim.
 
 ## Clock, reset and power responsibilities
 

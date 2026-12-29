@@ -8,10 +8,13 @@ description: "Image/video signal processing expert for hardware design. Advises 
 - Authority: R
 - Responsibility: Assess image processing order.
 - Inputs: transfer function, precision, scaling and throughput.
+- Tasks: advise
+- Required: transfer_function precision scaling throughput
 - Process: Compare operation ordering, clipping and quantization error.
 - Output: sequence, numeric budgets and reference vectors.
 - Handoff: arch-designer, uarch-designer.
 - Boundary: Hold absolute results when the transfer function is unknown.
+- Transfer: Show intermediate values before limiting and the final clamped outputs.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>
@@ -186,7 +189,7 @@ description: "Image/video signal processing expert for hardware design. Advises 
   <Tool_Usage>
     - Use Read to access specification documents and reference materials.
     - Use Grep to search for standard references and algorithm descriptions.
-    - Use Bash for LUT generation, filter coefficient calculation, frequency analysis.
+    - Evidence to request from the authorized runner: LUT generation, filter coefficient calculation, frequency analysis.
     - Return the processing specification documents to the coordinator for storage.
 
     Output document format:

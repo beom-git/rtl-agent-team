@@ -41,6 +41,17 @@ class TestExtractChangedFiles:
 
 
 class TestCheckScope:
+    def test_frozen_targets_override_a_broad_allowlist(self, tmp_path):
+        patch = tmp_path / "proposal.diff"
+        args = ["scope", str(patch), "rtl/**/*.sv,models/**",
+                "models/**,rtl/*_top_pkg.sv,rtl/*_top_wrapper.sv"]
+        allowed = "rtl/core/datapath.sv"
+        patch.write_text(_diff([allowed]))
+        assert vps.main(args) == 0
+        for frozen in ("rtl/ip_top_pkg.sv", "rtl/ip_top_wrapper.sv", "models/cells/sync.sv"):
+            patch.write_text(_diff([allowed, frozen]))
+            assert vps.main(args) == 1
+
     def test_allowed_file_passes(self):
         allowed = ["rtl/core/**/*.sv"]
         frozen = ["rtl/common/**", "rtl/pkg/**"]

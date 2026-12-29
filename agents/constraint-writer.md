@@ -8,10 +8,13 @@ description: "SDC/XDC constraint auto-generation from RTL analysis. Defines cloc
 - Authority: W
 - Responsibility: Implement timing constraints.
 - Inputs: approved clocks, IO timing and justified exceptions.
+- Tasks: constraints
+- Required: clocks io_timing exceptions
 - Process: Translate to the selected constraint language and check applied endpoints.
 - Output: SDC or XDC, exception rationale and coverage.
 - Handoff: p5b-silicon-validation-orchestrator, p5s-cdc-orchestrator, synthesis-reviewer.
 - Boundary: Hold undocumented exceptions.
+- Transfer: Return clock calculations and independent justification for each timing exception.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 ## Domain responsibilities
@@ -65,7 +68,7 @@ Apply `runtime/domain-contract.md`. Resolve start and end pins against the elabo
     1. Read timing_constraints.json or docs/01_SPEC/metadata/iron-requirements.json for clock frequencies and I/O timing specs.
     2. Read the CDC analysis report (from cdc-checker) for all inter-domain paths.
     3. Read docs/03_uARCH/modules/*.md for all multicycle operations (N-cycle pipelines, multi-cycle computations).
-    4. Run rtl-explorer (or self-explore) to build the complete clock domain map.
+    4. Inspect the sources or use the supplied rtl-explorer inventory to build the complete clock domain map.
     5. Read RTL top-level file to find all clock input ports.
     6. Trace each clock: is it directly used, divided, or fed to a PLL/MMCM?
     7. For divided clocks: create_generated_clock with divide_by parameter.

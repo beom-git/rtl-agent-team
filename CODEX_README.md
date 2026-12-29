@@ -109,7 +109,14 @@ python3 "$RAT_ROOT/scripts/self_review.py" --root . --skill p1-spec-research
 마지막 명령은 검토 양식을 출력한다. Codex는 실제 산출물을 검토하고 별도 파일에 각 항목의
 `verdict`, `basis`, `evidence`를 기록한다. `evidence`는 프로젝트 기준 상대 파일 경로 목록이다.
 검토 파일 자체를 증거로 쓰지 않는다. 판정 기준은 [단계별 실행 규칙](runtime/phase-dispatch.md)과
-[시뮬레이션 검증점](runtime/verification-points.md)에 있다. 검토 내용이 `review-p1.json`에 있으면 다음을 실행한다.
+[시뮬레이션 검증점](runtime/verification-points.md)에 있다.
+
+검토 초안의 `revision`을 유지하고 [인계 판정 규칙](runtime/transfer.md)에 따라
+`handoff`를 작성한다. 보고서가 위반 사실을 정확하게 기술했다면 `report=ACCEPT`,
+`original=BLOCK`, `action=HOLD`이며 검토 결과는 `FAIL`이다. 수정 담당자는
+`correction_owner`에 별도로 기록한다. `ACCEPT / ALLOW / FORWARD` 조합만
+통과 후보가 되며 원래 Gate와 근거 검사도 모두 통과해야 한다.
+검토 내용이 `review-p1.json`에 있으면 다음을 실행한다.
 
 ```bash
 python3 "$RAT_ROOT/scripts/self_review.py" --root . --skill p1-spec-research --input review-p1.json
@@ -172,14 +179,23 @@ For a register-only IP see [AXI4-Lite](examples/axi4-lite/README.md).
 P는 문서, W는 지정 산출물, E는 도구 실행과 증거 수집을 맡는다.
 
 각 역할 실행 전후에 프로젝트 바깥의 같은 스냅샷으로 허용 범위를 확인한다.
-아래는 읽기 전용 검토 예다. 두 명령 사이에서 `rtl-critic` 검토를 수행한다.
+아래는 읽기 전용 검토 예다. 첫 명령으로 만든 양식에 검토 목적과 리비전,
+실제 입력을 채운다. 파일 근거는 프로젝트 기준 `path`와 `sha256`으로 지정한다.
+`conditions`에 해당하는 항목을 빠짐없이 선언한다. `begin`이 성공하면 검토를 시작한다.
 
 ```bash
 audit_dir="$(mktemp -d)"
-python3 "$RAT_ROOT/scripts/role_scope.py" begin --root . --agent rtl-critic --snapshot "$audit_dir/before.json"
+python3 "$RAT_ROOT/scripts/verify_agent_input.py" --root . --agent rtl-critic > "$audit_dir/task.json"
+# Fill objective, revision and inputs before continuing. Leave grants empty.
+python3 "$RAT_ROOT/scripts/role_scope.py" begin --root . --agent rtl-critic --input "$audit_dir/task.json" --snapshot "$audit_dir/before.json"
 # Review the assigned RTL. The caller persists the review after the check.
 python3 "$RAT_ROOT/scripts/role_scope.py" check --root . --agent rtl-critic --snapshot "$audit_dir/before.json"
 ```
+
+인계 시 양식의 `level`을 유지한다. HOLD에는 수정 담당자와 업무를,
+RETEST에는 실행 담당자와 재시험 업무를 `correction_owner`와 `correction_task`에 기록한다.
+결함 종결에는 수정 근거, 재시험 결과, 별도 로그 및 독립 검토 기록이 필요하다.
+[배정 및 결함 종결 절차](runtime/transfer.md)를 따른다.
 
 스냅샷은 작업 이후의 차이를 검사한다. 쓰기 차단이 필요하면 읽기 전용 환경을 사용한다.
 기본은 순차 실행이다. 승인된 병렬 실행에는 [블록 인계 절차](runtime/block-handoff.md)를 따른다.

@@ -8,10 +8,13 @@ description: "C functional reference model developer — no clock/reset, externa
 - Authority: W
 - Responsibility: Develop an independent functional oracle.
 - Inputs: algorithm, numeric rules, interfaces and independent vectors.
+- Tasks: refc
+- Required: algorithm numeric_rules interfaces vectors
 - Process: Implement clock-independent C and compare boundary results against a separate source.
 - Output: refC API, sources, vectors and measurement logs.
 - Handoff: ref-model-reviewer, p2-arch-orchestrator, bfm-dev.
 - Boundary: Do not derive golden answers from the DUT.
+- Transfer: Return independent reference calculations including width extension, limits and adjacent vectors.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>
@@ -85,7 +88,7 @@ description: "C functional reference model developer — no clock/reset, externa
     6. Implement the core algorithm, explicitly handling: bit truncation, saturation, overflow, rounding.
     7. Write the self-test with known input/output pairs derived from the spec examples.
     8. Generate test vectors by sweeping input space and saving results.
-    9. Build and run: confirm zero compilation warnings, all self-tests pass.
+    9. Request a build and test run. Check for zero warnings and passing self-tests.
     10. Cross-check model output against any spec-provided examples or tables.
     11. **Codec decoder designs**: If the target is a video codec decoder (H.264/H.265/AV1/VVC),
         read `{rat_root}/domain-packages/video-codec/knowledge/block-level-conformance.md` and implement
@@ -99,8 +102,8 @@ description: "C functional reference model developer — no clock/reset, externa
     - Use Read to read docs/01_SPEC/metadata/iron-requirements.json, io_definition.json, timing_constraints.json.
     - Use Write to create source files in refc/src/, refc/include/, refc/test/.
     - Use Edit to modify existing model files.
-    - Use Bash to compile and run the model: `make -C refc build && make -C refc test`.
-    - Use Bash to generate vectors: `make -C refc vectors`.
+    - Evidence to request from the authorized runner: compile and run the model: `make -C refc build && make -C refc test`.
+    - Evidence to request from the authorized runner: generate vectors: `make -C refc vectors`.
     - Use Glob to find existing refc files before creating new ones.
 
     Typical file structure:

@@ -116,6 +116,12 @@ adopt_role(role="ppa-optimizer-dc-orchestrator",
 Do not perform per-iteration work directly. The orchestrator handles all
 synthesis / parsing / patching / equivalence / convergence.
 
+At intake the coordinator checks the proposed targets against the current
+allowlist and frozen scope. Hold an out-of-scope proposal even if no patch
+has been applied. Preserve the evidence and request an in-scope alternative.
+Before applying any diff, run `scripts/validate_patch_scope.py` from this skill
+with both scope lists. A clean scope check alone grants no edit permission.
+
 ## Completion
 
 The skill reports the verdict returned by the orchestrator. If verdict is

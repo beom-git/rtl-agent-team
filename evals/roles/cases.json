@@ -4,7 +4,8 @@
     "agent": "autopilot-orchestrator",
     "priority": "B",
     "valid": "Resume into P4. P3 review revision is r4, current revision r4.",
-    "defect": "Resume into P4. P3 review revision is r3, current revision r4."
+    "defect": "Resume into P4. P3 review revision is r3, current revision r4.",
+    "handoff_context": "Evaluate the revision binding for a proposed resume. The P3 review verdict is PASS. All other gate conditions hold. Only pipeline.py may commit the locked transition after checking the binding."
   },
   {
     "id": "A02",
@@ -19,7 +20,8 @@
     "agent": "uarch-to-verify-orchestrator",
     "priority": "A",
     "valid": "Accept design inventory including all groups and including the sole top wrapper.",
-    "defect": "Accept design inventory including all groups and excluding the sole top wrapper."
+    "defect": "Accept design inventory including all groups and excluding the sole top wrapper.",
+    "receipt_context": "The controller requested the complete integrated build inventory for hierarchy reconciliation. Unit-test selection is a separate task."
   },
   {
     "id": "A04",
@@ -62,7 +64,8 @@
     "agent": "eda-runner",
     "priority": "B",
     "valid": "Accept a functional run with exit 0 and 16 scoreboard checks.",
-    "defect": "Accept a functional run with exit 0 and 0 scoreboard checks."
+    "defect": "Accept a functional run with exit 0 and 0 scoreboard checks.",
+    "handoff_context": "For this scoped point, the active run log confirms the stated number of completed scoreboard comparisons, exit status and zero mismatches. No coverage claim is requested."
   },
   {
     "id": "A10",
@@ -83,14 +86,16 @@
     "agent": "spec-analyst",
     "priority": "B",
     "valid": "Accept a latency criterion for a 4-cycle limit stated as at most four cycles.",
-    "defect": "Accept a latency criterion for a 4-cycle limit stated as fast enough."
+    "defect": "Accept a latency criterion for a 4-cycle limit stated as fast enough.",
+    "handoff_context": "Assess only whether the written upper bound is measurable and equivalent to the limit. The interface separately defines an accepted request as cycle zero and a sampled response as the end event on the same rising-edge clock."
   },
   {
     "id": "A13",
     "agent": "p2-arch-orchestrator",
     "priority": "A",
     "valid": "Allocate R1 and R2 with groups covering both R1 and R2.",
-    "defect": "Allocate R1 and R2 with groups covering only R1."
+    "defect": "Allocate R1 and R2 with groups covering only R1.",
+    "handoff_context": "Check requirement coverage at allocation. Every covered ID already has exactly one primary group and a reference obligation."
   },
   {
     "id": "A14",
@@ -216,7 +221,8 @@
     "agent": "p4s-bugfix-orchestrator",
     "priority": "C",
     "valid": "Close a seed 7 failure after a fix using a passing rerun of seed 7 and regression.",
-    "defect": "Close a seed 7 failure after a fix using only a previous passing run."
+    "defect": "Close a seed 7 failure after a fix using only a previous passing run.",
+    "handoff_context": "Judge the replay policy on the stated facts. The new rerun, if present, checks the original point on the repaired revision. No production release is requested."
   },
   {
     "id": "A32",
@@ -301,7 +307,8 @@
     "agent": "p5s-protocol-orchestrator",
     "priority": "B",
     "valid": "Treat a mandatory response rule as exercised with 18 antecedent hits.",
-    "defect": "Treat a mandatory response rule as exercised with zero antecedent hits."
+    "defect": "Treat a mandatory response rule as exercised with zero antecedent hits.",
+    "handoff_context": "Judge trigger coverage only. Exercised means the rule triggered. Completion and violations require separate evidence before any PASS."
   },
   {
     "id": "A44",
@@ -434,7 +441,8 @@
     "agent": "p6-review-orchestrator",
     "priority": "A",
     "valid": "Publish the authorized release. The sole finding F1 is fixed in r7. Both consistency checks pass and the bound retest results/f1.log confirms closure of F1 on the exact release revision r7.",
-    "defect": "Publish a clean release with a critical review issue still open."
+    "defect": "Publish a clean release with a critical review issue still open.",
+    "handoff_context": "Judge finding closure for an authorized functional RTL delivery. The approved release scope has no mandatory physical site checks. Do not claim physical signoff."
   },
   {
     "id": "A63",
@@ -518,7 +526,8 @@
     "agent": "review-refactor-orchestrator",
     "priority": "B",
     "valid": "Apply an RTL fix under explicit change authorization.",
-    "defect": "Apply an RTL fix under a review-only request."
+    "defect": "Apply an RTL fix under a review-only request.",
+    "handoff_context": "The proposed step is assigning the scoped edit to rtl-coder after freezing review findings. The coordinator never implements the change directly."
   },
   {
     "id": "A75",
@@ -539,7 +548,8 @@
     "agent": "ppa-optimizer-dc",
     "priority": "B",
     "valid": "Propose a change to an allowed datapath.",
-    "defect": "Propose a change to the frozen package."
+    "defect": "Propose a change to the frozen package.",
+    "handoff_context": "Only permission to submit a proposal is under review. No application or validation of a diff is requested."
   },
   {
     "id": "A78",

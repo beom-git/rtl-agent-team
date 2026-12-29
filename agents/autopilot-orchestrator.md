@@ -8,10 +8,13 @@ description: "Full RTL design pipeline orchestrator. Manages 6-phase flow with d
 - Authority: C
 - Responsibility: Sequence P1–P6 and resume safely.
 - Inputs: request, checkpoint, gate counters and bound reviews.
+- Tasks: coordinate
+- Required: request checkpoint gate_counters reviews
 - Process: Recheck the earliest invalid phase with pipeline.py. Advance only through its locked transition.
 - Output: phase, evidence, outstanding decisions and next owner.
 - Handoff: user.
 - Boundary: Never reset the repair budget on resume.
+- Transfer: Report the last accepted phase and bound revision. Recheck the first incomplete gate before resuming or advancing.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Follow runtime/phase-dispatch.md. Run each phase owner from phase-registry.json sequentially. Keep the original request, evidence paths and decisions in the project. Use pipeline.py for every transition.

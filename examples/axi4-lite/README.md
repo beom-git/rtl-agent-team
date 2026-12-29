@@ -65,10 +65,10 @@ project. The source tree includes the [measurement summary](measurements.json).
 | Phase | Artifact | Entry | Handoff | Result |
 |---|---|---:|---:|---|
 | P1 | [Requirements](docs/01_SPEC/agent/feature-coverage.md) | 1 | 37 | PASS |
-| P2 | [Architecture](docs/02_ARCH/agent/architecture.md) and [C11 model](refc/regs.c) | 7 | 43 | PASS |
-| P3 | [Microarchitecture](docs/03_uARCH/modules/axi_lite_regs.md) and [SystemC BFM](bfm/transactions.cpp) | 5 | 43 | PASS |
-| P4 | [RTL](rtl/axi_lite_top_wrapper.sv) and [scoreboard](sim/tb_axi_lite_regs.cpp) | 5 | 30 | PASS |
-| P5 | [Verification report](reviews/phase-5-verify/final-compliance.md) and [protocol assertions](formal/protocol.sv) | 8 | 41 | PASS |
+| P2 | [Architecture](docs/02_ARCH/agent/architecture.md) and [C11 model](refc/regs.c) | 16 | 43 | PASS |
+| P3 | [Microarchitecture](docs/03_uARCH/modules/axi_lite_regs.md) and [SystemC BFM](bfm/transactions.cpp) | 14 | 43 | PASS |
+| P4 | [RTL](rtl/axi_lite_top_wrapper.sv) and [scoreboard](sim/tb_axi_lite_regs.cpp) | 14 | 30 | PASS |
+| P5 | [Verification report](reviews/phase-5-verify/final-compliance.md) and [protocol assertions](formal/protocol.sv) | 21 | 41 | PASS |
 | P6 | [Design note](reviews/phase-6-review/design-note.md) and [improvements](reviews/phase-6-review/improvements.md) | 24 | 58 | PASS |
 
 The full gate evaluates 252 handoff checks, including repeated evidence

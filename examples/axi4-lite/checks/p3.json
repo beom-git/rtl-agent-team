@@ -55,5 +55,18 @@
       ]
     }
   },
-  "findings": []
+  "findings": [],
+  "handoff": {
+    "producer": "p3-uarch-orchestrator",
+    "recipient": "p4-implement-orchestrator",
+    "scope": "rtl-p3-uarch-design",
+    "report": "ACCEPT",
+    "original": "ALLOW",
+    "action": "FORWARD",
+    "level": "skill",
+    "correction_owner": null,
+    "correction_task": null,
+    "next_action": "Implement the registered bus responses and test stall behavior.",
+    "limit": "The BFM alone cannot qualify the RTL."
+  }
 }

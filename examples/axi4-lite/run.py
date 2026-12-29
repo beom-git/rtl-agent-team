@@ -104,7 +104,12 @@ def phase(n):
     template = json.loads(cli('self_review', '--skill', skill))
     if set(template['checks']) != set(load(review)['checks']):
         sys.exit('Review criteria changed. Revisit ' + str(review))
-    cli('self_review', '--skill', skill, '--input', review)
+    # Static decisions apply to this fixture only after the manifest check and replay.
+    decision = load(review)
+    decision['revision'] = template['revision']
+    request = 'results/' + tag + '-review.json'
+    save(request, decision)
+    cli('self_review', '--skill', skill, '--input', request)
     gate(tag + '-handoff', '--phase', str(n), '--handoff')
     gate(tag + '-skill', '--skill', skill)
     state = json.loads(run(sys.executable, '.rat/framework/scripts/pipeline.py',

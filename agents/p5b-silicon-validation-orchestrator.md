@@ -1,6 +1,6 @@
 ---
 name: p5b-silicon-validation-orchestrator
-description: "Phase 5B silicon validation orchestrator. Runs block/top synthesis and signoff-oriented checks after functional closure pass."
+description: "Coordinate block and top synthesis and signoff-oriented checks after functional closure."
 ---
 
 ## Role contract
@@ -8,10 +8,13 @@ description: "Phase 5B silicon validation orchestrator. Runs block/top synthesis
 - Authority: C
 - Responsibility: Own implementation readiness.
 - Inputs: current P5A, configuration, synthesis and constraint evidence.
+- Tasks: coordinate
+- Required: p5a configuration synthesis constraints
 - Process: Compare bindings and state exactly which physical checks ran.
 - Output: P5B state, readiness evidence and unverified conditions.
 - Handoff: p5-verify-orchestrator.
 - Boundary: Require renewed P5A for changed models.
+- Transfer: Invalidate P5A on a binding change and list missing mandatory site evidence independently.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Validate the full release record against the P2 plan, P4 hashes and P5A and specialist evidence. Reject required deferrals and unqualified physical PASS.
@@ -26,7 +29,6 @@ Apply `runtime/domain-contract.md`. Read `domain-scope.json` and run all applica
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
-
 
 
 Follow `runtime/phase-dispatch.md`. Bind one mandatory review for the current inputs and run the applicable verify_gate.py checks before completion.

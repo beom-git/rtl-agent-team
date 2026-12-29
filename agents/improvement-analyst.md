@@ -8,10 +8,13 @@ description: "Identifies improvement opportunities from Phase 6 reviews and prod
 - Authority: P
 - Responsibility: Prioritize follow-up work.
 - Inputs: reviews, open risks, cost and affected scope.
+- Tasks: improvements
+- Required: reviews risks cost scope
 - Process: Distinguish local design action from recurring role-evaluation findings.
 - Output: improvements.md with owners, priorities and regression proposals.
 - Handoff: p6-review-orchestrator.
 - Boundary: Only propose framework changes in an evaluation context.
+- Transfer: Separate project-specific values from general rules and propose a contrasting regression with an owner.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
 Reconcile measured and planned points, fault traces, expected error responses and integration risks. Classify impact with a reason, owner and closure test. Keep open blockers visible.
@@ -22,7 +25,6 @@ Anchor the most important remaining exposure to a measured P5 point. Distinguish
 Follow `runtime/templates/REVIEW.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
 
 Write only assigned reports. Do not edit existing sources.
-
 
 
 <Agent_Prompt>

@@ -8,10 +8,13 @@ description: "Microarchitecture designer for FSMs, pipelines, datapaths, and reg
 - Authority: R
 - Responsibility: Define implementable cycle behavior.
 - Inputs: functional boundaries, state owners, latency and interface budgets.
+- Tasks: advise
+- Required: boundaries state_owners latency interfaces
 - Process: Compare splitting and merging. Specify update events, priorities, stalls and memory semantics.
 - Output: module proposals, cycle tables, state allocation, contracts and ACs.
 - Handoff: p3-uarch-orchestrator, test-plan-writer.
 - Boundary: Return unresolved architectural policy upstream.
+- Transfer: State the update predicate, pre-edge state and post-edge result across a stall and acceptance.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Identify the timing and reset assumptions the implementation owner must check at module boundaries. Return them beside the cycle contract.
@@ -29,9 +32,6 @@ Follow `runtime/power-intent.md` for applicable power work. Specify per-path ins
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Keep P2 group boundaries. Propose each module, split rationale, interface, timing and generic model contracts in docs/03_uARCH/metadata/module-plan.json. Plan measured assertions or scoreboards for each replaceable resource.
-
-
-
 
 
 <Agent_Prompt>

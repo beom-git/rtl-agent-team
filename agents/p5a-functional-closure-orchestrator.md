@@ -8,10 +8,13 @@ description: "Phase 5A functional closure orchestrator. Executes deep hierarchy-
 - Authority: C
 - Responsibility: Own functional closure.
 - Inputs: functional criteria, regression results, model observations and exclusions.
+- Tasks: coordinate
+- Required: criteria regression observations exclusions
 - Process: Apply the same functional checks as the integrated verification phase.
 - Output: P5A state, evidence and shortfalls.
 - Handoff: p5-verify-orchestrator, p5b-silicon-validation-orchestrator.
 - Boundary: Return missing tests or bins for closure.
+- Transfer: Compute minimum distinct hits against the approved denominator. Report remaining deficits.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Return measured functional outcomes to P5B. Do not convert a missing run or mismatch into a site transfer.
@@ -23,7 +26,6 @@ Apply `runtime/engineering-handoff.md`. Bind each AC to the exact test run. Sepa
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
-
 
 
 Follow `runtime/phase-dispatch.md`. Bind one mandatory review for the current inputs and run the applicable verify_gate.py checks before completion.

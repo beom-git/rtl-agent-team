@@ -59,5 +59,18 @@
       ]
     }
   },
-  "findings": []
+  "findings": [],
+  "handoff": {
+    "producer": "p1-research-orchestrator",
+    "recipient": "p2-arch-orchestrator",
+    "scope": "p1-spec-research",
+    "report": "ACCEPT",
+    "original": "ALLOW",
+    "action": "FORWARD",
+    "level": "skill",
+    "correction_owner": null,
+    "correction_task": null,
+    "next_action": "Map the register requirements to single-writer groups.",
+    "limit": "No architecture decision is implied."
+  }
 }

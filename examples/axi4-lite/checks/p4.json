@@ -88,5 +88,18 @@
       ]
     }
   },
-  "findings": []
+  "findings": [],
+  "handoff": {
+    "producer": "p4-implement-orchestrator",
+    "recipient": "p5-verify-orchestrator",
+    "scope": "rtl-p4-implement",
+    "report": "ACCEPT",
+    "original": "ALLOW",
+    "action": "FORWARD",
+    "level": "integrated",
+    "correction_owner": null,
+    "correction_task": null,
+    "next_action": "Replay all bus points and negative tests under the approved seeds.",
+    "limit": "Generic synthesis does not establish mapped timing."
+  }
 }

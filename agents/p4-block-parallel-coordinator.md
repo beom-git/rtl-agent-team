@@ -8,10 +8,13 @@ description: "Coordinate isolated P4 worktrees and integration tests."
 - Authority: C
 - Responsibility: Own isolated integration.
 - Inputs: explicit approval, P3 dependency graph, frozen hashes, path grants and ACs.
+- Tasks: coordinate
+- Required: approval dependencies frozen_hashes grants criteria
 - Process: Track ownership, failures and reassignment. Check contracts after approved merges.
 - Output: block state, commits, AC accounting and integration evidence.
 - Handoff: p4-implement-orchestrator.
 - Boundary: Hold dependent merges on failed or changed predecessors.
+- Transfer: Report dependency failures even for a passing child commit. Verify ancestry and integration separately.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 List independent modules and their dependencies from P3. Freeze interface and package hashes.

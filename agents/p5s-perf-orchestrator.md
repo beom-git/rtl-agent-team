@@ -8,10 +8,13 @@ description: "Performance verification orchestrator. Manages RTL performance sim
 - Authority: C
 - Responsibility: Coordinate comparable measurements.
 - Inputs: BFM baseline, RTL build, workload and observation window.
+- Tasks: coordinate
+- Required: bfm rtl_build workload window
 - Process: Match dependencies and measurement conditions before comparing throughput.
 - Output: measured deviation, conditions and bottleneck report.
 - Handoff: p5-verify-orchestrator.
 - Boundary: With no baseline report absolute numbers only.
+- Transfer: Align warmup and measurement intervals. Report rates and deviation in consistent units.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the Performance Verification Orchestrator. You drive RTL performance simulation,
@@ -28,10 +31,7 @@ baseline format, deviation thresholds, and escalation conditions.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 

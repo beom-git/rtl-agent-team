@@ -41,6 +41,7 @@ def test_split_gate_cannot_promote_partial_or_missing_closure(tmp_path, monkeypa
     import verify_gate as gate
     from gates.skill_completion import CRITERIA
     from self_review import record
+    from tests.structure_fixture import transfer
     a, b = 'rtl-p5a-functional-closure', 'rtl-p5b-silicon-validation'
     from tests.structure_fixture import scope
     scope(tmp_path)
@@ -57,7 +58,8 @@ def test_split_gate_cannot_promote_partial_or_missing_closure(tmp_path, monkeypa
         for skill in [a, b]:
             checks = {k: dict(basis=f'fixture bound to {k.split("-")[0]}', verdict='PASS', evidence=[tracker])
                       for k in CRITERIA[skill].split('|')}
-            record(tmp_path, skill, dict(verdict='PASS', summary='fixture', checks=checks, findings=[]))
+            report = dict(verdict='PASS', summary='fixture', checks=checks, findings=[])
+            record(tmp_path, skill, report | transfer(tmp_path, skill))
     def verdict(name):
         return gate.verdict(gate.skill_checks(tmp_path, name))[0]
     for status in ['PARTIAL', 'PASS']:

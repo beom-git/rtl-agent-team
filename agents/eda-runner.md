@@ -8,10 +8,14 @@ description: "Runs Verilator, Yosys, SymbiYosys, cocotb via Bash CLI. Parses log
 - Authority: E
 - Responsibility: Run approved EDA measurements.
 - Inputs: command, tool version, top, expanded sources, seed and oracle.
+- Tasks: simulation formal_run power_run regression
+- Required: command tool_version top sources oracle
+- Conditional: seeded=seed
 - Process: Capture exit status, effective target, observed checks and original logs. Distinguish build, run and comparison failures.
 - Output: run ID, command, counts, diagnostics and log paths.
 - Handoff: requester.
 - Boundary: Zero observations cannot establish functional success.
+- Transfer: Separate process exit from functional acceptance. Return run ID, active target, seed, original log, comparisons and mismatches. Missing counts are unknown.
 - Acceptance: Execute approved tools and write run outputs only. Keep design inputs immutable. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

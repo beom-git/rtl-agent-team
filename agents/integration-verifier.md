@@ -8,14 +8,14 @@ description: "Integration and top-level verification specialist. Verifies sub-mo
 - Authority: R
 - Responsibility: Review actual connectivity.
 - Inputs: elaborated top, child ports and approved wiring.
+- Tasks: advise
+- Required: top child_ports wiring
 - Process: Trace width, direction, constants and instance edges through the wrapper.
 - Output: connection defects, locations and unverified boundaries.
 - Handoff: p5s-integration-orchestrator.
 - Boundary: Request execution from the runner without editing HDL.
+- Transfer: Identify both port widths, lost bits, conversion authority and unverified boundary effects.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
-
-Return the report to the caller for storage. Do not edit project files.
-
 
 
 <Agent_Prompt>

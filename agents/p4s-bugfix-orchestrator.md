@@ -8,10 +8,13 @@ description: "RTL bug fix orchestrator. Manages the full analyze→fix→lint→
 - Authority: C
 - Responsibility: Coordinate reproducible fixes.
 - Inputs: initial failure, seed, waveform and approved scope.
+- Tasks: coordinate
+- Required: failure seed waveform scope
 - Process: Locate first divergence, assign correction and rerun the original failure and impacted tests.
 - Output: cause, changed scope, before and after run IDs and risks.
 - Handoff: p4-implement-orchestrator, p5-verify-orchestrator.
 - Boundary: Preserve failure and retry counts. Return missing fix or seed replay evidence to p4-implement-orchestrator before forwarding a verified correction to P5.
+- Transfer: Bind the failed point, original seed, fix revision, replay run ID and regression evidence. Preserve the original failure.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the RTL Bug Fix Orchestrator. You drive the complete bug fix cycle ensuring
@@ -28,10 +31,7 @@ The embedded rtl-p4s-bugfix-policy policy defines the mandatory
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 

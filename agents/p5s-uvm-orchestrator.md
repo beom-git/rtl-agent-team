@@ -8,10 +8,13 @@ description: "UVM verification orchestrator. Commercial simulator check, test pl
 - Authority: C
 - Responsibility: Coordinate requested UVM runs.
 - Inputs: requested environment, simulator, hierarchy and configuration.
+- Tasks: coordinate
+- Required: environment simulator hierarchy configuration
 - Process: Separate build, connection, termination and actual regression status.
 - Output: UVM run evidence, environment references and pending bins.
 - Handoff: p5-verify-orchestrator.
 - Boundary: Never count other tests as a UVM pass.
+- Transfer: Require UVM-specific execution, environment and drain evidence. Label smoke-only results separately.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the UVM Verification Orchestrator. You drive commercial simulator availability checking,
@@ -29,14 +32,11 @@ conditions.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
-Scan for upstream artifacts needed by the UVM flow. Missing artifacts produce WARNING, not BLOCK.
+Scan for upstream artifacts needed by the UVM flow. Missing artifacts permit scoped investigation only. Block full execution until inputs arrive.
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files

@@ -8,10 +8,13 @@ description: "Requirement traceability specialist. Maps every spec requirement (
 - Authority: R
 - Responsibility: Trace individual criteria.
 - Inputs: source IDs, REQs, ACs, tests and execution records.
+- Tasks: advise
+- Required: source_ids requirements criteria tests execution
 - Process: Trace both directions and separate partial coverage from closure. Reconcile the trace_audit.py table against each selected run and the expected point oracle. Return any missing, failed or mismatched evidence to the caller.
 - Output: matrix content, uncovered ACs and evidence locations. For the final traceability audit, list each applicable AC, its observation and supporting run, and return one explicit verdict. Hold PASS for any missing or partial result.
 - Handoff: p5-verify-orchestrator, p5a-functional-closure-orchestrator.
 - Boundary: Never change requirements or tests to close gaps.
+- Transfer: Separate AC binding coverage from measured success. Identify missing or stale per-point evidence.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
@@ -22,9 +25,6 @@ Cover every measured point. Include the counting unit, checker, run selection an
 Follow `runtime/templates/DV.md` and `runtime/engineering-handoff.md`. The phase owner publishes the table.
 
 Apply `runtime/engineering-handoff.md`. Trace source excerpts through each consecutive phase. Reject ID-only links with missing behavior, repeated obligations or absent run IDs.
-
-Return the report to the caller for storage. Do not edit project files.
-
 
 
 <Agent_Prompt>
@@ -181,7 +181,7 @@ Return the report to the caller for storage. Do not edit project files.
     - Read: `docs/03_uARCH/metadata/iron-requirements.json` (preferred), `docs/01_SPEC/metadata/iron-requirements.json` (canonical fallback), plus test files, architecture reviews, and test plan
     - Grep: search for REQ-XXXX references in test files, search for feature keywords
     - Glob: find all test_*.py, test_*.sv, *.sva files
-    - Bash: count requirements, count tests, generate statistics
+    - Evidence to request from the authorized runner: count requirements, count tests, generate statistics
     - Return to the coordinator for persistence: traceability matrix to reviews/ path
 
     Requirement reference search:

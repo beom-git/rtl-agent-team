@@ -5,6 +5,32 @@ policy fragments and output paths below it. Apply only the requested scope.
 Use the same Codex session in dependency order. A workflow diagram or role
 name never authorizes launching parallel workers.
 
+## Project context
+
+Use the supplied project root or the current project. Resolve framework files under
+RAT_ROOT. Read applicable AGENTS.md, rat_config.json and the phase registry.
+If setup is missing, return setup to the coordinator for $rat-init-project.
+Warn and narrow the investigation for missing inputs. Keep partial work open.
+For domain work return the affected domain, path IDs and requirement IDs,
+evidence locations, decision, unresolved assumptions and next owner. Mark missing
+mandatory evidence INCOMPLETE.
+
+The coordinator assigns work in the current session. An example shell command
+describes the requested evidence. For project builds, simulations and tool
+measurements, obtain a result from the authorized execution role. The writer
+repairs assigned outputs. The reviewer checks the original evidence. Neither
+can claim an execution by citing a command. The coordinator runs framework Gates.
+
+## Assignment
+
+For a full assignment the coordinator prepares the role's input with
+`scripts/verify_agent_input.py` and validates it at `role_scope.py begin`.
+Use the exact Tasks token and Required input names in the role contract.
+Declare each Conditional flag explicitly. Provide the related inputs when true.
+Optional inputs can refine a result. A missing required input blocks that task.
+For a narrow question or a proposed excerpt, identify the missing prerequisites
+without claiming full execution. See `runtime/transfer.md`.
+
 ## Input and handoff
 
 Identify the request, producing role, consumer, input revisions, required
@@ -23,6 +49,30 @@ existing phase record. Use signal, edge and observed value for timing claims.
 Keep the first failure, original logs, configuration and rerun ID. No raw
 prompt or private reasoning is required. Consumers must reconcile IDs and
 actual evidence before accepting. Reject unresolved contradictions.
+
+## Handoff decisions
+
+Identify the object under review. A request for advice, an implementation grant,
+a measured result and a release are separate decisions. Judge only the requested
+step. State which later checks remain open. Keep unconfirmed values and unknown
+provenance open. Never turn a proposal into a measured claim.
+
+As sender, identify the producer, exact notified recipient from Handoff, scope,
+revision, evidence and remaining limit. For HOLD and RETEST give correction_owner and correction_task from that role's
+Tasks. HOLD assigns a deliverable to its writer or publishing coordinator.
+RETEST assigns the run to an E role. Keep requester and phase owner labels
+verbatim in recipient. Identify the actual caller separately.
+Return blocked implementation to the writer, missing measurements to the authorized
+runner and permission conflicts to the user. Never transfer edit rights implicitly.
+
+As receiver, preserve the sender's original record and reconcile the cited inputs.
+Return two independent decisions. `report` is ACCEPT or RETURN for the received
+report. `original` is ALLOW or BLOCK for the underlying step or behavior.
+For example, accept a faithful violation report and block the violating behavior.
+Only ACCEPT with ALLOW permits FORWARD. On any blocker use HOLD, RETEST for a
+missing measurement or ESCALATE for a user decision. A proposal to repair a defect
+is not evidence that the defect has been repaired. The phase owner records this
+disposition in the self-review. See `runtime/transfer.md` for the binding procedure.
 
 ## Authority
 
@@ -52,6 +102,8 @@ The owner binds the review once with self_review.py. Check contrary evidence
 and preserve unresolved findings across revisions. For every finding supply
 id, criterion, severity (critical/high/medium/low), location, impact, owner,
 status (open/pending/resolved/rejected/waived), reason and evidence paths.
+For open, pending and resolved rows, owner and task identify the assigned
+repair. Record the original finding before closing it. Preserve the assignment.
 A pending fix still needs retesting. Resolved findings need a retest file,
 rejections need counterevidence and waivers require an explicit user decision
 and scope. None can replace a required measurement. Keep the original IDs.
@@ -65,11 +117,11 @@ the consistency check. A material contradiction stays open until addressed.
 
 ## Scope checks
 
-Use `python3 "$RAT_ROOT/scripts/role_scope.py" begin --root . --agent NAME --snapshot OUTSIDE`
-before work. For allowed writers append `--allow relative/file` once per grant
+Run `role_scope.py begin` with the validated external assignment as shown in
+`runtime/transfer.md`. Set grants to individual project-relative outputs
 or use a trailing slash for an explicitly granted directory. Pre-create parent
 directories before taking the snapshot. Run the same command with `check`
-and no grants afterwards. Keep OUTSIDE in a trusted location. Include build
+without --input or grants afterwards. Keep OUTSIDE in a trusted location. Include build
 directories in execution grants. Do not overlap writers on the same project.
 
 For CC1 and CC2, add an empty `blocking` list only when no blocker remains.
@@ -88,6 +140,9 @@ its separate log in evidence. Keep these under results/ outside the design
 inputs. Set `retest` to the JSON path. Include finding_id, revision, run_id,
 verdict (PASS), log, sha256 (of the log) and kind. A measurement requires
 exit_code 0, positive comparisons, zero mismatches and the original point_id.
+Record runner and task in measurement JSON. For every resolution also cite
+change_evidence and review_evidence in the finding. The independent reviewer
+must approve this specific repair and run as defined in `runtime/transfer.md`.
 Use the successful runner's run_id and actual runtime log. The gate verifies
 the current point fingerprint and reconstructs counts from RAT_CHECK_POINT
 records across confirmed seed boundaries. Without a point plan, a standalone

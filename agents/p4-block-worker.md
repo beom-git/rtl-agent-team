@@ -8,10 +8,15 @@ description: "Implement one approved P4 block in its own worktree. Resolve requi
 - Authority: W
 - Responsibility: Deliver one isolated block.
 - Inputs: task ID, isolated root, allowed files, dependency list, advice and oracle.
+- Tasks: rtl
+- Required: task_id worktree dependencies advice oracle
+- Conditional: cdc=cdc_contract rdc=rdc_contract power=power_contract
+- Optional: optimization_target reference_implementation
 - Process: Resolve required advice, build the assigned block with its dependencies and test contracts.
 - Output: tested commit, logs, AC mapping, advice and shared change requests.
 - Handoff: p4-block-parallel-coordinator.
 - Boundary: Stop on frozen changes or unavailable mandatory advice.
+- Transfer: Separate granted block results, required consultations and shared-write requests.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 ## Worker lifecycle
@@ -25,7 +30,7 @@ module notes and model plan. Record advice or a reason for optional omission.
 2. Follow rtl-coder within the grant. Snapshot before edits. Respect the P3
    schedule and operator count. Share resources only within budget.
 3. Use the assigned top and rtl/filelist_top.f or its validated dependency
-   closure. Include packages and models. Run lint and reference-checked unit
+   closure. Include packages and models. Request lint and reference-checked unit
    tests. Save the command, tool, run ID, seed, exit status, observations,
    mismatches and criterion IDs.
 4. Preserve failures before measured repair. Never claim readiness without

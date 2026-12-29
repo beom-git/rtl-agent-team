@@ -4,16 +4,25 @@ Use the project as working directory. RAT_ROOT points to the framework. Use the
 same Python 3.9+ interpreter throughout. The controller prints the next role and
 skill. Codex reads and performs them. The controller never executes model output.
 
+Record confidence and every interpretation affecting behavior, interfaces,
+constraints or expected results. Leave material ambiguity open at any confidence.
+After a repair rerun all affected checks. Never repeat review to raise confidence.
+Only the required phase and skill Gates establish completion.
+
 1. Start or resume with `python3 "$RAT_ROOT/scripts/pipeline.py" start --root .`.
    Check status and the phase entry checks. Populate missing prerequisites before
    full execution. For a scoped skill outside the full run, use its direct gate.
 2. Load the named skill, owner and sequential workflow. Resolve `{rat_root}` to
    RAT_ROOT. Keep decisions and evidence in their normal artifact paths. Consult
-   phase-registry.json for required inputs and handoff patterns.
+   phase-registry.json for required inputs and handoff patterns. Before each
+   full role assignment, follow the input and scope checks in
+   `runtime/transfer.md`. Stop the affected task on missing evidence.
 3. For N and SKILL returned by the controller, review once against upstream
    requirements. Produce a blank review with
    `python3 "$RAT_ROOT/scripts/self_review.py" --root . --skill "$SKILL" > review-draft.json`.
-   Use a new draft path. Set summary, verdict and each criterion's verdict, basis
+   Use a new draft path outside design inputs. Keep its revision. Complete
+   the [handoff](transfer.md) after the recipient reviews the original evidence.
+   Set summary, verdict and each criterion's verdict, basis
    and evidence (nonempty project-relative file list). Include lint command and
    measured exit_code. Attach real logs, traceability and comparison results.
    Explain any policy-permitted nonapplicability in the basis with supporting evidence.

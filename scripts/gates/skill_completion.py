@@ -3,8 +3,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from gates.handoff import validate_handoff
 from gates.findings import validate
-from gates.domains import KINDS, REVIEW
+from gates.domains import KINDS, REVIEW, read
 from document_paths import REGISTRY, phase_folder
 from rtl_change_snapshot import snapshot
 from verify_evidence import digest
@@ -128,11 +129,16 @@ def check_review(root, skill):
     if not path.is_file():
         return [{'check': 'self-review', 'passed': False, 'pending': True,
                  'reason': str(path.relative_to(root))}]
-    review = load(path)
+    review = read(path)
     current = review.get('revision') == inputs(root, scope(skill), skill)
     checks = [{'check': 'self-review', 'passed': current and review.get('skill') == skill
                and review.get('verdict') == 'PASS' and bool(review.get('summary', '').strip()),
                'reason': 'stale review' if not current else review.get('summary', '')}]
+    try:
+        validate_handoff(review, skill)
+        checks[0]['handoff'] = review['handoff']
+    except (ValueError, TypeError, KeyError, AttributeError, OSError) as exc:
+        checks[0].update(passed=False, reason=f'invalid handoff: {exc}')
     if skill == P5A:
         try:
             state = evidence_file(root, P5A_STATE)

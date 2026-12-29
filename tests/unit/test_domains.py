@@ -186,6 +186,7 @@ def test_missing_scope_and_undeclared_clock(tmp_path):
 def test_split_reviews_bind_only_their_domain_outputs(tmp_path):
     from gates.skill_completion import CRITERIA, inputs, P5A
     from self_review import record
+    from tests.structure_fixture import transfer
     from verify_gate import specialist_reviews, verdict
     design(tmp_path, ['cdc', 'rdc'])
     baseline = inputs(tmp_path, 5, P5A)
@@ -195,7 +196,8 @@ def test_split_reviews_bind_only_their_domain_outputs(tmp_path):
         rows = {key: dict(basis='path check ' + key.split('-')[0], verdict='PASS',
                           evidence=[str(report.relative_to(tmp_path))])
                 for key in CRITERIA[skill].split('|')}
-        record(tmp_path, skill, dict(verdict='PASS', summary='reviewed', checks=rows, findings=[]))
+        decision = dict(verdict='PASS', summary='reviewed', checks=rows, findings=[])
+        record(tmp_path, skill, decision | transfer(tmp_path, skill))
     assert baseline == inputs(tmp_path, 5, P5A)
     state = domain_check(tmp_path, 5)
     assert state['passed']

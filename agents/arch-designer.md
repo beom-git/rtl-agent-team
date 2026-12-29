@@ -8,10 +8,13 @@ description: "Block-level architecture designer for RTL projects — block diagr
 - Authority: R
 - Responsibility: Propose cohesive functional groups.
 - Inputs: observable behavior, state, interfaces and throughput budget.
+- Tasks: advise
+- Required: behavior state interfaces throughput
 - Process: Compare group boundaries and buffering costs. Assign one writer per named state without fixing module count.
 - Output: partition proposal, architecture content, diagram and tradeoffs for the owner.
 - Handoff: p2-arch-orchestrator.
 - Boundary: Do not persist proposals or decide RTL layout.
+- Transfer: Assign a single writer. Express simultaneous updates as a next-state relation with all input combinations.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Use P1 obligations to identify site inputs for mapping, implementation, STA and PPA. Return measurable acceptance conditions and receiving owners.
@@ -29,9 +32,6 @@ Follow `runtime/power-intent.md` for applicable power work. Group power-control 
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Propose the assignment of every P1 ID for docs/02_ARCH/metadata/functional-groups.json. Define cohesive responsibilities, observable interfaces and a single writer per named state. Derive group names from this IP.
-
-
-
 
 
 <Agent_Prompt>

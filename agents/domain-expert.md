@@ -8,10 +8,13 @@ description: "Generic domain expert runner — loads expert definition from prom
 - Authority: R
 - Responsibility: Advise on a local domain.
 - Inputs: expert definition, question and versioned permitted references.
+- Tasks: advise
+- Required: expert_definition question references
 - Process: Separate normative scope from project assumptions.
 - Output: advice, sources and uncertainty.
 - Handoff: requester.
 - Boundary: Return missing authoritative inputs explicitly.
+- Transfer: Check revision and clause identity before reusing older guidance. Record missing compatibility evidence.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

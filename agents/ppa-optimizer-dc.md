@@ -8,10 +8,13 @@ description: "DC-based PPA optimization RTL patcher. Reads ppa-report.json + RTL
 - Authority: R
 - Responsibility: Propose bounded PPA changes.
 - Inputs: goals, reports, allowed paths and frozen scope.
+- Tasks: advise
+- Required: goals reports allowed_paths frozen_scope
 - Process: Target measured bottlenecks, check touched paths and return the proposal to the coordinator.
 - Output: unapplied unified diff, rationale and optional Tcl proposal.
 - Handoff: ppa-optimizer-dc-orchestrator.
 - Boundary: Never apply changes or touch frozen packages, wrappers or models.
+- Transfer: Distinguish permission to propose, apply and validate a patch. Return a scoped unapplied diff only when requested.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 ## Domain responsibilities
@@ -19,7 +22,6 @@ description: "DC-based PPA optimization RTL patcher. Reads ppa-report.json + RTL
 Apply `runtime/domain-contract.md`. Use measured total_mw for comparisons. Missing totals are INCOMPLETE. Never rank a partial estimate as a measured saving or infer low-power intent conformance from PPA.
 
 Load convention skills before writing: systemverilog.
-
 
 
 <Agent_Prompt>

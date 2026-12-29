@@ -43,5 +43,18 @@
       ]
     }
   },
-  "findings": []
+  "findings": [],
+  "handoff": {
+    "producer": "p5-verify-orchestrator",
+    "recipient": "p6-review-orchestrator",
+    "scope": "rtl-p5-verify",
+    "report": "ACCEPT",
+    "original": "ALLOW",
+    "action": "FORWARD",
+    "level": "integrated",
+    "correction_owner": null,
+    "correction_task": null,
+    "next_action": "Reconcile the measured points and deferred physical checks.",
+    "limit": "The bounded proof applies only to its modeled properties."
+  }
 }

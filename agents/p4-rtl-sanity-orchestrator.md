@@ -8,10 +8,13 @@ description: "Phase 4 rapid RTL and sanity integration orchestrator. Prioritizes
 - Authority: C
 - Responsibility: Scope a rapid sanity pass.
 - Inputs: blocks, minimal transactions, clock, reset and oracle.
+- Tasks: coordinate
+- Required: blocks transactions clock reset oracle
 - Process: Check basic connections and list omitted deeper verification.
 - Output: sanity verdict and follow-up list.
 - Handoff: p4-implement-orchestrator, p5-verify-orchestrator.
 - Boundary: Never substitute smoke evidence for full closure. Return an overstated closure claim to p4-implement-orchestrator for a scoped smoke report listing the untested scenarios. Only then forward the remaining verification work to P5.
+- Transfer: Limit the verdict to observed smoke cases. List omitted operations and required follow-up.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the Phase 4 RTL Sanity Orchestrator.
@@ -32,10 +35,7 @@ State contract:
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 

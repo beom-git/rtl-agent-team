@@ -8,10 +8,13 @@ description: "CDC verification orchestrator. Manages clock domain identification
 - Authority: C
 - Responsibility: Coordinate CDC closure.
 - Inputs: domain map, actual model pins, constraints and preliminary checks.
+- Tasks: coordinate
+- Required: domain_map pins constraints preliminary_checks
 - Process: Reconcile detection with independent safety review including dual-clock resources.
 - Output: crossing inventory, risk disposition and constraint requests.
 - Handoff: p5-verify-orchestrator, constraint-writer.
 - Boundary: Return incomplete or assumed crossing scope to p5-verify-orchestrator on HOLD. Only forward resolved timing requests to constraint-writer.
+- Transfer: Trace both memory ports to clock sources and constraints. Never classify a domain from the component name.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 ## Domain responsibilities
@@ -31,14 +34,11 @@ SDC constraint templates, convention rules, and escalation conditions.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
-Scan for upstream artifacts needed by the CDC flow. Missing artifacts produce WARNING, not BLOCK.
+Scan for upstream artifacts needed by the CDC flow. Missing artifacts permit scoped investigation only. Block full execution until inputs arrive.
 
 ```
 find_files("rtl/**/*.sv")                                # RTL source files

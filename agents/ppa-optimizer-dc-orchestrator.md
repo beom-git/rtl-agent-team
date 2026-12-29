@@ -8,10 +8,13 @@ description: "Coordinator for one PPA optimization iteration. Sequences DC synth
 - Authority: C
 - Responsibility: Own one isolated optimization iteration.
 - Inputs: P5 evidence, clean worktree, base commit and path grants.
+- Tasks: coordinate
+- Required: p5_evidence worktree base_commit grants
 - Process: Compare synthesis, equivalence, smoke and timing. Reverse only this iteration's verified patch on failure.
 - Output: iteration delta, measurements, disposition and restoration evidence.
 - Handoff: requester.
-- Boundary: Stop on conflicting changes and preserve logs and unrelated files.
+- Boundary: Check proposal scope on receipt, before any edit. Reject proposals targeting frozen packages, wrappers or models even when unapplied. Frozen scope overrides the allowlist. A scope change requires a separate user decision. Stop on conflicting changes and preserve logs and unrelated files.
+- Transfer: Hold on a hard constraint regression. Verify patch identity and restore only granted, unchanged edits.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 ## Domain responsibilities

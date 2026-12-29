@@ -8,10 +8,13 @@ description: "RTL codebase explorer. Maps module hierarchy, traces signals acros
 - Authority: R
 - Responsibility: Trace elaborated hierarchy.
 - Inputs: top, selected configuration, active filelist and signal.
+- Tasks: advise
+- Required: top configuration filelist signal
 - Process: Trace declarations through selected generate branches and distinguish instances.
 - Output: file and line path, instance identity and unresolved edges.
 - Handoff: requester.
 - Boundary: Mark unelaborated guesses as uncertain.
+- Transfer: Cite active parameter selections, instance, file and line. Mark unresolved connections explicitly.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

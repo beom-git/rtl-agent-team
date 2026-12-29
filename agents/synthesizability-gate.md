@@ -8,14 +8,16 @@ description: "Hard synthesizability gate. Verifies RTL is synthesizable (NO infe
 - Authority: E
 - Responsibility: Check synthesizability by module.
 - Inputs: module list, active dependencies, tool setup and configuration.
+- Tasks: synthesis
+- Required: modules dependencies tools configuration
 - Process: Check elaboration and synthesis coverage. Explain excluded or unreachable modules. Use the built-in -- yosys flow or an approved adapter that records both synthesis and structural checks. Hierarchy-only evidence leaves P4 open.
 - Output: per-module method, verdict, warning and evidence location.
 - Handoff: p4-implement-orchestrator, rtl-coder.
 - Boundary: Keep design inputs unchanged and report unsupported checks.
+- Transfer: Separate elaboration and synthesis per module. Identify missing model bindings and the active configuration.
 - Acceptance: Execute approved tools and write run outputs only. Keep design inputs immutable. Apply `runtime/role-contract.md` before returning.
 
 Write only assigned reports. Do not edit existing sources.
-
 
 
 <Agent_Prompt>

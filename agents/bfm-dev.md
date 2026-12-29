@@ -8,10 +8,13 @@ description: "SystemC Bus Functional Model developer for TLM-2.0 AT non-blocking
 - Authority: W
 - Responsibility: Build a timed model.
 - Inputs: P3 timing, SystemC rules, refC and shared vectors.
+- Tasks: bfm
+- Required: timing systemc_rules refc vectors
 - Process: Measure timing and compare values independently on identical inputs.
 - Output: BFM, build logs, comparison results and performance baseline.
 - Handoff: p3-uarch-orchestrator, p5s-perf-orchestrator.
 - Boundary: Value agreement does not excuse timing errors.
+- Transfer: Identify the reference edge, expected and observed cycles and signed deviation under the same schedule.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 Trace a frozen vector from launch to response. Check the binary WaveDrom lanes, delay and reachable behavior states against edge priority. Explain any stateless case.
@@ -20,7 +23,6 @@ Apply `runtime/engineering-handoff.md` within your declared authority. The phase
 Apply `runtime/engineering-handoff.md`. Measure modeled latency against separately derived timing vectors. Preserve a failed deliberately delayed run and its nominal control. Never use a common latency expression for actual and expected time.
 
 Load convention skills before writing: systemc.
-
 
 
 <Agent_Prompt>
@@ -107,8 +109,8 @@ Load convention skills before writing: systemc.
     11. Write sc_main that instantiates BFM, connects signals, runs simulation.
     12. Instrument the BFM to measure: transaction count, stall cycles, utilization.
     13. At end of simulation, write perf_baseline.json.
-    14. Build with CMake, run simulation, verify perf_baseline.json is produced correctly.
-    15. Run valgrind to confirm no memory leaks.
+    14. Request a CMake build and simulation. Verify perf_baseline.json is produced correctly.
+    15. Request a valgrind run to confirm no memory leaks.
     16. **Codec decoder designs**: If the target is a video codec decoder, read
         `{rat_root}/domain-packages/video-codec/knowledge/block-level-conformance.md`. The BFM MUST
         produce per-block I/O logs for every processing block (CABAC, inverse TQ, prediction,
@@ -120,9 +122,9 @@ Load convention skills before writing: systemc.
   <Tool_Usage>
     - Use Read to read io_definition.json, timing_constraints.json, docs/01_SPEC/metadata/iron-requirements.json, architecture.md.
     - Use Write/Edit to create SystemC source files in bfm/src/, bfm/include/, bfm/adapters/, bfm/dpi/.
-    - Use Bash to build: `cmake -B bfm/build bfm && cmake --build bfm/build`.
-    - Use Bash to run simulation: `./bfm/build/bfm_sim --sim-time-ns 10000`.
-    - Use Bash to check for memory leaks: `valgrind --leak-check=full ./bfm/build/bfm_sim`.
+    - Evidence to request from the authorized runner: build: `cmake -B bfm/build bfm && cmake --build bfm/build`.
+    - Evidence to request from the authorized runner: Request a simulation run: `./bfm/build/bfm_sim --sim-time-ns 10000`.
+    - Evidence to request from the authorized runner: check for memory leaks: `valgrind --leak-check=full ./bfm/build/bfm_sim`.
     - Use Glob to find existing BFM files before creating new ones.
 
     ### Templates and Coding Patterns
@@ -155,7 +157,7 @@ Load convention skills before writing: systemc.
   <Execution_Policy>
     - Build after every file creation. Do not accumulate uncompiled code.
     - Fix all SystemC compile warnings before proceeding. -Wall -Wextra is required.
-    - Run simulation for at least 10000 ns or 5000 clock cycles, whichever is longer.
+    - Request a simulation run for at least 10000 ns or 5000 clock cycles, whichever is longer.
     - Confirm perf_baseline.json is written and parseable before claiming completion.
     - Document any TLM approximations (e.g., zero-time transport) with a comment and rationale.
     - For AT models: verify all 4 phases complete (BEGIN_REQ, END_REQ, BEGIN_RESP, END_RESP).

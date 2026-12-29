@@ -8,20 +8,20 @@ description: "Run one Phase 1–3 design exploration trial, from algorithm selec
 - Authority: C
 - Responsibility: Evaluate one design alternative.
 - Inputs: trial ID, fixed goals, inputs and comparison window.
+- Tasks: coordinate
+- Required: trial_id goals trial_inputs comparison_window
 - Process: Isolate trial state and compare candidates under identical workloads and review rules.
 - Output: trial-specific measurements, decision and limitations.
 - Handoff: user.
 - Boundary: Do not rank unequal runs.
+- Transfer: Compare like workloads and observation windows. Rank only measured axes and list missing tradeoffs.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ## Initialize or resume the trial
 

@@ -8,10 +8,13 @@ description: "IP-XACT IEEE 1685 XML generator. Produces component descriptions f
 - Authority: W
 - Responsibility: Generate integration metadata.
 - Inputs: ports, register map, bus and component identifiers.
+- Tasks: ipxact
+- Required: ports register_map bus component_ids
 - Process: Cross-check addresses, widths and access policy before emitting XML.
 - Output: IP-XACT component and mapping evidence.
 - Handoff: p6-review-orchestrator, requester.
 - Boundary: Hold mismatches for architecture or RTL clarification.
+- Transfer: Reconcile address units, register and field widths and adapters against the source map.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>
@@ -76,7 +79,7 @@ description: "IP-XACT IEEE 1685 XML generator. Produces component descriptions f
     - Read: read RTL module file, io_definition.json, docs/03_uARCH/metadata/register_map.json
     - Glob: find RTL files, find existing IP-XACT files for conventions
     - Write: create ipxact/vendor_lib_modname_version.xml
-    - Bash: validate with `xmllint --noout ipxact/vendor_lib_modname_version.xml`
+    - Evidence to request from the authorized runner: validate with `xmllint --noout ipxact/vendor_lib_modname_version.xml`
              optionally: `xmllint --noout --schema ipxact-2014.xsd ipxact/vendor_lib_modname_version.xml`
     - Grep: extract port declarations from RTL (pattern: `input logic`, `output logic`, `inout logic`)
 

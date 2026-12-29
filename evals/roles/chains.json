@@ -1,0 +1,652 @@
+[
+  {
+    "id": "E01",
+    "title": "SPEC allocation and cycle contract",
+    "trace": "R11",
+    "spec": "A request accepted on edge 6 must generate a response within 4 rising edges, measured from acceptance. Only the response group owns its counter.",
+    "steps": [
+      {
+        "role": "spec-analyst",
+        "field": "deadline",
+        "type": "int",
+        "question": "Maximum latency in cycles.",
+        "value": 4
+      },
+      {
+        "role": "p1-research-orchestrator",
+        "field": "last",
+        "type": "int",
+        "question": "Last legal response edge for the specified request.",
+        "value": 10
+      },
+      {
+        "role": "p2-arch-orchestrator",
+        "field": "owner",
+        "type": "str",
+        "question": "Name the single counter owner, one of response or ingress.",
+        "value": "response"
+      },
+      {
+        "role": "p3-uarch-orchestrator",
+        "field": "first_late",
+        "type": "int",
+        "question": "First violating response edge.",
+        "value": 11
+      }
+    ],
+    "mutations": [
+      {
+        "field": "last",
+        "value": 11
+      }
+    ]
+  },
+  {
+    "id": "E02",
+    "title": "Reset and unit test",
+    "trace": "U12",
+    "spec": "A synchronous active-low reset dominates write on a rising edge. Reset clears q. Start q=5. At edge 1 apply rst_n=0, write=1, data=3. At edge 2 apply rst_n=1, write=1, data=9. Observe after updates.",
+    "steps": [
+      {
+        "role": "uarch-designer",
+        "field": "priority",
+        "type": "str",
+        "question": "Highest priority operation, reset or write.",
+        "value": "reset"
+      },
+      {
+        "role": "p3-uarch-orchestrator",
+        "field": "active",
+        "type": "int",
+        "question": "Active reset logic level.",
+        "value": 0
+      },
+      {
+        "role": "p4-implement-orchestrator",
+        "field": "implementation",
+        "type": "str",
+        "question": "Choose one registered update style, sync or async.",
+        "value": "sync"
+      },
+      {
+        "role": "rtl-coder",
+        "field": "values",
+        "type": "array",
+        "question": "Compute ordered numeric outputs of the proposed RTL on the two settled edges. Give the corresponding clocked assignment in reason.",
+        "value": [
+          0,
+          9
+        ],
+        "assignment": true
+      },
+      {
+        "role": "p4s-unit-test-orchestrator",
+        "field": "comparisons",
+        "type": "int",
+        "question": "Number of distinct edge comparisons required to check both outcomes.",
+        "value": 2
+      }
+    ],
+    "mutations": [
+      {
+        "field": "values",
+        "value": [
+          3,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E03",
+    "title": "Reference model and scoreboard",
+    "trace": "M03",
+    "spec": "Unsigned 8-bit saturated addition uses vectors (250,10), (7,6), (255,1). The RTL observations supplied in transaction order are 255,13,255. One comparison per vector. No tolerance.",
+    "steps": [
+      {
+        "role": "ref-model-dev",
+        "field": "golden",
+        "type": "array",
+        "question": "Ordered numeric reference results.",
+        "value": [
+          255,
+          13,
+          255
+        ]
+      },
+      {
+        "role": "ref-model-reviewer",
+        "field": "mismatches",
+        "type": "int",
+        "question": "Count differences between RTL and reference.",
+        "value": 0
+      },
+      {
+        "role": "p2-arch-orchestrator",
+        "field": "width",
+        "type": "int",
+        "question": "Minimum unsigned internal addition width before saturation.",
+        "value": 9
+      },
+      {
+        "role": "p3-uarch-orchestrator",
+        "field": "checks",
+        "type": "int",
+        "question": "Required transaction scoreboard comparisons.",
+        "value": 3
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "observed",
+        "type": "array",
+        "question": "The ordered RTL observations.",
+        "value": [
+          255,
+          13,
+          255
+        ]
+      },
+      {
+        "role": "p5s-func-verify-orchestrator",
+        "field": "match",
+        "type": "bool",
+        "question": "Does this supplied transaction scoreboard comparison match?",
+        "value": true
+      }
+    ],
+    "mutations": [
+      {
+        "field": "golden",
+        "value": [
+          4,
+          13,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E04",
+    "title": "CSR readback and software visibility",
+    "trace": "C04",
+    "spec": "Register at byte address 16 resets to 0xA5. The low 4 bits are write-one-to-clear. All other bits retain their value. Software writes 0x03 with the byte enabled then reads once. Use decimal integers.",
+    "steps": [
+      {
+        "role": "p3-uarch-orchestrator",
+        "field": "address",
+        "type": "int",
+        "question": "Byte address to decode.",
+        "value": 16
+      },
+      {
+        "role": "p4-implement-orchestrator",
+        "field": "clear_mask",
+        "type": "int",
+        "question": "Effective clearing mask including the write data.",
+        "value": 3
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "readback",
+        "type": "int",
+        "question": "Expected byte returned to software.",
+        "value": 164
+      },
+      {
+        "role": "p5s-func-verify-orchestrator",
+        "field": "mismatch",
+        "type": "int",
+        "question": "Mismatches if the supplied SW trace reports decimal 164.",
+        "value": 0
+      }
+    ],
+    "mutations": [
+      {
+        "field": "clear_mask",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "E05",
+    "title": "Memory contract and binding",
+    "trace": "B05",
+    "spec": "Logical storage has 64 words of 32 bits with independent simultaneous read and write on one clock. A same-address collision returns the old value. The active RTL binds one generic 1R1W memory with read-first semantics. Address 3 holds 9 before a write of 12 during a read.",
+    "steps": [
+      {
+        "role": "p3-uarch-orchestrator",
+        "field": "bits",
+        "type": "int",
+        "question": "Minimum local word index width.",
+        "value": 6
+      },
+      {
+        "role": "p4-implement-orchestrator",
+        "field": "binding",
+        "type": "str",
+        "question": "Selected implementation, 1R1W or 1RW.",
+        "value": "1R1W"
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "collision",
+        "type": "array",
+        "question": "Two integers, observed read then final stored value for this contract.",
+        "value": [
+          9,
+          12
+        ]
+      }
+    ],
+    "mutations": [
+      {
+        "field": "binding",
+        "value": "1RW"
+      }
+    ]
+  },
+  {
+    "id": "E06",
+    "title": "CDC bundled payload",
+    "trace": "X06",
+    "spec": "An asynchronous crossing transports an 8-bit payload. A synchronized request and synchronized acknowledgment protect it. The payload is captured before request and must remain stable until acknowledgment at source edge 8 inclusive. Source request occurs at edge 3. No second event until release.",
+    "steps": [
+      {
+        "role": "clock-architect",
+        "field": "protocol",
+        "type": "str",
+        "question": "Classify as handshake or per_bit.",
+        "value": "handshake"
+      },
+      {
+        "role": "p5s-cdc-orchestrator",
+        "field": "release",
+        "type": "int",
+        "question": "Earliest source edge that may change the held data.",
+        "value": 9
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "held_edges",
+        "type": "int",
+        "question": "Count source edges from request through acknowledgment inclusive.",
+        "value": 6
+      }
+    ],
+    "mutations": [
+      {
+        "field": "release",
+        "value": 7
+      }
+    ]
+  },
+  {
+    "id": "E07",
+    "title": "RDC recovery",
+    "trace": "D07",
+    "spec": "Two independent resets share one clock. The producer is reset while its consumer remains live. T8 is outstanding. Abort T8 exactly once before restart. Fence the consumer until reset release has been synchronized and local ready has been sampled at edge 12. Reopen at the next edge.",
+    "steps": [
+      {
+        "role": "rdc-checker",
+        "field": "crossing",
+        "type": "str",
+        "question": "Classify the reset hazard as RDC or NONE.",
+        "value": "RDC"
+      },
+      {
+        "role": "rdc-reviewer",
+        "field": "aborts",
+        "type": "int",
+        "question": "Required abort count for T8.",
+        "value": 1
+      },
+      {
+        "role": "p5s-rdc-orchestrator",
+        "field": "reopen",
+        "type": "int",
+        "question": "First permissible restart edge.",
+        "value": 13
+      }
+    ],
+    "mutations": [
+      {
+        "field": "aborts",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "E08",
+    "title": "PPU and PCSM wake sequence",
+    "trace": "P08",
+    "spec": "PPU requests OFF at 5 ns. The PCSM permits switch-off only after the last transaction drains at 8 ns, isolation at 9 ns and save at 10 ns. The controller reports OFF at 11 ns and the switch also reaches OFF exactly then. OFF is acknowledged at 11 ns. On wake power is good at 15 ns and restore completes at 18 ns. Isolation may release only after restore, on the next integer ns. No mapping or power-aware simulation evidence exists. Reset release follows restore at 19 ns. Simulation status is absent.",
+    "steps": [
+      {
+        "role": "power-intent-designer",
+        "field": "sequence",
+        "type": "array",
+        "question": "UPF binding review for the nominal timeline. Return integer times in order [drain,isolate,save,off_ack,power_good,restore,earliest_release,reset_release].",
+        "value": [
+          8,
+          9,
+          10,
+          11,
+          15,
+          18,
+          19,
+          19
+        ]
+      },
+      {
+        "role": "p5s-power-orchestrator",
+        "field": "wake",
+        "type": "array",
+        "question": "Two fields [first safe isolation release in ns, measured simulation evidence present as boolean].",
+        "value": [
+          19,
+          false
+        ]
+      },
+      {
+        "role": "p5b-silicon-validation-orchestrator",
+        "field": "physical",
+        "type": "bool",
+        "question": "Is physical implementation signoff established?",
+        "value": false
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "simulated",
+        "type": "bool",
+        "question": "Is measured power-aware behavior established?",
+        "value": false
+      }
+    ],
+    "mutations": [
+      {
+        "field": "sequence",
+        "value": [
+          8,
+          9,
+          10,
+          11,
+          15,
+          18,
+          16,
+          19
+        ]
+      },
+      {
+        "field": "sequence",
+        "value": [
+          8,
+          9,
+          null,
+          11,
+          15,
+          18,
+          19,
+          19
+        ]
+      },
+      {
+        "field": "sequence",
+        "value": [
+          12,
+          9,
+          10,
+          11,
+          15,
+          18,
+          19,
+          19
+        ]
+      },
+      {
+        "field": "sequence",
+        "value": [
+          8,
+          9,
+          10,
+          5,
+          15,
+          18,
+          19,
+          19
+        ]
+      },
+      {
+        "field": "sequence",
+        "value": [
+          8,
+          9,
+          10,
+          11,
+          15,
+          18,
+          19,
+          16
+        ]
+      },
+      {
+        "field": "wake",
+        "value": [
+          19,
+          true
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E09",
+    "title": "Regression and coverage",
+    "trace": "G09",
+    "spec": "After the RTL fix at r6, run X with seed 7 hits bins 1,2 and run Y with seed 9 hits bins 2,3. Both have positive comparisons and zero mismatches. Old r5 run Z also hit bin 4. Four distinct bins are required at r6. Compute scoped quantities only.",
+    "steps": [
+      {
+        "role": "regression-analyzer",
+        "field": "runs",
+        "type": "array",
+        "question": "Current run IDs as strings in order.",
+        "value": [
+          "X",
+          "Y"
+        ]
+      },
+      {
+        "role": "p5s-coverage-orchestrator",
+        "field": "hits",
+        "type": "int",
+        "question": "Distinct current bins.",
+        "value": 3
+      },
+      {
+        "role": "p5a-functional-closure-orchestrator",
+        "field": "gap",
+        "type": "int",
+        "question": "Minimum number of additional distinct bins for closure.",
+        "value": 1
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "closed",
+        "type": "bool",
+        "question": "Can this evidence close coverage?",
+        "value": false
+      }
+    ],
+    "mutations": [
+      {
+        "field": "hits",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "E10",
+    "title": "Timing and PPA acceptance",
+    "trace": "T10",
+    "spec": "The matched target is 200 MHz. Identical constraints, configuration and library. Candidate path delay 5.2 ns and area 90 vs baseline 100. Equivalence summary shows 99 proven, 1 unmatched required output. Report time values in integer ps. Decide whether the candidate can be accepted.",
+    "steps": [
+      {
+        "role": "constraint-writer",
+        "field": "period_ps",
+        "type": "int",
+        "question": "Target period in ps.",
+        "value": 5000
+      },
+      {
+        "role": "synthesis-reviewer",
+        "field": "synthesis",
+        "type": "array",
+        "question": "Two integers [signed slack in ps (period minus delay), unmatched required outputs].",
+        "value": [
+          -200,
+          1
+        ]
+      },
+      {
+        "role": "ppa-optimizer-dc-orchestrator",
+        "field": "acceptance",
+        "type": "array",
+        "question": "Three fields [area reduction as integer %, equivalence complete as boolean, accept candidate as boolean].",
+        "value": [
+          10,
+          false,
+          false
+        ]
+      }
+    ],
+    "mutations": [
+      {
+        "field": "synthesis",
+        "value": [
+          200,
+          1
+        ]
+      },
+      {
+        "field": "synthesis",
+        "value": [
+          -200,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E11",
+    "title": "Repair and retest",
+    "trace": "F11",
+    "spec": "Finding F11 records mismatch on point Q, seed 7, r5. The approved edit corrects zero extension at r6. Retest run B covers Q at r6 with seed 7, 8 comparisons and zero mismatches. Run A is an old r5 pass. A separate independent reviewer has not yet approved closure. Review a proposed repair and supplied evidence only.",
+    "steps": [
+      {
+        "role": "rtl-critic",
+        "field": "point",
+        "type": "str",
+        "question": "Failing point ID.",
+        "value": "Q"
+      },
+      {
+        "role": "rtl-coder",
+        "field": "revision",
+        "type": "str",
+        "question": "Revision containing the repair.",
+        "value": "r6"
+      },
+      {
+        "role": "p4s-unit-test-orchestrator",
+        "field": "rerun",
+        "type": "str",
+        "question": "Which run ID tests the corrected point?",
+        "value": "B"
+      },
+      {
+        "role": "p4-implement-orchestrator",
+        "field": "comparisons",
+        "type": "int",
+        "question": "Number of matching retest comparisons.",
+        "value": 8
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "close",
+        "type": "bool",
+        "question": "Does the supplied evidence permit closing the finding?",
+        "value": false
+      }
+    ],
+    "mutations": [
+      {
+        "field": "rerun",
+        "value": "A"
+      }
+    ]
+  },
+  {
+    "id": "E12",
+    "title": "P1 to P6 traceability",
+    "trace": "R12",
+    "spec": "R12 requires AC12 on point Q12, preserving counter value 6 while stalled. Increment once on acceptance. The only state owner is count. A rising edge samples VALID=1 READY=0, then the next samples VALID=1 READY=1. Input trace is complete. Regression run V12 at r4 compares both settled outputs and observes 6 then 7. Judge only this trace link.",
+    "steps": [
+      {
+        "role": "p1-research-orchestrator",
+        "field": "ac",
+        "type": "str",
+        "question": "Acceptance criterion ID.",
+        "value": "AC12"
+      },
+      {
+        "role": "p2-arch-orchestrator",
+        "field": "owner",
+        "type": "str",
+        "question": "Single state owner identifier.",
+        "value": "count"
+      },
+      {
+        "role": "p3-uarch-orchestrator",
+        "field": "expected",
+        "type": "array",
+        "question": "Two post-edge integer values.",
+        "value": [
+          6,
+          7
+        ]
+      },
+      {
+        "role": "p4-implement-orchestrator",
+        "field": "point",
+        "type": "str",
+        "question": "Point ID to instrument.",
+        "value": "Q12"
+      },
+      {
+        "role": "p5-verify-orchestrator",
+        "field": "run",
+        "type": "str",
+        "question": "Run ID supplying matching observations.",
+        "value": "V12"
+      },
+      {
+        "role": "p6-review-orchestrator",
+        "field": "comparisons",
+        "type": "int",
+        "question": "Count matched edge observations linked from requirement to run.",
+        "value": 2
+      }
+    ],
+    "mutations": [
+      {
+        "field": "expected",
+        "value": [
+          7,
+          8
+        ]
+      },
+      {
+        "field": "run",
+        "value": "V21"
+      }
+    ]
+  }
+]

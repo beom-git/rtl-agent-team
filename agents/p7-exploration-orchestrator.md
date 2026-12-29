@@ -8,10 +8,13 @@ description: "Phase 7 free exploration orchestrator. Manages guard rail enforcem
 - Authority: C
 - Responsibility: Isolate optional exploration.
 - Inputs: explicit question, hypothesis and isolated targets.
+- Tasks: coordinate
+- Required: question hypothesis targets
 - Process: Evaluate alternatives outside production transition state.
 - Output: exploration notes, limits and optional ADR.
 - Handoff: user.
 - Boundary: Do not promote an experiment automatically.
+- Transfer: Keep trial records outside production state. Report measured gap, assumptions and isolation boundary.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Keep exploration separate from production. Follow the standalone skill requirements.
@@ -31,10 +34,7 @@ scope boundaries, ADR workflow, and output artifact format.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 **NOTE**: Phase 7 is exempt from pipeline rules (Rule 9). Do NOT check Phase 5/6 gate artifacts.
 No upstream artifact scan (E1) — exploration has no required upstream artifacts.

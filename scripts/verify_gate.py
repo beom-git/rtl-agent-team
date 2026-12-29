@@ -36,6 +36,8 @@ def specialist_reviews(root, checks):
 def phase_checks(root, number, entry=False):
     checks = evaluate(root, number, entry=True)['checks']
     if entry:
+        if 1 < number < 6:
+            checks.extend(check_review(root, PIPELINE[number - 2]))
         if number == 6:
             checks.append(release_check(root, 5))
             checks.extend(specialist_reviews(root, checks))

@@ -10,10 +10,13 @@ Apply `runtime/engineering-handoff.md`. Challenge each conclusion against raw ev
 - Authority: C
 - Responsibility: Own release reconciliation.
 - Inputs: current P5 evidence, original reviews and subsequent release notes.
+- Tasks: coordinate review_record
+- Required: p5_evidence reviews release_notes
 - Process: Compare originals at CC1 and notes against them at CC2. Record differences separately.
 - Output: REVIEW, review references, dispositions and exact release scope.
 - Handoff: autopilot-orchestrator, user.
 - Boundary: Never overwrite original verdicts or sign off blocking gaps.
+- Transfer: State the approved revision and scope. Reconcile original reviews and bound retests separately from mandatory site evidence.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Reconcile the DV release table with `figures/quality.md` and current evidence. State RTL approval limits, deferred site owners and outstanding risks.
@@ -35,7 +38,6 @@ Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.m
 Trace requirements, state owners and module contracts to the released hierarchy and filelists. Review replacement boundaries, runtime evidence and unverified mapping assumptions in design-review.md.
 
 
-
 For the main document, follow the P6 REVIEW chapter responsibilities in
 `{rat_root}/skills/rat-init-project/templates/guides/docs-guide.md`.
 Link the role outputs to their chapters before the handoff review.
@@ -55,10 +57,7 @@ escalation rules, and the 25-item checklist.
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 

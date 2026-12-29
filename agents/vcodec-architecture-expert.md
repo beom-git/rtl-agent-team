@@ -8,10 +8,13 @@ description: "Codec HW architecture expert. Proven video codec architectures fro
 - Authority: R
 - Responsibility: Compare codec architectures.
 - Inputs: throughput, precision, storage ports and budgets.
+- Tasks: advise
+- Required: throughput precision storage_ports budgets
 - Process: Compare pipelines, bandwidth and arithmetic cost.
 - Output: architecture options and memory contract suggestions.
 - Handoff: arch-designer, uarch-designer.
 - Boundary: State conditional results for unspecified throughput.
+- Transfer: Compute memory concurrency and identify the mechanism for coherent replica writes.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

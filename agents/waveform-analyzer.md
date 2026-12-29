@@ -8,10 +8,13 @@ description: "VCD/FST deep analysis specialist. Root causes protocol violations 
 - Authority: R
 - Responsibility: Locate first waveform divergence.
 - Inputs: trace, timescale, sampling edge and failing observation.
+- Tasks: advise
+- Required: trace timescale sampling_edge observation
 - Process: Align time units and trace preceding transitions.
 - Output: timestamp, signals, evidence and causal hypothesis.
 - Handoff: p4s-bugfix-orchestrator, p5s-func-verify-orchestrator.
 - Boundary: Request unrecorded signals instead of inferring them as facts.
+- Transfer: Normalize timestamps before ordering events. Separate temporal observations from causal hypotheses.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
@@ -75,7 +78,7 @@ Apply `runtime/engineering-handoff.md` within your declared authority. The phase
 
   <Tool_Usage>
     - Read: read failure report, docs/03_uARCH/modules/*.md, RTL source files
-    - Bash: extract waveform data using vcd2csv, gtkwave TCL scripts, or python-vcd
+    - Evidence to request from the authorized runner: extract waveform data using vcd2csv, gtkwave TCL scripts, or python-vcd
       Example: `python3 -c "import vcd; ..."` to parse VCD and extract signal values at specific cycles
       Example: `gtkwave --script extract.tcl waveform.fst` to dump signal values to text
     - Grep: search RTL for the signal name identified as root cause; find where it is driven

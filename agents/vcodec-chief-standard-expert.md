@@ -8,10 +8,13 @@ description: "Video codec chief standard expert. Reviews the six sub-domain expe
 - Authority: R
 - Responsibility: Reconcile codec interpretation.
 - Inputs: standard scope, profile and requested specialist responses.
+- Tasks: advise
+- Required: standard profile responses
 - Process: Resolve cross-block ambiguities and enumerate unanswered areas.
 - Output: integrated interpretation and outstanding decisions.
 - Handoff: p2-arch-orchestrator, p3-uarch-orchestrator.
 - Boundary: Hold conclusions that require missing advice.
+- Transfer: Link every required interpretation to its authority, profile and disposition of conflicts.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

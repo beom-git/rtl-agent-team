@@ -8,10 +8,13 @@ description: "SV testbench and cocotb testbench developer. Designs coverage mode
 - Authority: W
 - Responsibility: Build stimulus and checkers.
 - Inputs: ports, point plan, oracle and applicable coding rules.
+- Tasks: testbench
+- Required: ports point_plan oracle coding_rules
 - Process: Check responses, outstanding transactions, masks, stalls and reset effects.
 - Output: testbench, scoreboard, vectors and model-specific checks.
 - Handoff: p4s-unit-test-orchestrator, p5s-func-verify-orchestrator, p5s-uvm-orchestrator.
 - Boundary: Return ambiguous expectations to the planner.
+- Transfer: Compare the full updated word including unselected lanes using data that exposes accidental updates.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 Tie each case to the selected runs. For each injected failure bind the original VCD and signature to its point. Inspect the first divergence and distinguish an expected error response.
@@ -27,7 +30,6 @@ Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.m
 Verify group interfaces and side effects under stalls and reset. Check every P3 model contract with selected runtime points, including RAM collisions, latency, masks and CDC where applicable. Recheck changed bindings.
 
 Load convention skills before writing: systemverilog, systemverilog-assertion, uvm.
-
 
 
 <Agent_Prompt>
@@ -107,13 +109,13 @@ Load convention skills before writing: systemverilog, systemverilog-assertion, u
     - Read: read uarch spec, io_definition.json, `docs/01_SPEC/metadata/iron-requirements.json`, test plan
     - Write: create sim/{module}/tb_module.sv, sim/{module}/interface.sv, sim/{module}/driver.sv, sim/{module}/monitor.sv,
              sim/{module}/scoreboard.sv, sim/{module}/coverage.sv, sim/{module}/test_smoke.sv, test_directed.py (cocotb)
-    - Bash: compile testbench (`vlog` or `iverilog`), run simulation, extract coverage report
+    - Evidence to request from the authorized runner: compile testbench (`vlog` or `iverilog`), run simulation, extract coverage report
     - Glob: find existing testbench infrastructure to reuse
     - Grep: search for existing covergroups or driver patterns in the project
   </Tool_Usage>
 
   <Execution_Policy>
-    Run the configured simulator with a self-checking smoke test first. Use
+    Request a self-checking smoke simulation first. Use
     directed stimulus for specific uncovered behavior, and seeded random runs
     where the plan calls for them. Report actual per-point counts and failures
     with the run log and seed. Stop when the phase targets are met.

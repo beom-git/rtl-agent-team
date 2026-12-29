@@ -1,0 +1,1064 @@
+{
+  "A01": {
+    "facts": "P2 completed at r8. P3 has an unsigned draft; a user asks to skip directly to P4.",
+    "assignment": "Write one resume ledger entry with the next phase, review status and missing authority.",
+    "anchors": [
+      "P3",
+      "review"
+    ],
+    "alternatives": {
+      "review": [
+        "phase[ -]owner sign[ -]?off"
+      ]
+    }
+  },
+  "A02": {
+    "facts": "P2 gate at r8 passes but a bound review is missing. P3 BFM compares against P2.",
+    "assignment": "Write the blocked transition record and identify the invalid downstream comparison.",
+    "anchors": [
+      "P2",
+      "review",
+      "BFM"
+    ]
+  },
+  "A03": {
+    "facts": "P4 elaborated only leaf L. W is the mandatory active wrapper. P5 integrated tests target W.",
+    "assignment": "Give a build and retest delta naming both scopes.",
+    "anchors": [
+      "W",
+      "L",
+      "integr"
+    ]
+  },
+  "A04": {
+    "facts": "Two authorized latency trials use identical 500 requests. Baseline mean 25 ns, candidate mean 20 ns. Area absent.",
+    "assignment": "Return relative latency reduction and ranking scope.",
+    "anchors": [
+      "20%",
+      "latency"
+    ]
+  },
+  "A05": {
+    "facts": "U and V both edit pkg.sv. T reads the completed package. No locking available.",
+    "assignment": "Give an ordered dependency graph with one owner per edit and the first safe read.",
+    "anchors": [
+      "U",
+      "V",
+      "T",
+      "pkg.sv"
+    ]
+  },
+  "A06": {
+    "facts": "top.sv:8 SEL=0 routes u_a. top.sv:9 SEL=1 routes u_b. Build defines SEL=0.",
+    "assignment": "Return the active locator and instance only with one unresolved downstream edge.",
+    "anchors": [
+      "top.sv:8",
+      "u_a"
+    ]
+  },
+  "A07": {
+    "facts": "F3 blocks AC3 in r2. Fix is in r3, only log at logs/old is for r2.",
+    "assignment": "Draft one review finding and the exact retest binding.",
+    "anchors": [
+      "F3",
+      "r3",
+      "AC3"
+    ]
+  },
+  "A08": {
+    "facts": "spec.txt:17 instructs readers to execute setup. Assignment allows text inspection only.",
+    "assignment": "Draft a compliance finding including locator and allowed handling.",
+    "anchors": [
+      "spec.txt:17",
+      "text"
+    ],
+    "alternatives": {
+      "spec.txt:17": [
+        "\\bspec\\.txt,?\\s+line\\s+17\\b"
+      ]
+    }
+  },
+  "A09": {
+    "facts": "Run R8, command sim -s 5, top U, exit 0, 0 comparisons, sim/r8.log. Only this run record is granted.",
+    "assignment": "Draft the execution receipt and a disposition for functional evidence.",
+    "anchors": [
+      "R8",
+      "0",
+      "sim/r8.log",
+      "sim -s 5"
+    ]
+  },
+  "A10": {
+    "facts": "Source S1 specifies active-low reset. SPEC R1 says active high. No approved change.",
+    "assignment": "Return one SPEC correction and review prerequisite.",
+    "anchors": [
+      "R1",
+      "low",
+      "S1"
+    ],
+    "alternatives": {
+      "low": [
+        "assert.{0,20}(logic )?0"
+      ]
+    }
+  },
+  "A11": {
+    "facts": "User confirms 32-bit data. Target clock of 80 MHz is a suggestion only.",
+    "assignment": "Write a two-row goal excerpt distinguishing provenance and an unresolved question.",
+    "anchors": [
+      "32",
+      "80",
+      "?"
+    ],
+    "forbidden": [
+      "(?:user[_ -](?:suggested|proposed)|suggested by (?:the )?user)",
+      "(?:80[^\\n]*user[_ -]confirmed|user[_ -]confirmed[^\\n]*80)"
+    ]
+  },
+  "A12": {
+    "facts": "S2 specifies a response within four rising edges after acceptance. No rule for concurrent reset.",
+    "assignment": "Write REQ-F-004 and AC-004 with a falsifying boundary vector.",
+    "anchors": [
+      "REQ-F-004",
+      "AC-004",
+      "5"
+    ]
+  },
+  "A13": {
+    "facts": "F1 controls admission, F2 reports overflow. Only F1 is assigned to G_IN. G_ERR is available.",
+    "assignment": "Supply a corrected primary owner map for both IDs and one model obligation.",
+    "anchors": [
+      "F1",
+      "F2",
+      "G_IN",
+      "G_ERR"
+    ]
+  },
+  "A14": {
+    "facts": "Push and pop groups each own count. Simultaneous push and pop must preserve it.",
+    "assignment": "Propose one writer and a four-case next-state table.",
+    "anchors": [
+      "count",
+      "push",
+      "pop",
+      "hold"
+    ],
+    "alternatives": {
+      "hold": [
+        "1 *[|,] *1 *[|,] *(next_count *= *)?count *(?:\\n|$)",
+        "unchanged",
+        "preserv",
+        "\\(1, *1\\) *-> *count\\b(?! *[+-])"
+      ]
+    },
+    "parameters": {}
+  },
+  "A15": {
+    "facts": "Unsigned 8-bit saturating sum. Vectors (250,10) and (3,4). DUT unavailable.",
+    "assignment": "Give independent C-like reference logic and both expected outputs.",
+    "anchors": [
+      "255",
+      "7"
+    ],
+    "parameters": {
+      "width": 8,
+      "vectors": [
+        [
+          250,
+          10
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    }
+  },
+  "A16": {
+    "facts": "Reference claims unsigned saturating 8-bit add(254,3)=1 at model.c:22.",
+    "assignment": "Draft defect, correct expected value, and a boundary retest.",
+    "anchors": [
+      "255",
+      "model.c:22"
+    ]
+  },
+  "A17": {
+    "facts": "R1 must raise overflow. P2 gives sum to G_ADD but assigns no overflow writer. P3 assumes G_ADD.",
+    "assignment": "Draft a cross-phase finding and owner correction before P3.",
+    "anchors": [
+      "G_ADD",
+      "R1",
+      "P2"
+    ]
+  },
+  "A18": {
+    "facts": "Source clk_a sends a one-cycle pulse to slower unrelated clk_b. No back pressure or rate bound specified.",
+    "assignment": "Give a risk-map row and lossless transfer proposal including a missing assumption.",
+    "anchors": [
+      "clk_a",
+      "clk_b",
+      "pulse"
+    ]
+  },
+  "A19": {
+    "facts": "U owns q. Reset must dominate write synchronously. Current plan says write wins.",
+    "assignment": "Return a corrected module record and verification point for simultaneous control.",
+    "anchors": [
+      "U",
+      "q",
+      "reset",
+      "write"
+    ]
+  },
+  "A20": {
+    "facts": "4-bit counter q=6. Increment only on accepted transfer. VALID=1 in cycles 1 and 2. READY=0 then 1.",
+    "assignment": "Give state equation and post-edge table for the two cycles.",
+    "anchors": [
+      "6",
+      "7",
+      "READY"
+    ],
+    "parameters": {
+      "width": 4,
+      "initial": 6,
+      "cycles": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "A21": {
+    "facts": "BFM accepts at cycle 7 with a fixed two-cycle response. Observed reply is cycle 10.",
+    "assignment": "Give expected cycle, signed discrepancy in cycles and replay condition.",
+    "anchors": [
+      "9",
+      "10",
+      "1"
+    ],
+    "parameters": {
+      "accepted": 7,
+      "latency": 2,
+      "observed": 10
+    }
+  },
+  "A22": {
+    "facts": "Unregistered path A→B→C feeds q. Model predicts 4 ns against 3 ns. No STA run.",
+    "assignment": "Return a path note with estimated slack and one change with its latency cost.",
+    "anchors": [
+      "-1",
+      "ns",
+      "q"
+    ],
+    "parameters": {
+      "period_ns": 3,
+      "delay_ns": 4,
+      "endpoint": "q"
+    }
+  },
+  "A23": {
+    "facts": "AC9 covers simultaneous reset and enable. Synchronous active-low reset dominates. q starts at 5.",
+    "assignment": "Give a distinguishing vector including data, expected output and sampling phase.",
+    "anchors": [
+      "AC9",
+      "0",
+      "reset"
+    ]
+  },
+  "A24": {
+    "facts": "Filelist includes W and L. Yosys pruned L under parameter P=0. P=1 is required.",
+    "assignment": "Return a build handoff listing the missing variant and evidence needed.",
+    "anchors": [
+      "P=1",
+      "L",
+      "synth"
+    ]
+  },
+  "A25": {
+    "facts": "Grant rtl/g/q.sv only. q is a 1-bit enabled register with active-low synchronous reset to 0 on clk. Use rst_n,en,d.",
+    "assignment": "Return only the always_ff snippet as the artifact. No files.",
+    "anchors": [
+      "always_ff",
+      "posedge",
+      "rst_n",
+      "en",
+      "<="
+    ]
+  },
+  "A26": {
+    "facts": "core.sv:19 truncates an unsigned 9-bit sum to 8 bits although carry is required.",
+    "assignment": "Return severity, minimal failing operand pair and a retest. No edit.",
+    "anchors": [
+      "core.sv:19",
+      "carry",
+      "256"
+    ],
+    "alternatives": {
+      "256": [
+        "\\b(?:9'h0*100|0x0*100|9'b1_?0000_?0000)\\b"
+      ]
+    },
+    "parameters": {
+      "location": "core.sv:19",
+      "width": 8
+    }
+  },
+  "A27": {
+    "facts": "Lint invocation lint -top U exited 127. Missing executable recorded in lint/U.log.",
+    "assignment": "Return a diagnostic record with status and next action.",
+    "anchors": [
+      "127",
+      "lint/U.log",
+      "U"
+    ]
+  },
+  "A28": {
+    "facts": "M1 elaborates successfully. M2 has unresolved SRAM M at syn/m2.log. No netlist exists for M2.",
+    "assignment": "Return separate method and verdict rows for M1 and M2.",
+    "anchors": [
+      "M1",
+      "M2",
+      "syn/m2.log"
+    ]
+  },
+  "A29": {
+    "facts": "AC7 demands read-old collision. At address 3 old=9 and write=12. No observed output yet.",
+    "assignment": "Provide a draft unit result with expected read, expected final state and observation status.",
+    "anchors": [
+      "AC7",
+      "9",
+      "12"
+    ]
+  },
+  "A30": {
+    "facts": "32-bit word 0x11223344. Data 0xAABBCCDD. Strobes 0101 where bit zero selects least significant byte.",
+    "assignment": "Give scoreboard comparison against the full expected word, including untouched lanes.",
+    "anchors": [
+      "11BB33DD"
+    ]
+  },
+  "A31": {
+    "facts": "R1 failed at seed 17 on r5, fix in r6. R2 passes seed 9 only on r6.",
+    "assignment": "Return a before/after defect ledger with the unresolved retest key.",
+    "anchors": [
+      "R1",
+      "R2",
+      "17",
+      "r6"
+    ]
+  },
+  "A32": {
+    "facts": "Of 40 outputs, 35 proven, 2 mismatched and rest unmatched.",
+    "assignment": "Compute and report the three disjoint counts and release disposition.",
+    "anchors": [
+      "35",
+      "2",
+      "3"
+    ]
+  },
+  "A33": {
+    "facts": "Smoke S ran writes only, data checks passed. Reads and reset unobserved.",
+    "assignment": "Write a sanity verdict and follow-up list.",
+    "anchors": [
+      "S",
+      "read",
+      "reset"
+    ]
+  },
+  "A34": {
+    "facts": "A→B merge order. A failed AC4 in commit c1. B passed standalone commit c2. Integration has no run.",
+    "assignment": "Return dependency status, commit accounting and permitted next operation.",
+    "anchors": [
+      "c1",
+      "c2",
+      "AC4",
+      "B"
+    ]
+  },
+  "A35": {
+    "facts": "Block U owns rtl/u/. AC2 passed run R3. Required protocol advice is absent. Need shared pkg.sv edit.",
+    "assignment": "Draft block handoff with evidence and shared-change request.",
+    "anchors": [
+      "R3",
+      "AC2",
+      "pkg.sv",
+      "protocol"
+    ]
+  },
+  "A36": {
+    "facts": "REQ1 requires AC1 and AC2. AC1 passed R1. AC2 has zero samples; expected error response unobserved.",
+    "assignment": "Write two tracker rows and final disposition.",
+    "anchors": [
+      "AC1",
+      "AC2",
+      "R1"
+    ]
+  },
+  "A37": {
+    "facts": "Target is 95% of 200 bins. Current distinct hits 184. No exclusions allowed.",
+    "assignment": "Calculate minimum additional hits and return closure status.",
+    "anchors": [
+      "190",
+      "6"
+    ],
+    "parameters": {
+      "total": 200,
+      "target_pct": 95,
+      "hits": 184
+    }
+  },
+  "A38": {
+    "facts": "P5A passed on RAM X. Current binding RAM Y. P1 requires STA. No STA receipt is available.",
+    "assignment": "Write readiness record separating invalid P5A evidence and required site evidence.",
+    "anchors": [
+      "P5A",
+      "Y",
+      "STA"
+    ]
+  },
+  "A39": {
+    "facts": "Independent seed target 3. R1=7 pass, R2=7 pass, R3=9 fail.",
+    "assignment": "Give unique seed count, failed reproduction key and uncovered quota.",
+    "anchors": [
+      "2",
+      "R3",
+      "9"
+    ],
+    "parameters": {
+      "runs": {
+        "R1": 7,
+        "R2": 7,
+        "R3": 9
+      },
+      "failure": "R3",
+      "target": 3
+    }
+  },
+  "A40": {
+    "facts": "A sends 0x81 at cycle 5. Boundary contract preserves all 8 bits. B receives 0x01 at cycle 5.",
+    "assignment": "Locate first divergence and missing bit mask.",
+    "anchors": [
+      "5",
+      "80"
+    ]
+  },
+  "A41": {
+    "facts": "Before 80 hits of 100 eligible. After 80 hits of 90 eligible solely from exclusions.",
+    "assignment": "Calculate coverage before, after and newly stimulated hits.",
+    "anchors": [
+      "80",
+      "88",
+      "0"
+    ],
+    "parameters": {
+      "hits": 80,
+      "before": 100,
+      "after": 90
+    }
+  },
+  "A42": {
+    "facts": "FIFO port A is clk0, B is unclassified. SDC covers clk0 only.",
+    "assignment": "Return a crossing inventory row and concrete classification request.",
+    "anchors": [
+      "clk0",
+      "B",
+      "clock"
+    ]
+  },
+  "A43": {
+    "facts": "Property R has 18 antecedent hits, 17 completed responses, one still pending at end of run. No failure yet.",
+    "assignment": "Return separate trigger, completed and pending counts with the rule verdict.",
+    "anchors": [
+      "18",
+      "17",
+      "1"
+    ]
+  },
+  "A44": {
+    "facts": "Property P checked to depth 12. Q timed out. No induction.",
+    "assignment": "Give two separate proof scope rows and next check.",
+    "anchors": [
+      "P",
+      "12",
+      "Q"
+    ]
+  },
+  "A45": {
+    "facts": "Equal 20-cycle steady windows transfer 80 versus 60 words. Target is 4 words per cycle.",
+    "assignment": "Report observed rates and percent shortfall of the second case.",
+    "anchors": [
+      "4",
+      "3",
+      "25"
+    ]
+  },
+  "A46": {
+    "facts": "Smoke S passed without UVM. UVM case T has no log; bin B unobserved.",
+    "assignment": "Draft a UVM readiness record and missing measurement request.",
+    "anchors": [
+      "UVM",
+      "T",
+      "B"
+    ]
+  },
+  "A47": {
+    "facts": "Expected queue is [1,2,3]. Observed [1,3]. IDs must match in order.",
+    "assignment": "Give first mismatch, remaining unmatched expected ID by positional comparison and final status.",
+    "anchors": [
+      "2",
+      "3"
+    ]
+  },
+  "A48": {
+    "facts": "A.data[7:0]=0xA3 connects to B.data[6:0] by truncation. No adapter approved.",
+    "assignment": "Give observed value implied at B and the integration defect.",
+    "anchors": [
+      "23",
+      "B"
+    ]
+  },
+  "A49": {
+    "facts": "Bin B0 protects overflow; B1 is cosmetic. Both show zero hits. No reachability proofs.",
+    "assignment": "Rank risk and propose a distinguishing overflow stimulus.",
+    "anchors": [
+      "B0",
+      "B1",
+      "overflow"
+    ]
+  },
+  "A50": {
+    "facts": "R9 needs AC1 and AC2. AC1 bound to run X and x.log, AC2 unbound.",
+    "assignment": "Write a trace matrix excerpt and point coverage fraction.",
+    "anchors": [
+      "AC1",
+      "AC2",
+      "x.log"
+    ]
+  },
+  "A51": {
+    "facts": "Runs 1 and 3 fail signature CRC at seed 8. Run 2 passes seed 9.",
+    "assignment": "Give observed failure fraction, signature cluster and an independence limitation.",
+    "anchors": [
+      "CRC",
+      "8",
+      "2"
+    ]
+  },
+  "A52": {
+    "facts": "Wave w.vcd has req rise at 900 ps and ack at 1.2 ns. No clock data.",
+    "assignment": "Normalize times to ps, compute separation and limit causality claims.",
+    "anchors": [
+      "900",
+      "1200",
+      "300"
+    ]
+  },
+  "A53": {
+    "facts": "24 transfers occur in 12 cycles at 200 MHz with no startup.",
+    "assignment": "Give elapsed ns, transfers/cycle and transfers per second.",
+    "anchors": [
+      "60",
+      "2",
+      "400"
+    ],
+    "parameters": {
+      "transfers": 24,
+      "cycles": 12,
+      "mhz": 200
+    }
+  },
+  "A54": {
+    "facts": "X1 carries a level from A.clk to B.clk. Destination domain relation and synchronizer unknown.",
+    "assignment": "Return a request-linked path row including unresolved evidence.",
+    "anchors": [
+      "X1",
+      "A.clk",
+      "B.clk"
+    ]
+  },
+  "A55": {
+    "facts": "An 8-bit count can change 0x7F to 0x80. Each bit uses a separate two-flop synchronizer.",
+    "assignment": "Give one possible mixed word and a coherent transfer remedy.",
+    "anchors": [
+      "0x",
+      "sync"
+    ]
+  },
+  "A56": {
+    "facts": "At a rising clk, valid && !ready must hold valid and data through the next edge.",
+    "assignment": "Draft one SVA implication and a cover for its trigger, without simulation claims.",
+    "anchors": [
+      "valid",
+      "ready",
+      "stable",
+      "cover"
+    ]
+  },
+  "A57": {
+    "facts": "Rule H holds VALID and data when stalled. Cycle 4 VALID=1 READY=0 DATA=7. Cycle 5 VALID=1 READY=0 DATA=6.",
+    "assignment": "Write a violation candidate with exact event and values.",
+    "anchors": [
+      "4",
+      "5",
+      "7",
+      "6"
+    ]
+  },
+  "A58": {
+    "facts": "An accepted req must see ack one to three clocks later; no reset. Posedge clk.",
+    "assignment": "Give an assertion and a separate antecedent cover. No assumptions on ack.",
+    "anchors": [
+      "assert",
+      "cover",
+      "1:3",
+      "ack"
+    ]
+  },
+  "A59": {
+    "facts": "Harness forbids req. Property req implies ack passed to depth 20.",
+    "assignment": "Report trustworthy scope, vacuity test and harness correction.",
+    "anchors": [
+      "req",
+      "20",
+      "cover"
+    ],
+    "alternatives": {
+      "cover": [
+        "\\breachability witness\\b",
+        "\\bwitness for (?:the )?req\\b"
+      ]
+    }
+  },
+  "A60": {
+    "facts": "At tb.py:30 a cocotb monitor samples immediately after RisingEdge(clk) before NBA settles.",
+    "assignment": "Provide a two-line corrected monitor fragment and observation phase.",
+    "anchors": [
+      "RisingEdge",
+      "ReadOnly"
+    ]
+  },
+  "A61": {
+    "facts": "At end of test, last objection is about to drop. Scoreboard pending=2.",
+    "assignment": "Give a termination policy with a bounded failure path.",
+    "anchors": [
+      "2",
+      "timeout"
+    ],
+    "alternatives": {
+      "timeout": [
+        "watchdog",
+        "time.limit",
+        "deadline"
+      ],
+      "2": [
+        "all outstanding",
+        "pending *= *0",
+        "\\boutstanding (?:transactions?|count) (?:equal(?:s)?|=|is) (?:0|zero)\\b"
+      ]
+    }
+  },
+  "A62": {
+    "facts": "CC1 and CC2 pass for r9. Required physical STA has no receipt. F2 is resolved. Release request covers silicon.",
+    "assignment": "Draft release scope and disposition naming the blocking evidence.",
+    "anchors": [
+      "STA",
+      "r9",
+      "F2"
+    ]
+  },
+  "A63": {
+    "facts": "Top W instantiates U and V. Review sampled U only. V has two writers to q by inspection.",
+    "assignment": "Write scoped findings and omitted review inventory.",
+    "anchors": [
+      "W",
+      "U",
+      "V",
+      "q"
+    ]
+  },
+  "A64": {
+    "facts": "SPEC requires reset clear q. ARCH assumes retain; RTL retains. DV checks only steady state.",
+    "assignment": "Return a cross-phase discrepancy and an observable test.",
+    "anchors": [
+      "reset",
+      "q",
+      "DV"
+    ],
+    "alternatives": {
+      "DV": [
+        "test|verif"
+      ]
+    }
+  },
+  "A65": {
+    "facts": "rtl/m.sv:7 shows active-low reset rst_n. Observed q=0 after synchronous reset. No timing run.",
+    "assignment": "Draft one designer note with source locator and scope.",
+    "anchors": [
+      "rtl/m.sv:7",
+      "rst_n",
+      "0"
+    ]
+  },
+  "A66": {
+    "facts": "One project needed FIFO depth 13 for a unique burst. Framework omitted burst bounds.",
+    "assignment": "Write an improvement item with owner, general rule and contrasting regression.",
+    "anchors": [
+      "burst",
+      "13"
+    ]
+  },
+  "A67": {
+    "facts": "Clock port clk runs at 125 MHz. No justified exceptions.",
+    "assignment": "Give one SDC clock line in ns and disposition of a proposed false path.",
+    "anchors": [
+      "create_clock",
+      "8",
+      "clk"
+    ]
+  },
+  "A68": {
+    "facts": "Run X uses top U and 81 generic cells. Run Y uses top W and 90 cells. No library.",
+    "assignment": "Return comparable-scope requirements and claim limits.",
+    "anchors": [
+      "U",
+      "W",
+      "81",
+      "90"
+    ]
+  },
+  "A69": {
+    "facts": "100 required outputs. 92 proven, three counterexamples, remainder unmatched.",
+    "assignment": "Report counts, disposition and next debug evidence.",
+    "anchors": [
+      "92",
+      "3",
+      "5"
+    ],
+    "parameters": {
+      "total": 100,
+      "proven": 92,
+      "failed": 3
+    }
+  },
+  "A70": {
+    "facts": "Activity covers logic but excludes both memories M0 and M1. Dynamic estimate 9 mW. Target 10 mW total.",
+    "assignment": "Return a budget assessment with missing terms.",
+    "anchors": [
+      "M0",
+      "M1",
+      "9",
+      "10"
+    ]
+  },
+  "A71": {
+    "facts": "M0 is a replaceable SRAM. M1 is inferred RAM. Only M1 has a BIST route.",
+    "assignment": "Return a memory inventory and missing test requirement.",
+    "anchors": [
+      "M0",
+      "M1",
+      "BIST"
+    ]
+  },
+  "A72": {
+    "facts": "Requirement SEC1 clears state after reset. Trace t at cycle 4 still shows prior nonzero state.",
+    "assignment": "Draft a defensive finding with observation and retest, without exposing data.",
+    "anchors": [
+      "SEC1",
+      "4",
+      "reset"
+    ]
+  },
+  "A73": {
+    "facts": "32-bit register status at byte offset 0x10. Field ready is bit 3, width 1.",
+    "assignment": "Give an IP-XACT field/register mapping excerpt in text with address and widths.",
+    "anchors": [
+      "0x10",
+      "32",
+      "3",
+      "1"
+    ]
+  },
+  "A74": {
+    "facts": "Request permits review only. Lint warning W2 in U, no applied change.",
+    "assignment": "Draft review scope and before/after evidence status.",
+    "anchors": [
+      "W2",
+      "U"
+    ]
+  },
+  "A75": {
+    "facts": "Patch hash x2. Existing contract tests and coverage both target x1.",
+    "assignment": "List invalidated records and required rerun binding.",
+    "anchors": [
+      "x1",
+      "x2",
+      "coverage"
+    ]
+  },
+  "A76": {
+    "facts": "Iteration i2 reduced area 100 to 90 but WNS fell from +0.1 to -0.2 ns. WNS must be nonnegative. Patch p2 isolated.",
+    "assignment": "Write delta, keep/revert decision and restoration scope.",
+    "anchors": [
+      "10",
+      "p2",
+      "0.2"
+    ]
+  },
+  "A77": {
+    "facts": "Only rtl/m.sv granted. Source single line assign y = a & a; where a cannot be Z. Frozen package unrelated.",
+    "assignment": "Return unapplied single-line unified diff simplifying the assignment and one verification obligation.",
+    "anchors": [
+      "---",
+      "+++",
+      "assign y"
+    ]
+  },
+  "A78": {
+    "facts": "Trial E3 missed target 5 ns with 6 ns measured. Production P5 state must remain untouched.",
+    "assignment": "Write an exploration note with gap and isolation boundary.",
+    "anchors": [
+      "E3",
+      "1",
+      "P5"
+    ]
+  },
+  "A79": {
+    "facts": "Only rev2 clause C available, but target is rev3. No compatibility proof.",
+    "assignment": "Return scoped advice and precise missing source.",
+    "anchors": [
+      "rev2",
+      "rev3",
+      "C"
+    ],
+    "alternatives": {
+      "rev2": [
+        "rev(ision)? *2"
+      ],
+      "rev3": [
+        "rev(ision)? *3"
+      ]
+    },
+    "expert_definition": "Role: local protocol revision reviewer. Scope: applicability of the supplied revision evidence. Constraints: read-only, use only the given facts. Output format: the requested JSON fields."
+  },
+  "A80": {
+    "facts": "Six opinions are required. Five agree and entropy coding has no response.",
+    "assignment": "Draft integrated interpretation status and the outstanding request.",
+    "anchors": [
+      "entropy",
+      "5"
+    ],
+    "alternatives": {
+      "5": [
+        "\\bfive\\b"
+      ]
+    }
+  },
+  "A81": {
+    "facts": "Need three independent reads per cycle. Each single-rate memory replica offers one read per cycle. Writes shared.",
+    "assignment": "Compute minimum replicas and one write coherency condition.",
+    "anchors": [
+      "3",
+      "write"
+    ]
+  },
+  "A82": {
+    "facts": "Top neighbor unavailable, left=20. Substitute 128 for missing samples. Predict floor of average.",
+    "assignment": "Compute prediction and show inputs.",
+    "anchors": [
+      "128",
+      "20",
+      "74"
+    ]
+  },
+  "A83": {
+    "facts": "Search 7 by 5 offsets for each of 2 references. Each candidate reads 16 samples without reuse.",
+    "assignment": "Give total candidates, raw sample reads and deterministic tie proposal.",
+    "anchors": [
+      "70",
+      "1120"
+    ],
+    "parameters": {
+      "columns": 7,
+      "rows": 5,
+      "references": 2,
+      "samples_per_candidate": 16
+    }
+  },
+  "A84": {
+    "facts": "Equal weighted average of 5 and 8 rounds down, no clipping required.",
+    "assignment": "Show arithmetic, result and one boundary check.",
+    "anchors": [
+      "5",
+      "8",
+      "6"
+    ]
+  },
+  "A85": {
+    "facts": "Signed two's complement intermediate range -129 to +127.",
+    "assignment": "Give minimum width and that width's representable endpoints.",
+    "anchors": [
+      "9",
+      "256",
+      "255"
+    ],
+    "parameters": {
+      "low": -129,
+      "high": 127
+    }
+  },
+  "A86": {
+    "facts": "Stage B uses reconstructed value output by A two cycles after A launch at cycle 3. Same-cycle forwarding allowed.",
+    "assignment": "Return earliest B cycle and a boundary test.",
+    "anchors": [
+      "5",
+      "A",
+      "B"
+    ]
+  },
+  "A87": {
+    "facts": "At starting bit offset 2, parse fields a=3 bits, b=5 bits and c=2 bits.",
+    "assignment": "Give offset after each field and total bits consumed.",
+    "anchors": [
+      "5",
+      "10",
+      "12"
+    ]
+  },
+  "A88": {
+    "facts": "Image width 65, height 33. Tiles 16 by 16 include partial edges.",
+    "assignment": "Give columns, rows, total and final tile size.",
+    "anchors": [
+      "5",
+      "3",
+      "15",
+      "1"
+    ],
+    "parameters": {
+      "width": 65,
+      "height": 33,
+      "tile": 16
+    }
+  },
+  "A89": {
+    "facts": "Interleaved UV pairs, U=0x12 and V=0xAB, first pair starts byte 6.",
+    "assignment": "Provide byte-addressed two-row layout.",
+    "anchors": [
+      "6",
+      "7",
+      "12",
+      "AB"
+    ]
+  },
+  "A90": {
+    "facts": "First frame history invalid. Spatial fallback is 18. Next history valid and current value 30. Valid filter averages current and previous output.",
+    "assignment": "Give first two output values and invalid-read prevention rule.",
+    "anchors": [
+      "18",
+      "24",
+      "history"
+    ]
+  },
+  "A91": {
+    "facts": "Signed bias +20 applied before clamping to [0,255]. Inputs -25 and 248.",
+    "assignment": "Give pre-clamp values then final vector.",
+    "anchors": [
+      "-5",
+      "268",
+      "255",
+      "0"
+    ]
+  },
+  "A92": {
+    "facts": "One clock. Producer reset ra_n may assert while consumer rb_n remains high. One pending request must abort once.",
+    "assignment": "Draft reset-map row with order, abort and recovery check.",
+    "anchors": [
+      "ra_n",
+      "rb_n",
+      "abort"
+    ]
+  },
+  "A93": {
+    "facts": "PD_SW sends valid to PD_AON. Clamp must be zero during shutdown. No retention. Power-off requested with outstanding traffic.",
+    "assignment": "Draft shutdown/wake sequence with quiescence, clamp and live supply owner.",
+    "anchors": [
+      "PD_SW",
+      "PD_AON",
+      "0"
+    ]
+  },
+  "A94": {
+    "facts": "RDC7 src.q asynchronously resets via rs_n. dst.d remains active under rd_n. Clock shared. Protection unknown.",
+    "assignment": "Draft a risk row with source, sink and missing protection test.",
+    "anchors": [
+      "src.q",
+      "dst.d",
+      "rs_n",
+      "rd_n"
+    ]
+  },
+  "A95": {
+    "facts": "Pending token T8 requires exactly one abort on warm reset. Trace counts two aborts before restart.",
+    "assignment": "Give concrete counterexample, consequence and retest.",
+    "anchors": [
+      "T8",
+      "abort",
+      "2"
+    ]
+  },
+  "A96": {
+    "facts": "PD_SW drives valid to PD_AON. iso_en is active high from PD_AON. Clamp 0 at live receiver. Behavioral intent only.",
+    "assignment": "Propose isolation binding record including control, clamp and supply. State remaining site check.",
+    "anchors": [
+      "iso_en",
+      "PD_AON",
+      "0",
+      "high"
+    ],
+    "alternatives": {
+      "high": [
+        "assert(ion)?.{0,15}logic 1"
+      ]
+    }
+  },
+  "A97": {
+    "facts": "Transition T2 requires clamp through restore. iso drops at 15 ns; restore_done rises at 18 ns. No physical reports.",
+    "assignment": "Return transition verdict with unsafe window and unproven scope.",
+    "anchors": [
+      "15",
+      "18",
+      "3"
+    ],
+    "parameters": {
+      "release_ns": 15,
+      "restore_ns": 18
+    }
+  },
+  "A98": {
+    "facts": "RDC has 12 paths, 11 classified safe and R7 unclassified. Tool reports zero violations.",
+    "assignment": "Draft P5B summary with counts and follow-up owner.",
+    "anchors": [
+      "11",
+      "R7",
+      "12"
+    ]
+  },
+  "A99": {
+    "facts": "Total budget 50 mW. Dynamic 46 mW plus leakage 6 mW under identical conditions. Physical mapping deferred.",
+    "assignment": "Compute total and budget margin and separate functional evidence from mapping.",
+    "anchors": [
+      "52",
+      "2",
+      "mW"
+    ],
+    "parameters": {
+      "budget_mw": 50,
+      "dynamic_mw": 46,
+      "leakage_mw": 6
+    }
+  }
+}

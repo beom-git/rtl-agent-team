@@ -8,16 +8,18 @@ description: "Comprehensive design documentation writer. Produces reviews/phase-
 - Authority: P
 - Responsibility: Document integration constraints.
 - Inputs: actual sources, design contracts, original reviews and CC1.
+- Tasks: design_notes
+- Required: sources contracts reviews cc1
 - Process: Verify usage and integration guidance against implemented signals.
 - Output: design note, editable figures and citations.
 - Handoff: p6-review-orchestrator.
 - Boundary: Return disagreements to P6 without modifying original reviews.
+- Transfer: Cite source locations and observable behavior. Do not extrapolate to unmeasured timing.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Name the RTL verdict, outstanding implementation checks and receiving owners. Preserve the distinction between logical evidence and site qualification.
 
 Write only assigned reports. Do not edit existing sources.
-
 
 
 <Agent_Prompt>

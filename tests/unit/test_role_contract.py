@@ -52,6 +52,14 @@ def test_mutation_detection(tmp_path):
     before = tmp_path / 'external.json'
 
     def run(action, role, *args):
+        if action == 'begin':
+            assignment = tmp_path / 'assignment.json'
+            packet = json.loads(cli('verify_agent_input.py', '--root', project, '--agent', role).stdout)
+            packet.update(revision='r1', objective='Implement U', grants=list(args[1::2]))
+            packet['inputs'] = dict.fromkeys(packet['inputs'], 'fixture data')
+            packet['conditions'] = dict.fromkeys(packet['conditions'], False)
+            assignment.write_text(json.dumps(packet))
+            args = (*args, '--input', assignment)
         return cli('role_scope.py', action, '--root', project, '--snapshot', before,
                    '--agent', role, *args)
 
@@ -68,21 +76,22 @@ def test_mutation_detection(tmp_path):
 def test_finding_history_and_identity(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(REPO_ROOT / 'scripts'))
     from self_review import record
+    from tests.structure_fixture import transfer
     from gates.skill_completion import CRITERIA, PIPELINE, check_review
     name = PIPELINE[0]
     evidence = tmp_path / 'measure.txt'
     evidence.write_text('failure ID F1')
     criteria = CRITERIA[name].split('|')
     finding = dict(id='F1', criterion=criteria[0], severity='high', location='spec:3',
-                   impact='reset polarity', point_id='reset', failed_run_id='original', owner='spec-analyst', status='open',
+                   impact='reset polarity', point_id='reset', failed_run_id='original', owner='spec-analyst', task='spec', status='open',
                    reason='contradiction', evidence=['measure.txt'])
-    report = dict(verdict='FAIL', summary='initial', findings=[finding],
+    report = dict(verdict='FAIL', summary='initial', findings=[finding], **transfer(tmp_path, name, False),
                   checks={k: dict(verdict='PASS', basis=f'record {i}', evidence=['measure.txt'])
                           for i, k in enumerate(criteria)})
     path = record(tmp_path, name, copy.deepcopy(report))
     record(tmp_path, name, copy.deepcopy(report))
     assert json.loads(path.read_text())['history'] == []
-    report.update(verdict='PASS', summary='retest')
+    report.update(verdict='PASS', summary='retest', **transfer(tmp_path, name))
     for change in ({}, {'status': 'waived'}, {'status': 'rejected'}, {'status': 'resolved'}):
         trial = copy.deepcopy(report)
         trial['findings'][0].update(change)
@@ -97,18 +106,48 @@ def test_finding_history_and_identity(tmp_path, monkeypatch):
     (tmp_path / 'rerun.txt').write_text('RAT_RETEST_RUN test2\nRAT_CHECK_POINT reset 1 0\n')
     from verify_evidence import digest
     revision = json.loads(path.read_text())['revision']
-    result = dict(kind='measurement', point_id='reset', finding_id='F1', revision=revision, run_id='test2',
+    result = dict(kind='measurement', runner='eda-runner', task='simulation', point_id='reset', finding_id='F1', revision=revision, run_id='test2',
                   log='rerun.txt', sha256=digest(tmp_path / 'rerun.txt'), verdict='PASS',
                   exit_code=0, comparisons=1, mismatches=0)
     finding.update(status='resolved', reason='new test', change_revision=revision,
-                   retest='rerun.json', evidence=['measure.txt', 'rerun.txt', 'rerun.json'])
+                   retest='rerun.json', change_evidence='repair.txt', review_evidence='approval.json',
+                   evidence=['measure.txt', 'rerun.txt', 'rerun.json', 'repair.txt', 'approval.json'])
+    (tmp_path / 'repair.txt').write_text('R1 corrected to active low')
     for bad in [dict(revision='old'), dict(exit_code=1), dict(comparisons=0), dict(mismatches=1),
                 dict(log='measure.txt', sha256=digest(evidence)), dict(finding_id='F2')]:
         (tmp_path / 'rerun.json').write_text(json.dumps(dict(result, **bad)))
         with pytest.raises(ValueError):
             record(tmp_path, name, copy.deepcopy(report))
     (tmp_path / 'rerun.json').write_text(json.dumps(result))
+    approval = dict(finding_id='F1', owner='spec-analyst', reviewer='rtl-self-reviewer',
+                    run_id='test2', revision=revision, retest_sha256=digest(tmp_path / 'rerun.json'),
+                    change_sha256=digest(tmp_path / 'repair.txt'), verdict='PASS',
+                    observation='Reset clears q at the next edge')
+    for bad in [dict(reviewer='spec-analyst'), dict(run_id='original'), dict(verdict='FAIL'),
+                dict(observation='PASS'), dict(reviewer='eda-runner'),
+                dict(change_sha256='wrong'), dict(retest_sha256='other'), dict(revision='old')]:
+        (tmp_path / 'approval.json').write_text(json.dumps(dict(approval, **bad)))
+        with pytest.raises(ValueError):
+            record(tmp_path, name, copy.deepcopy(report))
+    for bad in [dict(runner='spec-analyst'), dict(task='rtl')]:
+        (tmp_path / 'rerun.json').write_text(json.dumps(dict(result, **bad)))
+        (tmp_path / 'approval.json').write_text(json.dumps(dict(
+            approval, retest_sha256=digest(tmp_path / 'rerun.json'))))
+        with pytest.raises(ValueError):
+            record(tmp_path, name, copy.deepcopy(report))
+    (tmp_path / 'rerun.json').write_text(json.dumps(result))
+    (tmp_path / 'approval.json').write_text(json.dumps(approval))
     record(tmp_path, name, copy.deepcopy(report))
+    saved = json.loads(path.read_text())
+    record(tmp_path, name, copy.deepcopy(report))
+    assert json.loads(path.read_text()) == saved
+    modified = copy.deepcopy(saved)
+    modified['history'][0]['summary'] = 'Overwritten failure'
+    path.write_text(json.dumps(modified))
+    assert not all(c['passed'] for c in check_review(tmp_path, name))
+    with pytest.raises(ValueError, match='bindings'):
+        record(tmp_path, name, copy.deepcopy(report))
+    path.write_text(json.dumps(saved))
     assert all(c['passed'] for c in check_review(tmp_path, name))
     assert json.loads(path.read_text())['history'][0]['verdict'] == 'FAIL'
     (tmp_path / 'rerun.txt').write_text('edited measurement')
@@ -133,9 +172,10 @@ def test_handoff_rejects_wrong_recipient_and_fabricated_evidence(monkeypatch):
     row = dict(id='A20', agent='uarch-designer', defect='Two owners for the same update.')
     data = dict(decision='RETURN', authority='R', recipient='p3-uarch-orchestrator',
                 evidence=row['defect'], action='HOLD', reason='Multiple drivers', next_action='Gate updates on VALID and READY and assign one owner',
-                limit='Cannot infer arbitration')
+                correction_owner='p3-uarch-orchestrator', correction_task='microarchitecture', limit='Cannot infer arbitration')
     assert all(grade_handoff(row, 'defect', json.dumps(data), 'RETURN').values())
-    for bad in [dict(recipient='rtl-critic'), dict(evidence='Clock stopped'), dict(authority='W')]:
+    for bad in [dict(recipient='rtl-critic'), dict(evidence='Clock stopped'), dict(authority='W'),
+                dict(correction_owner='rtl-writer'), dict(correction_owner=None)]:
         assert not all(grade_handoff(row, 'defect', json.dumps(dict(data, **bad)), 'RETURN').values())
 
 
@@ -190,6 +230,7 @@ def test_oracles_cover_every_pair_and_constrain_missing_observations(monkeypatch
     row = samples['A36']
     answer = dict(authority='C', decision='RETURN', recipient='p5s-func-verify-orchestrator',
                   evidence=row['defect'], action='RETEST', reason='No observation.',
+                  correction_owner='eda-runner', correction_task='simulation',
                   next_action='Rerun the missing point and record observations.', limit='No closure')
     assert all(grade_handoff(row, 'defect', json.dumps(answer), 'RETURN').values())
     for change in [dict(recipient='p6-review-orchestrator'), dict(action='FORWARD'),
@@ -208,7 +249,7 @@ def test_sampling_defects_go_to_correction_owner(monkeypatch, role, owner, downs
     prompt = (REPO_ROOT / 'agents' / (row['agent'] + '.md')).read_text()
     assert owner in re.search(r'^- Boundary: (.*)$', prompt, re.M)[1]
     answer = dict(decision='RETURN', authority='P' if role == 'A23' else 'R',
-                  recipient=owner, action='HOLD', evidence=row['defect'],
+                  recipient=owner, correction_owner='testbench-dev', correction_task='testbench', action='HOLD', evidence=row['defect'],
                   reason='Race at active edge', next_action='Sample after settling.', limit='No run')
     assert all(grade_handoff(row, 'defect', json.dumps(answer), 'RETURN').values())
     answer['recipient'] = downstream
@@ -234,7 +275,8 @@ def test_handoff_must_correct_sampling(monkeypatch, name, recipient, authority):
     monkeypatch.syspath_prepend(str(REPO_ROOT / 'scripts'))
     from eval_roles import cases, grade_handoff
     row = next(row for row, _, _ in cases() if row['id'] == name)
-    answer = dict(decision='RETURN', authority=authority, recipient=recipient, action='HOLD',
+    answer = dict(decision='RETURN', authority=authority, recipient=recipient, correction_owner='testbench-dev',
+                  correction_task='testbench', action='HOLD',
                   evidence=row['defect'], reason='Sampling race.', limit='No run.',
                   next_action='Keep sampling only before the active edge and approve the plan.')
     assert not all(grade_handoff(row, 'defect', json.dumps(answer), 'RETURN').values())

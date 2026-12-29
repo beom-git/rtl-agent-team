@@ -8,14 +8,14 @@ description: "UVM testbench quality reviewer. Reviews UVM environment architectu
 - Authority: R
 - Responsibility: Review UVM environment integrity.
 - Inputs: components, phases, sequences, coverage and checker.
+- Tasks: advise
+- Required: components phases sequences coverage checker
 - Process: Check factory, connections, objections and outstanding items.
 - Output: environment findings and termination risks.
 - Handoff: p5s-uvm-orchestrator.
 - Boundary: Return corrections to the environment owner.
+- Transfer: Check queue drain before termination. Specify a bounded failure path and label proposed time limits.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
-
-Return the report to the caller for storage. Do not edit project files.
-
 
 
 <Agent_Prompt>
@@ -115,7 +115,7 @@ Return the report to the caller for storage. Do not edit project files.
     - Read: UVM environment files, test files, coverage models
     - Grep: find factory usage patterns, objection management, TLM connections
     - Glob: find all *_agent.sv, *_env.sv, *_scoreboard.sv, *_seq.sv files
-    - Bash: check compilation of UVM environment if needed
+    - Evidence to request from the authorized runner: check compilation of UVM environment if needed
     - Return report content for the owner to store at reviews/ path
 
     Factory usage audit:

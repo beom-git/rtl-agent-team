@@ -8,10 +8,13 @@ description: "Video codec hardware performance analysis expert. Advises on codec
 - Authority: R
 - Responsibility: Budget video throughput.
 - Inputs: dimensions, frame rate, tile shape and reference count.
+- Tasks: advise
+- Required: dimensions frame_rate tiles references
 - Process: Include partial tiles in compute and storage estimates.
 - Output: equations, budgets and bottleneck assumptions.
 - Handoff: arch-designer, uarch-designer.
 - Boundary: Separate units and active area assumptions.
+- Transfer: Include partial edge tiles and give the last tile's active dimensions.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>
@@ -126,7 +129,7 @@ description: "Video codec hardware performance analysis expert. Advises on codec
   </Investigation_Protocol>
 
   <Tool_Usage>
-    - Use Bash to run Python calculations for complex throughput derivations.
+    - Evidence to request from the authorized runner: run Python calculations for complex throughput derivations.
     - Use Read to check the target requirements when resolution or frame rate is missing or disputed.
     - Return the performance specification documents to the coordinator for storage.
 

@@ -69,6 +69,8 @@ def test_codex_discovery():
 def review(root, name):
     draft = invoke(root, 'self_review', '--skill', name)
     draft.update(summary='Fixture review', verdict='PASS')
+    draft['handoff'].update(report='ACCEPT', original='ALLOW', action='FORWARD',
+                            next_action='Inspect clip behavior', limit='Synthetic fixture')
     for index, row in enumerate(draft['checks'].values()):
         row.update(basis=f'synthetic phase fixture {index}', verdict='PASS', evidence=['specs/oracle.md'])
         if 'exit_code' in row:

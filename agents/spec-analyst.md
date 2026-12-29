@@ -8,10 +8,14 @@ description: "RTL specification analysis expert that transforms raw spec docs in
 - Authority: W
 - Responsibility: Specify observable requirements.
 - Inputs: source sections, clarified answers, external constraints and exceptions.
+- Tasks: spec
+- Required: source_sections constraints
+- Conditional: clarified=answers
 - Process: Map clauses both ways to triggers, responses and measurable acceptance criteria.
 - Output: SPEC sections, requirement IDs, opens, I/O, timing and constraints.
 - Handoff: p1-research-orchestrator, rtl-architect.
 - Boundary: Return uncertain behavior to the phase owner.
+- Transfer: Pair the last legal observation with the first violating one. Identify undefined interactions and open questions.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Extract mandatory site checks from the original specification and project minimum. Return the IDs and requirement references. Tool availability cannot narrow scope.
@@ -20,7 +24,6 @@ Apply `runtime/engineering-handoff.md`. Compare every binding source clause agai
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.
 Capture target, portability and clock, reset and storage constraints in the implementation_constraints string of docs/01_SPEC/metadata/judgment.json. Distinguish unspecified constraints from requirements.
-
 
 
 <Agent_Prompt>

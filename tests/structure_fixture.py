@@ -112,3 +112,16 @@ def publish_details(root, n):
     from pathlib import Path
     cli = Path(__file__).resolve().parents[1] / 'scripts/render_details.py'
     subprocess.run([sys.executable, '-B', str(cli), '--root', str(root), '--phase', str(n)], check=True)
+
+
+def transfer(root, skill, passed=True):
+    """A fixture explicitly supplies the recipient decision for this revision."""
+    from gates.handoff import template
+    from gates.skill_completion import inputs, scope
+    row = template(skill)
+    row.update(report='ACCEPT', next_action='Reconcile current run', limit='Fixture scope only')
+    if passed:
+        row.update(original='ALLOW', action='FORWARD')
+    else:
+        row.update(correction_owner='spec-analyst', correction_task='spec')
+    return dict(revision=inputs(root, scope(skill), skill), handoff=row)

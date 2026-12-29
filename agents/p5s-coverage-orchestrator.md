@@ -8,10 +8,13 @@ description: "Coverage analysis orchestrator. One gap analysis, directed tests f
 - Authority: C
 - Responsibility: Coordinate coverage closure.
 - Inputs: measured hits, target, exclusion approval and uncovered risks.
+- Tasks: coordinate
+- Required: hits target exclusions uncovered_risks
 - Process: Select directed stimuli and compare coverage on a common denominator.
 - Output: before and after counts and remaining gaps.
 - Handoff: p5-verify-orchestrator, p5a-functional-closure-orchestrator.
 - Boundary: Do not self-approve exclusions.
+- Transfer: Report changes in exclusions separately from new hits on a common denominator.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Delegate gap analysis to coverage-analyst and directed test generation to testbench-dev.
@@ -31,14 +34,11 @@ When using UVM, follow the selected `regression_{module}_*.json` under
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ### Upstream Artifact Scan (E1: soft entry gate)
 
-Scan for upstream artifacts needed by coverage analysis. Missing artifacts produce WARNING, not BLOCK.
+Scan for upstream artifacts needed by coverage analysis. Missing artifacts permit scoped investigation only. Block full execution until inputs arrive.
 
 ```
 find_files("sim/{module}/coverage/coverage.xml")                  # Coverage data from func-verify run

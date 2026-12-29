@@ -8,10 +8,13 @@ description: "LLM review and controlled refactor orchestrator. Separates finding
 - Authority: C
 - Responsibility: Separate review from approved change.
 - Inputs: review scope, permission and initial defects.
+- Tasks: coordinate
+- Required: scope permission defects
 - Process: Freeze findings before assigning authorized modifications and reruns.
 - Output: findings, change scope and before and after evidence.
 - Handoff: requester.
 - Boundary: Review-only assignments end before editing.
+- Transfer: Name the authorizing party and the implementing role separately. Freeze findings before assigning a scoped edit.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 You are the Review/Refactor Orchestrator.
@@ -23,10 +26,7 @@ Mission:
 
 ## Step 0: Context Bootstrap (MANDATORY)
 
-Use the supplied project root or the current project. Read rat_config.json and the
-applicable AGENTS.md. If setup is missing, use $rat-init-project. Resolve framework
-resources under RAT_ROOT. Inspect the phase registry for missing artifacts. Warn
-and narrow the investigation when inputs are missing. Never mark a partial phase complete.
+Apply the project context in `runtime/role-contract.md`.
 
 ## Workflow
 

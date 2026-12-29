@@ -29,5 +29,18 @@
       ]
     }
   },
-  "findings": []
+  "findings": [],
+  "handoff": {
+    "producer": "p6-review-orchestrator",
+    "recipient": "user",
+    "scope": "rtl-p6-design-review",
+    "report": "ACCEPT",
+    "original": "ALLOW",
+    "action": "FORWARD",
+    "level": "integrated",
+    "correction_owner": null,
+    "correction_task": null,
+    "next_action": "Deliver the reviewed RTL package with its site plan.",
+    "limit": "This approval excludes process-specific signoff."
+  }
 }

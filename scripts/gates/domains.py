@@ -6,6 +6,7 @@ import re
 
 from document_paths import metadata
 from gates import power
+from gates.records import read, unique
 from gates.design_structure import IGNORE, INSTANCE
 from gates.verdicts import evidence_lines, report_passes
 from run_synthesis import inventory
@@ -46,18 +47,6 @@ def local(root, name):
     require(path.is_relative_to(root) and path.resolve() == path and path.is_file()
             and path.stat().st_size, f'missing or unsafe evidence {name}')
     return path
-
-
-def unique(pairs):
-    data = {}
-    for key, value in pairs:
-        require(key not in data, f'duplicate key {key}')
-        data[key] = value
-    return data
-
-
-def read(path):
-    return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique)
 
 
 def applicability(scope):
