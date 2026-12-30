@@ -53,6 +53,28 @@ GCC의 libatomic.so가 `/usr/lib/gcc/x86_64-redhat-linux/8`에 설치된 경우�
 
 ## 2. 예제 실행과 프로젝트 설치
 
+신규 프로젝트는 생성 전에 `--layout native` 또는 `--layout sgbuild`를 선택한다.
+아래 세 명령은 각각 별개의 대상에 대한 미리보기다. 경로와 설계 이름을 확인한 뒤
+실제 설치 시 `--dry-run`을 뺀다.
+
+```bash
+python3 "$RAT_ROOT/scripts/init_project.py" --layout native --root ./new_native --dry-run
+python3 "$RAT_ROOT/scripts/init_project.py" --layout sgbuild --root ./new_ip --design-name example_top --dry-run
+python3 "$RAT_ROOT/scripts/init_project.py" --root ./existing_ip --dry-run
+```
+
+- Native는 기존 RAT 템플릿을 설치한다. 기존 디렉터리에 대한 기본 동작은 유지한다.
+- sgbuild는 플랫폼 환경을 로드한 셸에서 실행한다. 신규 경로는 설정된 `SG_PROJECT_HOME` 아래에 둔다.
+  비어 있거나 아직 없는 대상에만
+  `sgbuild create`를 실행한다. 기본 유형은 `block`이며 CPU는 `--kind riscv-cpu`를 쓴다.
+- 기존 컴포넌트는 `.sgbuild/design.cfg`, `01.rtl/`, `20.sim/10.run/Makefile`과
+  `test.cfg`를 확인한 뒤 RAT 파일만 설치한다. `--update`도 sgbuild를 재실행하지 않는다.
+  [모델과 검증 경로](runtime/sgbuild.md)를 따른다.
+- 선택값은 `rat_config.json`의 `project_layout`에 저장한다. 명시한 값, 저장값,
+  컴포넌트 구조가 충돌하면 중단한다. 플랫폼 루트 대신 대상 IP 루트를 사용한다.
+
+### Native 예제
+
 다음 명령은 매번 새 경로를 만들어 실행한다. 첫 검사는 독립된 SRAM 예제를 설치하고
 lint, self-checking simulation, 현재 소스와 로그 증거를 확인한다.
 

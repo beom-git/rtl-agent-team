@@ -4,7 +4,7 @@ import json
 import re
 
 from document_paths import metadata
-from verify_evidence import POINT_PLAN, source_paths
+from verify_evidence import point_plan, source_paths
 
 NAME = re.compile(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*')
 KINDS = {'cell': 'cells', 'primitive': 'rams', 'ram': 'rams', 'module': 'modules'}
@@ -83,7 +83,7 @@ def partition(root, ip, groups):
         require(row['group'] in groups and (name not in groups or row['group'] == name),
                 f'{name}: wrong P2 group')
         fields(row, 'rationale', 'interface', 'timing')
-    points = {p['id']: p for p in load(root / POINT_PLAN)['points']} if models else {}
+    points = {p['id']: p for p in load(point_plan(root))['points']} if models else {}
     for name, row in models.items():
         kind = row['kind']
         require(kind in KINDS, f'{name}: unknown technology resource')

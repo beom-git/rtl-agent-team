@@ -3,6 +3,8 @@ import re
 
 from pathlib import Path
 
+from project_layout import ProjectLayout
+
 from document_paths import phase_folder
 from gates.design_structure import IGNORE, ownership, require
 from gates.documents import active, inspect_markdown, record, requirements, text
@@ -63,7 +65,7 @@ def timing(root):
     require(expected and meaningful(data['unit']) and meaningful(data['derivation']),
             'document independent timing reference and unit')
     model = root / data['model']
-    require(model.is_relative_to(root / 'bfm') and text(root, model).strip(), 'missing BFM source')
+    require(ProjectLayout.detect(root).is_timing_source(model.relative_to(root)) and text(root, model).strip(), 'missing BFM source')
     log = root / data['log']
     body = text(root, log)
     for path in (oracle, model, log):
@@ -91,7 +93,7 @@ def interfaces(root, phase):
                 f'{name}: undocumented port')
         if phase < 4:
             continue
-        source = root / 'rtl' / row['group'] / (name + '.sv')
+        source = root / ProjectLayout.detect(root).module_source(root, row)
         clean = IGNORE.sub(' ', text(root, source))
         match = re.search(r'\bmodule\s+' + re.escape(name) + r'\s*(?:#\s*\(.*?\)\s*)?\((.*?)\)\s*;', clean, re.S)
         require(match, f'{name}: expected ANSI module header')

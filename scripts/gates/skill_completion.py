@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from project_layout import ProjectLayout
+
 from gates.handoff import validate_handoff
 from gates.findings import validate
 from gates.domains import KINDS, REVIEW, read
@@ -22,14 +24,21 @@ def load(path):
 
 def inputs(root, phase, skill=None):
     """Bind the decision to project inputs and outputs, excluding transient builds."""
+    layout = ProjectLayout.detect(root)
     paths = {'specs/**/*', 'rat_config.json'}
+    if layout.sgbuild:
+        paths.add('.sgbuild/design.cfg')
+        if phase >= 2:
+            paths.update(('20.sim/05.uvmTestVector/**/*.c', '20.sim/05.uvmTestVector/**/*.h'))
+        if phase >= 3:
+            paths.update(('20.sim/10.run/Makefile', '20.sim/10.run/test.cfg', '20.sim/01.filelist/**/*.f'))
     for number in range(1, phase + 1):
         paths.update(REGISTRY['handoff_artifacts'][str(number)])
         paths.add(phase_folder(root, number).relative_to(root).as_posix() + '/**/*')
     if phase >= 2:
         paths.add('refc/**/*')
     if phase >= 3:
-        paths.update(('bfm/**/*', 'sim/verification-points.json'))
+        paths.update(('bfm/**/*', layout.plan.as_posix()))
     if phase >= 4:
         paths.update(('rtl/**/*.f', 'models/**/*.f'))
     if phase >= 5:
@@ -39,7 +48,7 @@ def inputs(root, phase, skill=None):
         # P5 testbenches may be added after P4. Only P4 unit results and design
         # inputs invalidate P4. Runtime evidence independently hashes its own TB.
         if phase == 4:
-            values = {name: value for name, value in values.items() if not name.startswith('sim/')}
+            values = {name: value for name, value in values.items() if not Path(name).is_relative_to(layout.sim)}
     # Domain reports are independent P5B outputs. They do not mutate P5A or
     # another specialist's work. Explicitly cited files are still checked below.
     ignored = set()
@@ -49,7 +58,7 @@ def inputs(root, phase, skill=None):
                 ignored.add(root / REVIEW / f'{kind}-report.md')
                 ignored.add(phase_folder(root, 5) / 'metadata' / f'{kind}-results.json')
     for pattern in paths:
-        for p in sorted(root.glob(pattern)):
+        for p in sorted(layout.matches(root, pattern)):
             if p not in ignored and p.is_file() and not p.is_symlink() and 'build' not in p.relative_to(root).parts:
                 values[p.relative_to(root).as_posix()] = digest(p)
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
@@ -105,7 +114,7 @@ def coverage_met(row, targets):
 def unit_results(root):
     config = root / 'rat_config.json'
     targets = load(config).get('coverage', {}).get('targets', {}) if config.is_file() else {}
-    reports = list(root.glob('sim/**/*_unit_results.json'))
+    reports = list(ProjectLayout.detect(root).matches(root, 'sim/**/*_unit_results.json'))
     if not reports:
         return False
     for path in reports:

@@ -6,14 +6,14 @@ from pathlib import Path
 from gates.documents import check_tracker, record
 from gates.simulation_points import check_p3_criteria, read_plan, simulation_point_checks
 from gates.verdicts import evidence_lines, report_passes
-from verify_evidence import POINT_PLAN
+from verify_evidence import point_plan
 
 HEADER = '| AC | Point | Run | Observations | Failures |'
 RULE = '|---|---|---|---|---|'
 
 
 def measured_rows(root, observations, expected):
-    plan = read_plan(root) if (root / POINT_PLAN).exists() else {}
+    plan = read_plan(root) if point_plan(root).exists() else {}
     planned = {name: item for name, item in plan.items() if item['requirement'] in expected}
     if planned:
         items = record(root, 5, 'judgment.json')['verification_items']
@@ -38,7 +38,7 @@ def measured_rows(root, observations, expected):
 def render(root):
     expected = check_tracker(root)
     observations = []
-    if (root / POINT_PLAN).exists():
+    if point_plan(root).exists():
         checks = simulation_point_checks(root, observations=observations)
         if not all(c['passed'] for c in checks):
             raise ValueError('resolve simulation point failures before preparing the audit')
@@ -55,7 +55,7 @@ def validate_audit(root, audit, observations):
     rows = measured_rows(root, observations, expected)
     manual = expected - {row[0] for row in rows}
     if manual:
-        check_p3_criteria(root, read_plan(root) if (root / POINT_PLAN).exists() else {})
+        check_p3_criteria(root, read_plan(root) if point_plan(root).exists() else {})
     lines = evidence_lines(audit.read_text(encoding='utf8'))
     table = [line.strip() for line in lines if line.startswith('|')]
     if table and table[0] == '| P3 AC | Measured point | Required outcome |':

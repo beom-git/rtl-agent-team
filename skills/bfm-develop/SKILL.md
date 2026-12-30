@@ -5,6 +5,11 @@ description: "Builds Phase 3 SystemC TLM-2.0 bus functional models with AMBA (AX
 
 Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
+For sgbuild, read `runtime/sgbuild.md` under RAT_ROOT before assigning work.
+Use the component's source paths and Make caller. The standalone build and
+directory examples below apply to native projects only. Route SV protocol
+drivers to the testbench owner and keep independent timing checks mandatory.
+
 <Purpose>
 Implement SystemC TLM-2.0 Bus Functional Models for each architectural block using LT (Loosely Timed) blocking transport by default, with ARM AMBA protocol extensions (AXI/AHB/APB/ACE). Outputs: `bfm/src/*.cpp`, `bfm/build/`, `bfm/smoke_test_result.txt`, `bfm/perf_baseline.json`, and `reviews/phase-3-uarch/bfm-feature-coverage.md`.
 </Purpose>

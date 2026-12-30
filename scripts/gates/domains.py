@@ -10,7 +10,7 @@ from gates.records import read, unique
 from gates.design_structure import IGNORE, INSTANCE
 from gates.verdicts import evidence_lines, report_passes
 from run_synthesis import inventory
-from verify_evidence import digest
+from verify_evidence import digest, point_plan
 
 KINDS = ('cdc', 'rdc', 'power')
 TABLES = {
@@ -177,8 +177,9 @@ def contracts(root, phase, inputs):
                     f'invalid {kind} endpoints for {key}')
         paths[kind] = crossings
     if tests:
-        plan = local(root, 'sim/verification-points.json')
-        inputs['sim/verification-points.json'] = digest(plan)
+        plan_name = point_plan(root).relative_to(root).as_posix()
+        plan = local(root, plan_name)
+        inputs[plan_name] = digest(plan)
         require(tests <= {row['id'] for row in read(plan)['points']}, 'unplanned domain test')
     if phase < 4:
         return scope, paths

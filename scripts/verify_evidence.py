@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rat-version: 1.0.5
+# rat-version: 1.0.6
 """Content-bound simulation evidence; a zero exit alone is not a functional PASS."""
 
 from __future__ import annotations
@@ -118,6 +118,15 @@ def seed_log_sizes(paths: list[str], runtime_digest: str) -> list[int]:
 
 
 POINT_PLAN = Path("sim/verification-points.json")
+
+
+def point_plan(root: Path) -> Path:
+    # Native projects also install this file as a standalone lib script.
+    if not (root / ".sgbuild").exists():
+        return root / POINT_PLAN
+    from project_layout import ProjectLayout
+    return root / ProjectLayout.detect(root).plan
+
 MODEL_SUFFIX = r"(?:c(?:pp|xx|c)?|h(?:pp|xx|h)?)"
 MODEL_CITATION = re.compile(
     rf"`([^`\n]+?\.{MODEL_SUFFIX})(?:[#:][^`\n]*)?`|"
@@ -182,7 +191,7 @@ def point_fingerprint(root: Path, point: dict, input_hashes: dict[Path, str] | N
 def planned_fingerprints(root: Path) -> dict:
     # An unfinished plan can still run simulations. Closure validates the plan.
     try:
-        points = json.loads((root / POINT_PLAN).read_text())["points"]
+        points = json.loads(point_plan(root).read_text())["points"]
     except (OSError, ValueError, KeyError, TypeError):
         return {}
     if not isinstance(points, list):
@@ -469,7 +478,7 @@ def begin_record(args) -> Path:
         record["runtime_args"] = getattr(args, "runtime_args", "")
     if os.environ.get("RAT_EXPERIMENT_ID"):
         record["experiment_id"] = os.environ["RAT_EXPERIMENT_ID"]
-    if not args.compile_only and (root / POINT_PLAN).is_file():
+    if not args.compile_only and point_plan(root).is_file():
         record["point_fingerprints"] = planned_fingerprints(root)
     target = state / "verify-runs" / (record["run_id"] + ".json")
     atomic_json(target, record)

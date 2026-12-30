@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from document_paths import metadata
 from gates.design_structure import point_sources
 from merge_coverpoint_logs import BIN, END
-from verify_evidence import (CHECK_POINT, HDL_SUFFIXES, POINT_PLAN, assess_records, check_point_error, digest,
+from verify_evidence import (CHECK_POINT, HDL_SUFFIXES, point_plan, assess_records, check_point_error, digest,
                              failed_case_labels, has_implicit_top, point_fingerprint, runtime_state_root,
                              seed_log_sizes, source_matches)
 
@@ -29,7 +29,7 @@ def json_object(path):
 
 
 def read_plan(root):
-    rows = json_object(root / POINT_PLAN).get("points")
+    rows = json_object(point_plan(root)).get("points")
     if not isinstance(rows, list) or not rows:
         raise ValueError("points must be a nonempty list")
     plan = {}

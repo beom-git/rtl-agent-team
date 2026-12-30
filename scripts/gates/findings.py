@@ -5,7 +5,7 @@ from collections import Counter
 from gates.roles import authorize, contract
 from gates.records import read
 from gates.simulation_points import count_seed, read_plan, runtime_evidence
-from verify_evidence import FAIL_PATTERN, POINT_PLAN, digest, point_fingerprint
+from verify_evidence import FAIL_PATTERN, point_plan, digest, point_fingerprint
 
 
 def measured_count(root, row, result, source, body):
@@ -14,7 +14,7 @@ def measured_count(root, row, result, source, body):
     required(row, 'failed_run_id')
     if point != required(result, 'point_id') or re.search(FAIL_PATTERN, body):
         raise ValueError('wrong point or failed retest log')
-    if (root / POINT_PLAN).exists():
+    if point_plan(root).exists():
         plan = read_plan(root)
         # Exhaust the iterator so the unresolved-failure check also runs.
         (key, log, fingerprints, sizes), = runtime_evidence(root, [run_id])

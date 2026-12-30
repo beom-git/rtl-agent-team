@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from project_layout import ProjectLayout
+
 from rtl_change_snapshot import snapshot, state_path
 from verify_evidence import assess_records, failed_case_labels
 
@@ -13,7 +15,8 @@ def verify(root, full=False):
     changed = {p for p in current if old.get(p) != current[p]}
     deleted = sorted(set(old) - set(current))
     # Deletions change elaboration. Require a new run on the remaining RTL.
-    design = {p for p in current if Path(p).parts[0] != 'sim'}
+    sim = ProjectLayout.detect(root).sim
+    design = {p for p in current if not Path(p).is_relative_to(sim)}
     targets = (design if full else changed)
     if deleted:
         targets = targets | design

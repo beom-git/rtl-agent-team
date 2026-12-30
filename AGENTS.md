@@ -58,6 +58,14 @@ assign site owners in P2, review timing assumptions in P3 and hash the actual in
 Require the P5 release record and reconcile it in P6. Report deferred IDs explicitly.
 An RTL verdict cannot grant physical signoff. Never defer mandatory evidence.
 
+## Project layout
+
+Before creating files select the project layout with `scripts/init_project.py`.
+For sgbuild read `runtime/sgbuild.md` first. Its component paths and existing
+Make callers take precedence over all native directory and runner examples
+below, including examples embedded in roles and skills. Keep the same evidence
+requirements. Never create a native starter inside an sgbuild component.
+
 ## Mandatory execution contract
 
 - The project root owns specs, sources, rat_config.json, docs, reviews and .rat/state.

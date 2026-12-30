@@ -9,7 +9,8 @@ from gates.design_structure import IGNORE, ownership, require
 from gates.documents import active, record, requirements, text
 from gates.simulation_points import read_plan
 from gates.release import manifest, matrix
-from verify_evidence import digest
+from project_layout import ProjectLayout
+from verify_evidence import digest, point_plan
 
 
 def field(value):
@@ -135,7 +136,7 @@ def logic_view(root):
     pages = {}
     for m in modules:
         name = m['name']
-        src = f"rtl/{m['group']}/{name}.sv"
+        src = ProjectLayout.detect(root).module_source(root, m).as_posix()
         rtl = IGNORE.sub(' ', text(root, root / src))
         item = data[name]
         page = f'# [{name}](../../../{src})\n\n'
@@ -215,7 +216,7 @@ def testcase_view(root, rows, observations):
         body = f"# {point} · {test['requirement']}\n\n"
         body += table(['Stimulus', 'Expected', 'Reject'], [[trigger, outcome, fail]])
         body += f"\n{test['kind']} · {test['basis']}\n\n"
-        body += f"[Plan](../../../sim/verification-points.json) · {test['source']}\n\n"
+        body += f"[Plan](../../../{point_plan(root).relative_to(root).as_posix()}) · {test['source']}\n\n"
         body += table(['Selected run', 'Observations'], sorted(runs[point]))
         if point in faults:
             body += '\n' + table(['Adverse case', 'Signature', 'Evidence'], faults[point])

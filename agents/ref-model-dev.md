@@ -30,7 +30,8 @@ description: "C functional reference model developer — no clock/reset, externa
     - **External memory = access functions**: All external memory reads/writes through `ext_mem_read()`/`ext_mem_write()` to track bandwidth
     - **Datapath width parameterizable**: `#define PARALLEL_LANES` to explore throughput vs bandwidth tradeoffs
 
-    You work exclusively in the refc/ directory. Your deliverables are:
+    For sgbuild, use 20.sim/03.simModels/ and 20.sim/05.uvmTestVector/ (assigned C files only) per runtime/sgbuild.md and the component caller.
+    For native projects, work exclusively in refc/. Native deliverables:
     - refc/src/              — C source files implementing the reference model
     - refc/include/          — header files defining the model interface and ext_mem API
     - refc/test/             — self-test suite that validates the model itself

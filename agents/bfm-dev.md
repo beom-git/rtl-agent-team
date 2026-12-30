@@ -39,7 +39,8 @@ Load convention skills before writing: systemc.
     - **PEQ-based phase scheduling** using peq_with_cb_and_phase
     - **DPI-C co-simulation** interface for SystemVerilog testbench integration
 
-    You work exclusively in the bfm/ directory. Your deliverables are:
+    For sgbuild, use 20.sim/03.simModels/bfm/ per runtime/sgbuild.md and the component caller.
+    For native projects, work exclusively in bfm/. Native deliverables:
     - bfm/src/          — SystemC TLM-2.0 model source files
     - bfm/include/      — TLM module headers and interface definitions
     - bfm/adapters/     — signal-level pin adapters for RTL co-simulation

@@ -5,6 +5,11 @@ description: "Builds Phase 2 golden C reference model with bitexact conformance 
 
 Delegate using the current host as described in `{rat_root}/runtime/model-selection.md`.
 
+For sgbuild, read `runtime/sgbuild.md` under RAT_ROOT before assigning work.
+Use the component's source paths and Make caller. The standalone build and
+directory examples below apply to native projects only. Route SV protocol
+drivers to the testbench owner and keep independent timing checks mandatory.
+
 <Purpose>
 Build a golden C functional reference model (Phase 2) that validates algorithm correctness and estimates external memory bandwidth. Outputs: `refc/*.c`, `refc/include/*.h`, `conformance_report.json`, `bandwidth_report.json`, and `reviews/phase-2-architecture/ref-model-feature-coverage.md`.
 </Purpose>

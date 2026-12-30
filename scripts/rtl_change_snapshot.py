@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Measure changes to project HDL between CLI checkpoints."""
 
+import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
-import argparse
+
+from project_layout import ProjectLayout
 
 from verify_evidence import atomic_json, source_digest
 
@@ -27,10 +29,16 @@ def is_source(relative):
 
 
 def source_tree(root):
+    layout = ProjectLayout.detect(root)
     for folder, dirs, files in os.walk(root):
         directory = Path(folder)
         relative = directory.relative_to(root)
         prune = IGNORED_DIRS | (OUTPUT_ROOTS if directory == root else set())
+        if layout.sgbuild and directory == root:
+            dirs[:] = [name for name in dirs if name in (layout.rtl.name, layout.sim.name)]
+            continue
+        if layout.sgbuild and relative == layout.sim:
+            prune = prune | {"10.run"}
         if relative.parts == ("sim",):
             prune = prune | {"build"}
         dirs[:] = [name for name in dirs if name not in prune]

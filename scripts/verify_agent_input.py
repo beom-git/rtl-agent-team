@@ -37,7 +37,7 @@ def validate(root, agent, packet):
     if authority in ('W', 'P', 'E') and not grants:
         raise ValueError('missing output grant')
     for name in grants:
-        check_grant(task, authority, name)
+        check_grant(task, authority, name, root)
         if root / name != (root / name).resolve():
             raise ValueError('unsafe grant')
     required, conditional, optional = requirements(agent)

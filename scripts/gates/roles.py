@@ -3,6 +3,8 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
+from project_layout import ProjectLayout
+
 AGENTS = Path(__file__).resolve().parents[2] / 'agents'
 
 
@@ -49,13 +51,14 @@ def requirements(agent):
     return role['Required'].split(), conditional, role.get('Optional', '').split()
 
 
-def check_grant(task, authority, name):
+def check_grant(task, authority, name, root=None):
     """Restrict protected trees even when the caller supplies an excessive grant."""
     path = Path(name)
     if (not path.parts or path.is_absolute() or '..' in path.parts or '\\' in name
             or path.parts[0] in ('.git', '.rat') or authority == 'R'):
         raise ValueError('unsafe grant: ' + name)
-    area = path.parts[0]
+    layout = ProjectLayout.detect(root) if root is not None else ProjectLayout('native')
+    area = layout.grant_area(task, authority, path)
     protected = {'rtl': {'rtl'}, 'models': {'rtl'}, 'refc': {'refc'}, 'bfm': {'bfm'},
                  'specs': set()}
     if area in protected and task not in protected[area]:

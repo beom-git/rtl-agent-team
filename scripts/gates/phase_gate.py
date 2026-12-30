@@ -7,8 +7,9 @@ import sys
 
 PLUGIN = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PLUGIN / 'scripts'))
+from project_layout import ProjectLayout
 from document_paths import REGISTRY, metadata, phase_folder
-from verify_evidence import atomic_json, POINT_PLAN
+from verify_evidence import atomic_json, point_plan
 from gates.design_structure import structure_check
 from gates.documents import document_check
 from gates.engineering import check_phase
@@ -34,6 +35,7 @@ def nonempty_text(value):
 
 
 def evaluate(root, phase, entry=False):
+    layout = ProjectLayout.detect(root)
     folder = phase_folder(root, phase)
     checks = []
     completed = phase - 1 if entry else phase
@@ -49,14 +51,14 @@ def evaluate(root, phase, entry=False):
     if entry:
         for item in REGISTRY['phases'].get(str(phase),{}).get('required',[]):
             pattern = item['path']
-            matches = list(root.glob(pattern))
+            matches = list(layout.matches(root, pattern))
             valid = any((p.is_file() and p.stat().st_size) or
                         (p.is_dir() and any(f.is_file() and f.name != 'AGENTS.md' and f.stat().st_size
                                             for f in p.rglob('*'))) for p in matches)
             check(item['role'], valid, pattern)
     else:
         for pattern in REGISTRY['handoff_artifacts'][str(phase)]:
-            matches = [p for p in root.glob(pattern) if p.is_file() and p.name != 'AGENTS.md' and p.stat().st_size]
+            matches = [p for p in layout.matches(root, pattern) if p.is_file() and p.name != 'AGENTS.md' and p.stat().st_size]
             check('artifact:' + pattern, bool(matches))
             for path in matches:
                 if path.suffix != '.json': continue
@@ -90,7 +92,7 @@ def evaluate(root, phase, entry=False):
                         for key in ('id', 'requirement', 'expected_result')) for item in items))
             except (OSError,ValueError,KeyError,TypeError):
                 check('judgment record',False,str(path.relative_to(root)))
-    has_plan = (root / POINT_PLAN).exists()
+    has_plan = point_plan(root).exists()
     if not entry and phase == 3:
         if has_plan:
             checks.extend(simulation_point_checks(root, plan_only=True))

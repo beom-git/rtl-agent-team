@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# rat-version: 1.0.1
+# rat-version: 1.0.2
 """Bind regression evidence to the sources expanded by the actual cocotb Makefile."""
 import argparse
 import json
@@ -9,7 +9,7 @@ import shlex
 import subprocess
 import tempfile
 
-from verify_evidence import begin, POINT_PLAN, runtime_state_root
+from verify_evidence import begin, point_plan, runtime_state_root
 
 
 def main():
@@ -46,7 +46,7 @@ def main():
         sources=[str((tb/value).resolve()) for value in values]
         if not sources: raise ValueError('VERILOG_SOURCES is empty; no source-bound functional evidence is possible')
         # Test oracle and build files are dependencies too, not claimed RTL coverage.
-        dependencies=[str(path) for path in tb.rglob('*') if path.is_file() and path != root / POINT_PLAN and
+        dependencies=[str(path) for path in tb.rglob('*') if path.is_file() and path != point_plan(root) and
                       (path.suffix in ('.py','.mk','.json') or path.name=='Makefile') and
                       not any(part in ('__pycache__','build','sim_build','regression') for part in path.relative_to(tb).parts)]
         config=root/'rat_config.json'

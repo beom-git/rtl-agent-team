@@ -18,16 +18,20 @@
       "sha256": "eca35e804062d65e0a8026dfc659d5786caf1e18320b760fdea9f744714e5ea9"
     },
     "scripts/regression_evidence.py": {
-      "version": "1.0.1",
-      "sha256": "da1c0f19631ca9409175c351e81f3082d1d37bc36b052db620fdd05972260a8c"
+      "version": "1.0.2",
+      "sha256": "1e8a81e8fedc6b882e1184db459486b01dd22995266c5662de7ba2c6ef18af3c"
     },
     "scripts/run_sim.sh": {
       "version": "1.0.3",
       "sha256": "a64d56deaeda26494144391e8da845556699aa08717a3852f0188865fadef6c1"
     },
     "scripts/verify_evidence.py": {
-      "version": "1.0.5",
-      "sha256": "14ca74f92470490ce0b3e55f3c36d18c07311e65bcd7168a9f453591f825aec1"
+      "version": "1.0.6",
+      "sha256": "d76369877e5b67a1256c796c171f24ec7ad90089bfd13b2b2ce84f02da230cf1"
+    },
+    "skills/rat-init-project/templates/Makefile": {
+      "version": "1.2.0",
+      "sha256": "cf17a98801b4bbb3983f30187020308240aed295e6c15a99098fc294c09e4323"
     },
     "skills/rat-init-project/templates/experiment.gitignore": {
       "version": "1.0.0",
@@ -64,10 +68,6 @@
     "skills/rat-init-project/templates/lib/tool-runner.sh": {
       "version": "1.0.2",
       "sha256": "72863d1b51c3daf23e58399cc0806f138f6e697105778614146720228fbb7dc2"
-    },
-    "skills/rat-init-project/templates/Makefile": {
-      "version": "1.2.0",
-      "sha256": "cf17a98801b4bbb3983f30187020308240aed295e6c15a99098fc294c09e4323"
     },
     "skills/rat-init-project/templates/rules/rtl-coding-conventions.md": {
       "version": "1.2.0",

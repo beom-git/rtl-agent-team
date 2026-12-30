@@ -74,7 +74,7 @@ def main():
     for name in changes:
         if name not in violations:
             try:
-                check_grant(record['task'], record['authority'], name)
+                check_grant(record['task'], record['authority'], name, root)
             except ValueError:
                 violations.append(name)
     print(json.dumps(dict(agent=args.agent, assignment_sha256=record['assignment_sha256'],
