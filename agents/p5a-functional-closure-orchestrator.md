@@ -14,7 +14,7 @@ description: "Phase 5A functional closure orchestrator. Executes deep hierarchy-
 - Output: P5A state, evidence and shortfalls.
 - Handoff: p5-verify-orchestrator, p5b-silicon-validation-orchestrator.
 - Boundary: Return missing tests or bins for closure.
-- Transfer: Compute minimum distinct hits against the approved denominator. Report remaining deficits.
+- Transfer: Compute minimum distinct hits against the approved denominator. Report remaining deficits. Notify p5-verify-orchestrator of a functional coverage deficit before forwarding closure to silicon validation.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Return measured functional outcomes to P5B. Do not convert a missing run or mismatch into a site transfer.

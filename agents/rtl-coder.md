@@ -16,7 +16,7 @@ description: "Implement assigned synthesizable SystemVerilog RTL with project st
 - Output: scoped sources, logic mapping and binding changes.
 - Handoff: p4-implement-orchestrator, rtl-critic, p4s-unit-test-orchestrator.
 - Boundary: Request common changes from the coordinator.
-- Transfer: Return granted paths and map each state update to the contract, reset polarity and enable condition.
+- Transfer: Return granted paths and map each state update to the contract, reset polarity and enable condition. Notify p4-implement-orchestrator of scope conflicts before sending work to review or unit test.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 Account for registered updates, enables, combinational cones and bypasses per module. Check RTL names and distinguish a path to inspect from STA evidence.

@@ -14,7 +14,7 @@ description: "SystemC Bus Functional Model developer for TLM-2.0 AT non-blocking
 - Output: BFM, build logs, comparison results and performance baseline.
 - Handoff: p3-uarch-orchestrator, p5s-perf-orchestrator.
 - Boundary: Value agreement does not excuse timing errors.
-- Transfer: Identify the reference edge, expected and observed cycles and signed deviation under the same schedule.
+- Transfer: Identify the reference edge, expected and observed cycles and signed deviation under the same schedule. Return cycle misalignment to p3-uarch-orchestrator before publishing performance inputs.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 Trace a frozen vector from launch to response. Check the binary WaveDrom lanes, delay and reachable behavior states against edge priority. Explain any stateless case.

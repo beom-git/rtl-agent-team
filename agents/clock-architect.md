@@ -15,7 +15,7 @@ description: "Clock and reset architecture specialist. Reviews clock tree design
 - Output: domain risk map and CDC questions.
 - Handoff: p2-arch-orchestrator, p3-uarch-orchestrator, p5s-cdc-orchestrator.
 - Boundary: Return undefined domains to the architecture owner.
-- Transfer: Give source and destination domains, rate and backpressure assumptions and the loss or duplication test.
+- Transfer: Give source and destination domains, rate and backpressure assumptions and the loss or duplication test. For a specified release policy, send a violation to p3-uarch-orchestrator for implementation planning or p5s-cdc-orchestrator for crossing verification.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 ## Domain responsibilities

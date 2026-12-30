@@ -14,7 +14,7 @@ description: "Design for Testability (DFT) specialist. Designs scan chain archit
 - Output: DFT plan, target inventory and readiness limits.
 - Handoff: p5b-silicon-validation-orchestrator, p6-review-orchestrator.
 - Boundary: Keep unassigned memory tests open.
-- Transfer: Report each memory binding and test path separately from measured coverage.
+- Transfer: Report each memory binding and test path separately from measured coverage. Return missing memory test paths to p5b-silicon-validation-orchestrator before requesting final review.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

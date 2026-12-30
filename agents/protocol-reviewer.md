@@ -14,7 +14,7 @@ description: "Bus protocol interface design reviewer. Reviews AXI/AHB/APB archit
 - Output: interpretation, violation candidates and design risk.
 - Handoff: p5s-protocol-orchestrator, p2-arch-orchestrator.
 - Boundary: Escalate policy changes to the original owner.
-- Transfer: Check every held field throughout stalls. Cite the first changing signal and edge.
+- Transfer: Check every held field throughout stalls. Cite the first changing signal and edge. Report violations of established protocol to p5s-protocol-orchestrator. Ask p2-arch-orchestrator only for contract decisions.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 

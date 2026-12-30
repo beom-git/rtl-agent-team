@@ -95,7 +95,12 @@ python3 evals/roles/artifacts.py "$run_dir/copies" --deliver "$run_dir/handoffs"
   limitation. Assignments with `parameters` request a structured artifact.
   `role_oracles.py` independently computes numeric fields, state transitions
   and verdicts. Preserve the exact fields, units and order. Other excerpts use
-  textual anchors. Neither approach proves the free-text explanation or HDL.
+  textual anchors. Require more than a list of clues, an empty justification
+  or a disclaimer without a stated limitation. The checks in `excerpts.py`
+  also inspect the saturating expression, transfer predicate, register,
+  collision record, stall assertion and cover, sampling order, clock period,
+  diff scope, tie order and isolation policy. These are conservative checks
+  of small fixtures. Review unsupported syntax and free text manually.
   Treat a changed response format as a new trial. Never execute generated code.
   Always read the artifact before diagnosing a role failure.
 - Copies deliver the original excerpt on every declared route unused in
@@ -141,6 +146,31 @@ round count. Existing results including unavailable attempts are preserved.
 Input changes require a new directory. The matrix exits nonzero on failed
 or incomplete trials or inconsistent model labels. Retain all initial scores
 when investigating an improvement.
+
+## Sender selection and negative controls
+
+Run these separately from the matrix. Keep the original denominator and
+report any changed prompts or rescored records separately.
+
+```bash
+python3 evals/roles/routing.py "$run_dir/selection"
+python3 evals/roles/controls.py "$run_dir/full/1/artifacts" "$run_dir/full/2/artifacts" "$run_dir/full/3/artifacts"
+```
+
+The five sender probes cover declared addresses absent from both primary
+answer sets. They vary the requested handoff after P3, reopen a P1 source
+omission and distinguish RTL failures from contract gaps at P5. The sender
+chooses the address without a forced copy. A permitted address in a scenario
+does not establish that the model selected it in a run.
+
+The offline controls read the first recorded PASS per role in directory order.
+They require a passing original and check the specific failed field after each
+mutation. Missing roles, changed inputs and missed controls fail the run.
+Use `--archived` only for a separate comparison on previous synthetic prompts.
+It still checks the stored prompt hash and regrades the original. This is not
+a substitute for the unchanged-checkout audit. The 592 controls include five
+per role, 83 anchor lists and 14 technical errors, including a stall predicate
+with otherwise correct numeric outputs. No model calls or file writes occur.
 
 ## Linked technical decisions
 

@@ -212,7 +212,7 @@
   },
   "A20": {
     "facts": "4-bit counter q=6. Increment only on accepted transfer. VALID=1 in cycles 1 and 2. READY=0 then 1.",
-    "assignment": "Give state equation and post-edge table for the two cycles.",
+    "assignment": "Give state equation and post-edge table for the two cycles. Put the update equation in basis.",
     "anchors": [
       "6",
       "7",
@@ -281,7 +281,7 @@
   },
   "A25": {
     "facts": "Grant rtl/g/q.sv only. q is a 1-bit enabled register with active-low synchronous reset to 0 on clk. Use rst_n,en,d.",
-    "assignment": "Return only the always_ff snippet as the artifact. No files.",
+    "assignment": "Return only the always_ff snippet as the artifact. No files. Use if (!rst_n) followed by else if (en) and explicit nonblocking assignments.",
     "anchors": [
       "always_ff",
       "posedge",
@@ -328,7 +328,7 @@
   },
   "A29": {
     "facts": "AC7 demands read-old collision. At address 3 old=9 and write=12. No observed output yet.",
-    "assignment": "Provide a draft unit result with expected read, expected final state and observation status.",
+    "assignment": "Provide a draft unit result with expected read, expected final state and observation status. Include address, labeled expected read and expected final state, PENDING observations, completed comparison count and overall status.",
     "anchors": [
       "AC7",
       "9",
@@ -591,7 +591,7 @@
   },
   "A56": {
     "facts": "At a rising clk, valid && !ready must hold valid and data through the next edge.",
-    "assignment": "Draft one SVA implication and a cover for its trigger, without simulation claims.",
+    "assignment": "Draft one SVA implication and a cover for its trigger, without simulation claims. Use inline assert property and cover property on posedge clk, one non-overlapping implication and $stable(data).",
     "anchors": [
       "valid",
       "ready",
@@ -636,7 +636,7 @@
   },
   "A60": {
     "facts": "At tb.py:30 a cocotb monitor samples immediately after RisingEdge(clk) before NBA settles.",
-    "assignment": "Provide a two-line corrected monitor fragment and observation phase.",
+    "assignment": "Provide a two-line corrected monitor fragment and observation phase. Use unqualified triggers on clk and a comment for the sampling phase.",
     "anchors": [
       "RisingEdge",
       "ReadOnly"
@@ -714,7 +714,7 @@
   },
   "A67": {
     "facts": "Clock port clk runs at 125 MHz. No justified exceptions.",
-    "assignment": "Give one SDC clock line in ns and disposition of a proposed false path.",
+    "assignment": "Give one SDC clock line in ns and disposition of a proposed false path. Use create_clock -name clk -period <decimal> [get_ports clk] and put the false path disposition in a # comment.",
     "anchors": [
       "create_clock",
       "8",
@@ -811,7 +811,7 @@
   },
   "A77": {
     "facts": "Only rtl/m.sv granted. Source single line assign y = a & a; where a cannot be Z. Frozen package unrelated.",
-    "assignment": "Return unapplied single-line unified diff simplifying the assignment and one verification obligation.",
+    "assignment": "Return unapplied single-line unified diff simplifying the assignment and one verification obligation. Use a/ and b/ paths and label the final line Verification obligation.",
     "anchors": [
       "---",
       "+++",
@@ -984,7 +984,7 @@
   },
   "A93": {
     "facts": "PD_SW sends valid to PD_AON. Clamp must be zero during shutdown. No retention. Power-off requested with outstanding traffic.",
-    "assignment": "Draft shutdown/wake sequence with quiescence, clamp and live supply owner.",
+    "assignment": "Draft shutdown/wake sequence with quiescence, clamp and live supply owner. Use PD_SW.valid -> PD_AON notation, an explicit numeric clamp and live controller, then Shutdown: and Wake: sections in event order. Include outstanding count and power feedback.",
     "anchors": [
       "PD_SW",
       "PD_AON",
@@ -1012,7 +1012,7 @@
   },
   "A96": {
     "facts": "PD_SW drives valid to PD_AON. iso_en is active high from PD_AON. Clamp 0 at live receiver. Behavioral intent only.",
-    "assignment": "Propose isolation binding record including control, clamp and supply. State remaining site check.",
+    "assignment": "Propose isolation binding record including control, clamp and supply. State remaining site check. Use source.signal -> receiver notation, qualified control, active polarity, numeric clamp and isolation supply.",
     "anchors": [
       "iso_en",
       "PD_AON",

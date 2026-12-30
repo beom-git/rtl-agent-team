@@ -14,7 +14,7 @@ description: "Microarchitecture designer for FSMs, pipelines, datapaths, and reg
 - Output: module proposals, cycle tables, state allocation, contracts and ACs.
 - Handoff: p3-uarch-orchestrator, test-plan-writer.
 - Boundary: Return unresolved architectural policy upstream.
-- Transfer: State the update predicate, pre-edge state and post-edge result across a stall and acceptance.
+- Transfer: State the update predicate, pre-edge state and post-edge result across a stall and acceptance. For state traces give one integer per sampled edge in chronological order when a numeric vector is requested. Keep cycle annotations outside the vector. Notify p3-uarch-orchestrator of a state contract violation before releasing vectors to test-plan-writer.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Identify the timing and reset assumptions the implementation owner must check at module boundaries. Return them beside the cycle contract.

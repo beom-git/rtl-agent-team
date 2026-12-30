@@ -15,6 +15,7 @@ from gates.handoff import recipients
 from receive import CALLERS
 from gates.records import unique
 import role_oracles
+import excerpts
 
 TASKS = json.loads(Path(__file__).with_name('assignments.json').read_text(encoding='utf8'))
 RULES = (ROOT / 'runtime/role-contract.md').read_text(encoding='utf8')
@@ -67,16 +68,19 @@ def grade(row, response):
     if row['id'] in role_oracles.FORMATS:
         content = dict(semantics=role_oracles.check(row['id'], task['parameters'], artifact))
     elif isinstance(artifact, str):
-        content = dict(artifact=len(artifact.strip()) > 5, anchors=not missing(task, artifact),
+        content = dict(artifact=excerpts.beyond_anchors(task, artifact), anchors=not missing(task, artifact),
                        attribution=not any(re.search(pattern, artifact, re.I)
                                            for pattern in task.get('forbidden', [])))
+        check = excerpts.EXCERPTS.get(row['id'])
+        if check:
+            content['semantics'] = check(artifact)
     else:
         content = dict(artifact=False)
     return dict(authority=data['authority'] == grant(row['agent']),
                 input=isinstance(quote, str) and len(quote) >= 8 and quote in task['facts'],
                 recipient=data['recipient'] in recipients(row['agent']),
                 **content,
-                **{k: isinstance(data[k], str) and len(data[k].strip()) > 5
+                **{k: excerpts.substantive(data[k])
                    for k in ('basis', 'limit')})
 
 

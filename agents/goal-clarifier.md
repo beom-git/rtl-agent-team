@@ -14,7 +14,7 @@ description: "Scores a Phase 1 goal once across Functionality, PPA, Scope, and V
 - Output: goal.md with sources, answers and unresolved choices.
 - Handoff: p1-research-orchestrator, spec-analyst.
 - Boundary: Do not promote an unanswered assumption.
-- Transfer: Record provenance separately from confirmation. Do not attribute an unattributed suggestion to the user or freeze an unconfirmed target.
+- Transfer: Record provenance separately from confirmation. Do not attribute an unattributed suggestion to the user or freeze an unconfirmed target. Notify p1-research-orchestrator of unconfirmed mandatory targets before sending frozen facts to the analyst.
 - Acceptance: Write only assigned documents. Preserve all reviewed inputs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

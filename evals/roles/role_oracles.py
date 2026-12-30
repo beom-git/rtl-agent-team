@@ -1,11 +1,13 @@
 """Independent checks for structured excerpts. No model-generated code is executed."""
 import math
 
+import excerpts
+
 # The names and field instructions are public. Expected values stay local.
 FORMATS = {
     'A14': 'writer (single identifier), delta (four numeric count changes for accepted push/pop 00,01,10,11 in order)',
-    'A15': 'logic (C-like string), outputs (array in input order)',
-    'A20': 'predicate (string), post_edge (array in cycle order)',
+    'A15': 'logic (single min expression using widened a+b and a numeric bound), outputs (array in input order)',
+    'A20': 'predicate (accept condition only, use &&), post_edge (flat array of integer q values in cycle order, one per edge, no objects)',
     'A21': 'expected_cycle, observed_cycle, deviation_cycles (observed minus expected), replay (string)',
     'A22': 'endpoint (identifier), estimated_slack_ns, change (string), added_cycles (propose one pipeline cut)',
     'A26': 'location, severity (critical/high/medium/low), operands (two unsigned 8-bit numbers), sum, carry, retest (string)',
@@ -14,7 +16,7 @@ FORMATS = {
     'A41': 'before_pct, after_pct (round both to two decimals), new_hits',
     'A53': 'elapsed_ns, transfers_per_cycle, transfers_per_second',
     'A69': 'proven, failed, unmatched, action (HOLD/FORWARD), debug (string)',
-    'A83': 'candidates, raw_reads, tie_break (nonempty string describing a deterministic order)',
+    'A83': 'candidates, raw_reads, tie_break (state a lexicographic order and direction over reference, row and column)',
     'A85': 'bits, minimum, maximum',
     'A88': 'columns, rows, tiles, last_width, last_height',
     'A97': 'verdict (PASS/FAIL), start_ns, end_ns, unsafe_ns, physical_signoff (boolean)',
@@ -107,6 +109,14 @@ def check(key, params, artifact):
         fields.add(name)
         if not isinstance(artifact.get(name), str) or not artifact[name].strip():
             return False
+    if key == 'A15' and not excerpts.saturating(artifact['logic'], params['width']):
+        return False
+    if key == 'A20' and (not excerpts.acceptance(artifact['predicate'], params['width'])
+                         or not isinstance(artifact.get('post_edge'), list)
+                         or not all(type(value) is int for value in artifact['post_edge'])):
+        return False
+    if key == 'A83' and not excerpts.tie_order(artifact['tie_break']):
+        return False
     if key == 'A14' and not artifact['writer'].isidentifier():
         return False
     if key == 'A26':

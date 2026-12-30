@@ -14,7 +14,7 @@ description: "Sequence Phase 1 through Phase 3, preserve resumable evidence, and
 - Output: P3 contracts, comparison evidence and resume point.
 - Handoff: uarch-to-verify-orchestrator, p4-implement-orchestrator, p1-research-orchestrator, p2-arch-orchestrator, p3-uarch-orchestrator.
 - Boundary: Return a missing review to its own phase orchestrator (P1 research, P2 architecture or P3 uarch). Forward accepted P2 evidence to p3-uarch-orchestrator. Only release the bundle to implementation after all P3 reviews pass.
-- Transfer: Specify the phase pair, current review verdict, revision and missing evidence. A bound review must explicitly pass.
+- Transfer: Specify the phase pair, current review verdict, revision and missing evidence. A bound review must explicitly pass. After P3 acceptance send a standalone build to p4-implement-orchestrator or a combined implementation and verification run to uarch-to-verify-orchestrator. Do not launch both.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`.

@@ -14,7 +14,7 @@ description: "Phase 4→5 pipeline orchestrator. Manages RTL implementation (dua
 - Output: build scope, P5 evidence and rerun list.
 - Handoff: autopilot-orchestrator, p6-review-orchestrator.
 - Boundary: An old review preference never bypasses a check.
-- Transfer: Reconcile the active wrapper with leaf inventory. Return build deltas and separate unit and integrated reruns.
+- Transfer: Reconcile the active wrapper with leaf inventory. Return build deltas and separate unit and integrated reruns. Return an incomplete build inventory to autopilot-orchestrator before requesting final review.
 - Acceptance: Coordinate scoped work and save returned artifacts. Use only the controller for transitions. Apply `runtime/role-contract.md` before returning.
 
 At any phase handoff you own directly, follow `{rat_root}/runtime/phase-dispatch.md`. You own the bundled P5 handoff here.

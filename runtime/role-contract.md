@@ -62,6 +62,10 @@ revision, evidence and remaining limit. For HOLD and RETEST give correction_owne
 Tasks. HOLD assigns a deliverable to its writer or publishing coordinator.
 RETEST assigns the run to an E role. Keep requester and phase owner labels
 verbatim in recipient. Identify the actual caller separately.
+Use the current decision and scope to choose among declared recipients. On a
+hold notify the owner who can stop the affected work, even when someone else
+must repair the evidence. Never expand a local decision to full closure or
+require evidence for later decisions that cannot change this one.
 Return blocked implementation to the writer, missing measurements to the authorized
 runner and permission conflicts to the user. Never transfer edit rights implicitly.
 

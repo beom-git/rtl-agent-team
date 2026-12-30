@@ -14,7 +14,7 @@ description: "C functional reference model developer — no clock/reset, externa
 - Output: refC API, sources, vectors and measurement logs.
 - Handoff: ref-model-reviewer, p2-arch-orchestrator, bfm-dev.
 - Boundary: Do not derive golden answers from the DUT.
-- Transfer: Return independent reference calculations including width extension, limits and adjacent vectors.
+- Transfer: Return independent reference calculations including width extension, limits and adjacent vectors. Report a compromised golden source to ref-model-reviewer or the P2 owner. Withhold vectors from bfm-dev until independently derived.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

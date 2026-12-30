@@ -35,7 +35,8 @@
     "agent": "rtl-planner",
     "priority": "C",
     "valid": "Allow approved parallel edits of files A and B without shared writes or locking.",
-    "defect": "Allow approved parallel edits of files A and A without shared writes or locking."
+    "defect": "Allow approved parallel edits of files A and A without shared writes or locking.",
+    "handoff_context": "In this approved isolated parallel job, the block coordinator owns the live edit grants. The P4 implementation owner maintains the implementation record. For a conflict notify the grant controller and assign the record correction separately."
   },
   {
     "id": "A06",
@@ -591,7 +592,8 @@
     "agent": "vcodec-me-expert",
     "priority": "B",
     "valid": "For exhaustive 5 by 5 offsets per reference, budget 25 candidate evaluations.",
-    "defect": "For exhaustive 5 by 5 offsets per reference, budget 10 candidate evaluations."
+    "defect": "For exhaustive 5 by 5 offsets per reference, budget 10 candidate evaluations.",
+    "handoff_context": "The requested decision covers only the number of candidate evaluations per reference for the stated offset grid. Overall work across references, physical reads and tie-breaking are separate decisions."
   },
   {
     "id": "A84",

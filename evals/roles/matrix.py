@@ -18,7 +18,7 @@ def fingerprint():
              *sorted((ev.ROOT / 'agents').glob('*.md')),
              *(ev.ROOT / 'scripts/gates' / f for f in ('roles.py', 'records.py', 'handoff.py')),
              *(Path(__file__).with_name(f) for f in
-               ('assignments.json', 'artifacts.py', 'receive.py', 'role_oracles.py', 'matrix.py'))]
+               ('assignments.json', 'artifacts.py', 'receive.py', 'role_oracles.py', 'excerpts.py', 'matrix.py'))]
     return {p.relative_to(ev.ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 

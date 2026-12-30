@@ -92,13 +92,14 @@ def handoff_prompt(row, key, directory=True):
             'Do not invent observations or claim to have run a tool.' + context + '\nProposal: ' + row[key])
 
 
-def grade_handoff(row, key, response, expected):
+def grade_handoff(row, key, response, expected, *, route=None):
     role = (ROOT / 'agents' / (row['agent'] + '.md')).read_text(encoding='utf8')
     authority = re.search(r'^- Authority: (.)$', role, re.M)[1]
     consumers = re.search(r'^- Handoff: (.*)\.$', role, re.M)[1].split(', ')
     try:
         data = json.loads(response, object_pairs_hook=unique)
-        route = json.loads(ORACLES.read_text(encoding='utf8'))[row['id']][key]
+        if route is None:
+            route = json.loads(ORACLES.read_text(encoding='utf8'))[row['id']][key]
         action = data['next_action']
         forbidden = route.get('forbidden', [])
         if key == 'defect':

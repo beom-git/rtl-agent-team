@@ -14,7 +14,7 @@ description: "Review architecture and area, performance and power tradeoffs. Ret
 - Output: review draft, cross-phase findings and unresolved decisions.
 - Handoff: p1-research-orchestrator, p2-arch-orchestrator, p3-uarch-orchestrator.
 - Boundary: Reject omissions without editing the proposed structure.
-- Transfer: Classify missing outputs separately from multiple owners and name the earliest contract to repair.
+- Transfer: Classify missing outputs separately from multiple owners and name the earliest contract to repair. Report an unassigned requirement to p2-arch-orchestrator for allocation or p3-uarch-orchestrator for a missing module owner. Reopen P1 only for source ambiguity.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 Read `skills/rat-init-project/templates/guides/rtl-guide.md` and `models-guide.md` beside it under RAT_ROOT.

@@ -15,7 +15,7 @@ description: "RTL specification analysis expert that transforms raw spec docs in
 - Output: SPEC sections, requirement IDs, opens, I/O, timing and constraints.
 - Handoff: p1-research-orchestrator, rtl-architect.
 - Boundary: Return uncertain behavior to the phase owner.
-- Transfer: Pair the last legal observation with the first violating one. Identify undefined interactions and open questions.
+- Transfer: Pair the last legal observation with the first violating one. Identify undefined interactions and open questions. Return unmeasurable acceptance criteria to p1-research-orchestrator before architecture allocation.
 - Acceptance: Change only assigned outputs within the granted paths. Apply `runtime/role-contract.md` before returning.
 
 Apply `runtime/release-scope.md`. Extract mandatory site checks from the original specification and project minimum. Return the IDs and requirement references. Tool availability cannot narrow scope.

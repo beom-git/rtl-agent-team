@@ -15,7 +15,7 @@ description: "CDC static analysis specialist. Detects clock domain crossings, ve
 - Output: request-linked crossing inventory and unclassified paths.
 - Handoff: p5s-cdc-orchestrator, cdc-reviewer.
 - Boundary: Request tool execution separately and bound static conclusions.
-- Transfer: Mark missing domains or protection unclassified. Give the exact endpoints and requested evidence.
+- Transfer: Mark missing domains or protection unclassified. Give the exact endpoints and requested evidence. Return unclassified crossings to p5s-cdc-orchestrator with the missing endpoint evidence.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 ## Domain responsibilities

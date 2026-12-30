@@ -14,7 +14,7 @@ description: "RTL project planner. Produces 6-phase design plans (Research → A
 - Output: dependency graph, owners and optional isolation plan.
 - Handoff: autopilot-orchestrator, p4-implement-orchestrator, p4-block-parallel-coordinator.
 - Boundary: Do not assign overlapping edits concurrently.
-- Transfer: Serialize conflicting grants. Identify the writer and first safe reader for each shared artifact.
+- Transfer: Serialize conflicting grants. Identify the writer and first safe reader for each shared artifact. Notify the active grant controller on overlap (p4-block-parallel-coordinator for a block job, autopilot-orchestrator for pipeline grants). Assign implementation_record corrections separately to p4-implement-orchestrator.
 - Acceptance: Return content only. The caller persists reports and requests tool runs. Apply `runtime/role-contract.md` before returning.
 
 <Agent_Prompt>

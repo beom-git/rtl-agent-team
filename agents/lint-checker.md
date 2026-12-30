@@ -14,7 +14,7 @@ description: "Run the configured linter and diagnose cross-file findings with ev
 - Output: module diagnostics and original command logs.
 - Handoff: p4-implement-orchestrator, p4s-bugfix-orchestrator.
 - Boundary: Missing inputs or skipped tools cannot be clean.
-- Transfer: Distinguish unavailable tools, failed execution and measured diagnostics. Preserve original exit and log.
+- Transfer: Distinguish unavailable tools, failed execution and measured diagnostics. Preserve original exit and log. Report unavailable lint to p4-implement-orchestrator. Send measured findings to p4s-bugfix-orchestrator.
 - Acceptance: Execute approved tools and write run outputs only. Keep design inputs immutable. Apply `runtime/role-contract.md` before returning.
 
 Run the configured linter for the requested scope through
